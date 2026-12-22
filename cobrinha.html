@@ -7,12 +7,11 @@
     <style>
         :root {
             --bg-deep: #07060a;
-            --bg-panel: rgba(18, 13, 22, 0.9);
+            --bg-panel: rgba(18, 13, 22, 0.92);
             --crimson: #ff2557;
             --crimson-dark: #9f1239;
             --crimson-glow: rgba(255, 37, 87, 0.38);
             --gold: #f5b942;
-            --gold-glow: rgba(245, 185, 66, 0.35);
             --cyan: #22d3ee;
             --purple: #c084fc;
             --ink: #fff5f7;
@@ -70,7 +69,6 @@
             gap: 8px;
         }
 
-        /* CABEÇALHO LUCY'S ARCADE */
         .topo {
             width: 100%;
             display: flex;
@@ -181,7 +179,6 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
         }
 
         .btn-icone svg {
@@ -200,7 +197,6 @@
             background: rgba(255, 37, 87, 0.2);
         }
 
-        /* HUD DE PLACAR */
         .hud-placar {
             display: grid;
             grid-template-columns: 1.15fr 1fr 0.85fr 0.9fr;
@@ -265,20 +261,16 @@
             height: 100%;
             width: 0%;
             background: linear-gradient(90deg, var(--crimson), var(--gold));
-            transition: width 0.06s linear;
         }
 
-        /* ARENA COM CANTONEIRAS ARCADE */
         .arena-shell {
             position: relative;
-            width: min(92vw, 48dvh, 396px);
+            width: min(92vw, 49dvh, 396px);
             aspect-ratio: 1 / 1;
             padding: 6px;
             background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
             border-radius: 14px;
-            box-shadow:
-                0 16px 38px rgba(0, 0, 0, 0.65),
-                0 0 28px rgba(255, 37, 87, 0.14);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
             touch-action: none;
             z-index: 4;
             transition: width 0.25s ease;
@@ -301,7 +293,7 @@
         .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
 
         .arena-shell.treme {
-            animation: tremer 0.28s ease;
+            animation: tremer 0.26s ease;
         }
 
         @keyframes tremer {
@@ -316,29 +308,28 @@
             height: 100%;
             display: block;
             border-radius: 9px;
-            background: #09080f;
+            background: #0b0912;
             border: 1px solid rgba(255, 255, 255, 0.08);
             touch-action: none;
+            will-change: transform;
         }
 
-        /* FAIXA DE BUFF ATIVO (EX: GELO) */
         .buff-pill {
             position: absolute;
             top: 12px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(14, 22, 38, 0.9);
+            background: rgba(14, 22, 38, 0.94);
             border: 1px solid var(--cyan);
             color: #a5f3fc;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 900;
             letter-spacing: 0.7px;
             text-transform: uppercase;
-            padding: 4px 10px;
+            padding: 3px 10px;
             border-radius: 999px;
             z-index: 6;
             display: none;
-            box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
             pointer-events: none;
         }
 
@@ -346,24 +337,26 @@
             display: block;
         }
 
-        /* OVERLAY COM SELETOR INTUITIVO DE MODOS */
+        /* OVERLAY SEGURO CONTRA CORTES */
         .overlay {
             position: absolute;
             inset: 6px;
             border-radius: 9px;
-            background: rgba(8, 6, 12, 0.92);
-            backdrop-filter: blur(6px);
+            background: rgba(8, 6, 12, 0.94);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             text-align: center;
-            padding: 12px 13px;
-            gap: 7px;
-            transition: opacity 0.2s ease;
+            padding: 10px 12px;
+            gap: 6px;
+            transition: opacity 0.18s ease;
             z-index: 7;
             overflow-y: auto;
         }
+
+        .overlay > :first-child { margin-top: auto; }
+        .overlay > :last-child { margin-bottom: auto; }
 
         .overlay.oculto {
             opacity: 0;
@@ -371,22 +364,25 @@
         }
 
         .ov-badge {
-            font-size: 0.6rem;
+            font-size: 0.58rem;
             font-weight: 900;
-            letter-spacing: 1.4px;
+            letter-spacing: 1.3px;
             text-transform: uppercase;
             color: var(--gold);
             background: rgba(245, 185, 66, 0.12);
             border: 1px solid rgba(245, 185, 66, 0.35);
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 4px;
+            flex-shrink: 0;
         }
 
         .overlay h2 {
-            font-size: 1.24rem;
+            font-size: 1.15rem;
             font-weight: 900;
             letter-spacing: 0.4px;
             text-transform: uppercase;
+            line-height: 1.1;
+            flex-shrink: 0;
         }
 
         .ov-resumo {
@@ -395,6 +391,7 @@
             max-width: 268px;
             grid-template-columns: repeat(3, 1fr);
             gap: 5px;
+            flex-shrink: 0;
         }
 
         .ov-resumo.visivel {
@@ -405,30 +402,30 @@
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             border-radius: 7px;
-            padding: 5px 4px;
+            padding: 4px;
         }
 
         .ov-mini span {
             display: block;
-            font-size: 0.54rem;
+            font-size: 0.52rem;
             color: var(--muted);
             text-transform: uppercase;
             font-weight: 700;
         }
 
         .ov-mini strong {
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             font-weight: 900;
             color: var(--gold);
         }
 
-        /* SELETOR DE MODOS DIRETO NA TELA */
         .seletor-modos {
             width: 100%;
             max-width: 296px;
             display: flex;
             flex-direction: column;
             gap: 5px;
+            flex-shrink: 0;
         }
 
         .seletor-modos.oculto {
@@ -439,39 +436,37 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 5px;
+            gap: 4px;
         }
 
         .btn-modo {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             color: #d6ccdc;
-            border-radius: 7px;
-            padding: 5px 8px;
-            font-size: 0.68rem;
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 0.65rem;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.12s ease;
         }
 
         .btn-modo.ativo {
             background: rgba(255, 37, 87, 0.22);
             border-color: var(--crimson);
             color: #fff;
-            box-shadow: 0 0 10px rgba(255, 37, 87, 0.25);
         }
 
         .modo-desc {
-            font-size: 0.72rem;
+            font-size: 0.67rem;
             color: #cbd5e1;
-            line-height: 1.32;
-            min-height: 2.6em;
+            line-height: 1.26;
+            min-height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
             background: rgba(255, 255, 255, 0.035);
             border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 7px;
+            border-radius: 6px;
             padding: 5px 8px;
         }
 
@@ -479,24 +474,23 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             width: 100%;
-            margin-top: 2px;
+            flex-shrink: 0;
         }
 
         .btn-principal {
             width: 100%;
-            max-width: 235px;
+            max-width: 230px;
             background: linear-gradient(135deg, var(--crimson), #b91c48);
             border: 1px solid rgba(255, 150, 175, 0.45);
             color: #fff;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 900;
             letter-spacing: 0.8px;
             text-transform: uppercase;
-            padding: 10px 18px;
+            padding: 9px 16px;
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-            box-shadow: 0 8px 22px var(--crimson-glow);
             cursor: pointer;
         }
 
@@ -509,7 +503,7 @@
             gap: 6px;
             justify-content: center;
             width: 100%;
-            max-width: 245px;
+            max-width: 242px;
         }
 
         .btn-sec {
@@ -517,9 +511,9 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--ink);
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 800;
-            padding: 7px 9px;
+            padding: 6px 8px;
             border-radius: 7px;
             cursor: pointer;
         }
@@ -534,7 +528,7 @@
             transform: scale(0.95);
         }
 
-        /* CAMADA FLUTUANTE DE CONTROLES (HUD ARCADE) */
+        /* CONTROLES FLUTUANTES */
         .hud-layer {
             position: fixed;
             top: 0;
@@ -556,7 +550,7 @@
             width: calc(60px * var(--hud-scale, 1));
             height: calc(60px * var(--hud-scale, 1));
             transform: translate(-50%, -50%);
-            background: linear-gradient(160deg, rgba(30, 22, 36, 0.92), rgba(13, 10, 18, 0.95));
+            background: linear-gradient(160deg, rgba(30, 22, 36, 0.94), rgba(13, 10, 18, 0.96));
             border: 1.5px solid rgba(255, 37, 87, 0.35);
             color: var(--ink);
             border-radius: 14px;
@@ -566,10 +560,7 @@
             pointer-events: auto;
             touch-action: none;
             opacity: var(--hud-opacity, 0.92);
-            box-shadow:
-                0 6px 18px rgba(0, 0, 0, 0.52),
-                inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            transition: background 0.06s ease, border-color 0.06s ease, box-shadow 0.06s ease;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
         }
 
         .btn-dir svg {
@@ -586,18 +577,16 @@
         .btn-dir.ativo {
             background: linear-gradient(160deg, var(--crimson), #9f1239);
             border-color: var(--gold);
-            box-shadow: 0 0 20px var(--crimson-glow);
             transform: translate(-50%, -50%) scale(0.91);
         }
 
-        /* ANALÓGICO VIRTUAL */
         .joystick-base {
             position: absolute;
             width: calc(130px * var(--hud-scale, 1));
             height: calc(130px * var(--hud-scale, 1));
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 37, 87, 0.08), rgba(14, 10, 19, 0.88));
+            background: radial-gradient(circle, rgba(255, 37, 87, 0.08), rgba(14, 10, 19, 0.9));
             border: 2px solid rgba(255, 37, 87, 0.4);
             display: none;
             align-items: center;
@@ -605,9 +594,7 @@
             pointer-events: auto;
             touch-action: none;
             opacity: var(--hud-opacity, 0.92);
-            box-shadow:
-                0 10px 26px rgba(0, 0, 0, 0.55),
-                inset 0 0 18px rgba(255, 37, 87, 0.15);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
         }
 
         .joystick-base.visivel {
@@ -629,12 +616,10 @@
             border-radius: 50%;
             background: linear-gradient(145deg, var(--crimson), #881337);
             border: 2px solid var(--gold);
-            box-shadow: 0 4px 16px var(--crimson-glow);
             pointer-events: none;
             transform: translate(0px, 0px);
         }
 
-        /* EDITOR DE POSIÇÕES */
         .editando-hud .btn-dir,
         .editando-hud .joystick-base {
             border: 2px dashed var(--gold) !important;
@@ -662,7 +647,6 @@
             display: none;
             flex-direction: column;
             gap: 8px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
         }
 
         .barra-editor.visivel {
@@ -708,12 +692,10 @@
             border-color: rgba(255, 160, 185, 0.5);
         }
 
-        /* MODAL DE CONFIGURAÇÕES */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.82);
-            backdrop-filter: blur(6px);
+            background: rgba(4, 3, 8, 0.85);
             z-index: 60;
             display: none;
             align-items: center;
@@ -738,7 +720,6 @@
             display: flex;
             flex-direction: column;
             gap: 13px;
-            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
         }
 
         .modal-header {
@@ -812,7 +793,6 @@
             background: rgba(255, 37, 87, 0.2);
             border-color: var(--crimson);
             color: #fff;
-            box-shadow: 0 0 12px rgba(255, 37, 87, 0.2);
         }
 
         .dot-skin {
@@ -988,7 +968,6 @@
                     <div class="ov-mini"><span>Combo</span><strong id="resCombo">x1</strong></div>
                 </div>
 
-                <!-- SELETOR RÁPIDO DE MODOS -->
                 <div class="seletor-modos" id="seletorModos">
                     <div class="modos-grid" id="modosGrid">
                         <button class="btn-modo" data-modo="classico">🐍 Clássico</button>
@@ -1013,7 +992,6 @@
         </div>
     </div>
 
-    <!-- CAMADA DE CONTROLES EM SVG -->
     <div class="hud-layer" id="hudLayer">
         <button class="btn-dir" id="btnUP" data-dir="UP" aria-label="Cima">
             <svg viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg>
@@ -1034,7 +1012,6 @@
         </div>
     </div>
 
-    <!-- EDITOR DE POSIÇÃO DO HUD -->
     <div class="barra-editor" id="barraEditor">
         <div class="barra-editor-titulo">
             <span>Arraste os controles</span>
@@ -1047,7 +1024,6 @@
         </div>
     </div>
 
-    <!-- MODAL DE CONFIGURAÇÕES & SKINS -->
     <div class="modal-backdrop" id="modalBackdrop">
         <div class="modal">
             <div class="modal-header">
@@ -1099,7 +1075,7 @@
             </div>
 
             <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Jogabilidade</div>
+                <div class="grupo-cfg-label">Jogabilidade & Desempenho</div>
                 <div class="grid-opcoes tres" id="gridVelocidade">
                     <button class="chip" data-vel="lenta">Suave</button>
                     <button class="chip" data-vel="normal">Normal</button>
@@ -1115,6 +1091,11 @@
                     <span>Efeitos sonoros</span>
                     <div class="switch" id="swSom"></div>
                 </div>
+
+                <div class="toggle-linha" id="rowDesempenho">
+                    <span>Modo Ultra Liso (menos partículas)</span>
+                    <div class="switch" id="swDesempenho"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1126,53 +1107,40 @@
         const nomeJogador = (params.get('player') || '').trim();
         const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
 
-        const subEl = document.getElementById('subtituloBot');
-        subEl.innerHTML = nomeJogador
+        document.getElementById('subtituloBot').innerHTML = nomeJogador
             ? `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`
             : `${nomeBot.toUpperCase()} • ARCADE`;
 
-        // --- MODOS DE JOGO ---
         const MODOS = {
             classico: {
-                id: 'classico',
-                nome: 'Clássico',
-                tag: 'CLÁSSICO',
+                id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
                 desc: 'Regras tradicionais com maçãs douradas (+3) e combos até x5.',
                 paredesLivresForcadas: false
             },
             portais: {
-                id: 'portais',
-                nome: 'Portais',
-                tag: 'PORTAIS',
+                id: 'portais', nome: 'Portais', tag: 'PORTAIS',
                 desc: 'Paredes livres + 2 portais neon interligados que teletransportam a cobra!',
                 paredesLivresForcadas: true
             },
             labirinto: {
-                id: 'labirinto',
-                nome: 'Labirinto',
-                tag: 'LABIRINTO',
+                id: 'labirinto', nome: 'Labirinto', tag: 'LABIRINTO',
                 desc: 'Muros surgem na arena a cada nível (piscam em aviso antes de travar).',
                 paredesLivresForcadas: false
             },
             tempo: {
-                id: 'tempo',
-                nome: 'Contra o Tempo',
-                tag: '60 SEG',
+                id: 'tempo', nome: 'Contra o Tempo', tag: '60 SEG',
                 desc: '60 segundos no relógio com paredes livres! Cada maçã dá +3s (dourada +6s).',
                 paredesLivresForcadas: true
             },
             caos: {
-                id: 'caos',
-                nome: 'Caos',
-                tag: 'CAOS',
+                id: 'caos', nome: 'Caos', tag: 'CAOS',
                 desc: 'Ritmo acelerado + Power-Ups: Gelo (lento), Tesoura (corta cauda) e Frenesi (3 maçãs)!',
                 paredesLivresForcadas: false
             }
         };
 
-        // --- ELEMENTOS ---
         const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         const arenaWrap = document.getElementById('arenaWrap');
         const buffPill = document.getElementById('buffPill');
         const overlay = document.getElementById('overlay');
@@ -1224,96 +1192,54 @@
         const lblOpacidade = document.getElementById('lblOpacidade');
         const swParedes = document.getElementById('swParedes');
         const swSom = document.getElementById('swSom');
+        const swDesempenho = document.getElementById('swDesempenho');
 
         const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
         const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
 
-        // --- SKINS DA COBRA ---
         const SKINS = {
             crimson: {
-                head: '#ff2557',
-                glow: 'rgba(255, 37, 87, 0.55)',
-                eyeBg: '#fef08a',
-                pupil: '#18050a',
-                coroa: true,
+                head: '#ff2557', aura: 'rgba(255, 37, 87, 0.25)',
+                eyeBg: '#fef08a', pupil: '#18050a', coroa: true,
                 corSegmento: (frac) => `hsl(${346 - frac * 18}, 92%, ${55 - frac * 20}%)`
             },
             royal: {
-                head: '#f5b942',
-                glow: 'rgba(245, 185, 66, 0.5)',
-                eyeBg: '#fff1f2',
-                pupil: '#be123c',
-                coroa: true,
+                head: '#f5b942', aura: 'rgba(245, 185, 66, 0.25)',
+                eyeBg: '#fff1f2', pupil: '#be123c', coroa: true,
                 corSegmento: (frac) => `hsl(${42 - frac * 10}, 90%, ${54 - frac * 18}%)`
             },
             cyber: {
-                head: '#22d3ee',
-                glow: 'rgba(34, 211, 238, 0.55)',
-                eyeBg: '#ffffff',
-                pupil: '#083344',
-                coroa: false,
+                head: '#22d3ee', aura: 'rgba(34, 211, 238, 0.25)',
+                eyeBg: '#ffffff', pupil: '#083344', coroa: false,
                 corSegmento: (frac) => `hsl(${188 + frac * 30}, 90%, ${54 - frac * 16}%)`
             },
             venom: {
-                head: '#4ade80',
-                glow: 'rgba(74, 222, 128, 0.5)',
-                eyeBg: '#ffffff',
-                pupil: '#052e16',
-                coroa: false,
+                head: '#4ade80', aura: 'rgba(74, 222, 128, 0.25)',
+                eyeBg: '#ffffff', pupil: '#052e16', coroa: false,
                 corSegmento: (frac) => `hsl(${145 - frac * 28}, 86%, ${52 - frac * 16}%)`
             }
         };
 
-        // --- PRESETS DE LAYOUT ---
         const PRESETS = {
-            dpad_centro: {
-                botoes: {
-                    UP:    { x: 50, y: 76 },
-                    LEFT:  { x: 30, y: 86 },
-                    DOWN:  { x: 50, y: 86 },
-                    RIGHT: { x: 70, y: 86 }
-                }
-            },
-            cruz: {
-                botoes: {
-                    UP:    { x: 50, y: 73 },
-                    LEFT:  { x: 32, y: 82 },
-                    RIGHT: { x: 68, y: 82 },
-                    DOWN:  { x: 50, y: 91 }
-                }
-            },
-            destro: {
-                botoes: {
-                    UP:    { x: 70, y: 76 },
-                    LEFT:  { x: 51, y: 86 },
-                    DOWN:  { x: 70, y: 86 },
-                    RIGHT: { x: 89, y: 86 }
-                }
-            },
-            canhoto: {
-                botoes: {
-                    UP:    { x: 30, y: 76 },
-                    LEFT:  { x: 11, y: 86 },
-                    DOWN:  { x: 30, y: 86 },
-                    RIGHT: { x: 49, y: 86 }
-                }
-            },
-            split: {
-                botoes: {
-                    LEFT:  { x: 15, y: 84 },
-                    RIGHT: { x: 35, y: 84 },
-                    UP:    { x: 82, y: 76 },
-                    DOWN:  { x: 82, y: 89 }
-                }
-            }
+            dpad_centro: { botoes: { UP: { x: 50, y: 76 }, LEFT: { x: 30, y: 86 }, DOWN: { x: 50, y: 86 }, RIGHT: { x: 70, y: 86 } } },
+            cruz:        { botoes: { UP: { x: 50, y: 73 }, LEFT: { x: 32, y: 82 }, RIGHT: { x: 68, y: 82 }, DOWN: { x: 50, y: 91 } } },
+            destro:      { botoes: { UP: { x: 70, y: 76 }, LEFT: { x: 51, y: 86 }, DOWN: { x: 70, y: 86 }, RIGHT: { x: 89, y: 86 } } },
+            canhoto:     { botoes: { UP: { x: 30, y: 76 }, LEFT: { x: 11, y: 86 }, DOWN: { x: 30, y: 86 }, RIGHT: { x: 49, y: 86 } } },
+            split:       { botoes: { LEFT: { x: 15, y: 84 }, RIGHT: { x: 35, y: 84 }, UP: { x: 82, y: 76 }, DOWN: { x: 82, y: 89 } } }
         };
 
         const CHAVE_RECORDE_ANTIGO = 'lucys_cobrinha_recorde_v1';
         const CHAVE_RECORDES_MODO = 'lucys_cobrinha_recordes_modos_v1';
         const CHAVE_CFG = 'lucys_cobrinha_cfg_v3';
 
-        function clonar(obj) {
-            return JSON.parse(JSON.stringify(obj));
+        const clonar = (obj) => JSON.parse(JSON.stringify(obj));
+
+        function copiarSegmentos(lista) {
+            const out = new Array(lista.length);
+            for (let i = 0; i < lista.length; i++) {
+                out[i] = { x: lista[i].x, y: lista[i].y };
+            }
+            return out;
         }
 
         function carregarRecordes() {
@@ -1322,44 +1248,41 @@
             try {
                 const salvo = JSON.parse(localStorage.getItem(CHAVE_RECORDES_MODO) || 'null');
                 if (salvo && typeof salvo === 'object') {
-                    return {
-                        ...padrao,
-                        ...salvo,
-                        classico: Math.max(legado, Number(salvo.classico || 0))
-                    };
+                    return { ...padrao, ...salvo, classico: Math.max(legado, Number(salvo.classico || 0)) };
                 }
             } catch {}
             return padrao;
         }
 
         let recordes = carregarRecordes();
+        let recordeAlterado = false;
 
-        function salvarRecordes() {
+        function salvarRecordesAgora() {
+            if (!recordeAlterado) return;
+            recordeAlterado = false;
             try {
                 localStorage.setItem(CHAVE_RECORDES_MODO, JSON.stringify(recordes));
                 localStorage.setItem(CHAVE_RECORDE_ANTIGO, String(recordes.classico || 0));
             } catch {}
         }
 
+        window.addEventListener('pagehide', salvarRecordesAgora);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) salvarRecordesAgora();
+        });
+
         function carregarConfig() {
             const padrao = {
-                modo: 'classico',
-                skin: 'crimson',
-                layout: 'dpad_centro',
+                modo: 'classico', skin: 'crimson', layout: 'dpad_centro',
                 posBotoes: clonar(PRESETS.dpad_centro.botoes),
-                posJoystick: { x: 50, y: 82 },
-                tamanho: 100,
-                opacidade: 92,
-                velocidade: 'normal',
-                atravessarParedes: false,
-                som: true
+                posJoystick: { x: 50, y: 82 }, tamanho: 100, opacidade: 92,
+                velocidade: 'normal', atravessarParedes: false, som: true, desempenho: false
             };
             try {
                 const salvo = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
                 if (salvo && typeof salvo === 'object') {
                     return {
-                        ...padrao,
-                        ...salvo,
+                        ...padrao, ...salvo,
                         modo: MODOS[salvo.modo] ? salvo.modo : 'classico',
                         posBotoes: { ...padrao.posBotoes, ...(salvo.posBotoes || {}) },
                         posJoystick: { ...padrao.posJoystick, ...(salvo.posJoystick || {}) }
@@ -1370,14 +1293,11 @@
         }
 
         let cfg = carregarConfig();
-
         function salvarConfig() {
-            try {
-                localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg));
-            } catch {}
+            try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {}
         }
 
-        // --- ÁUDIO ARCADE LEVE ---
+        // --- ÁUDIO ---
         let audioCtx = null;
         function tocarSom(tipo, comboAtual = 1) {
             if (!cfg.som) return;
@@ -1388,7 +1308,6 @@
                     audioCtx = new Ctx();
                 }
                 if (audioCtx.state === 'suspended') audioCtx.resume();
-
                 const agora = audioCtx.currentTime;
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -1399,46 +1318,101 @@
                     const baseFreq = 460 + (comboAtual - 1) * 70;
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(baseFreq, agora);
-                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.55, agora + 0.085);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.55, agora + 0.08);
                     gain.gain.setValueAtTime(0.11, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.11);
-                    osc.start(agora);
-                    osc.stop(agora + 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.1);
+                    osc.start(agora); osc.stop(agora + 0.1);
                 } else if (tipo === 'ouro' || tipo === 'powerup') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(640, agora);
                     osc.frequency.setValueAtTime(920, agora + 0.06);
                     osc.frequency.setValueAtTime(1260, agora + 0.12);
-                    gain.gain.setValueAtTime(0.13, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.24);
-                    osc.start(agora);
-                    osc.stop(agora + 0.24);
+                    gain.gain.setValueAtTime(0.12, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.22);
+                    osc.start(agora); osc.stop(agora + 0.22);
                 } else if (tipo === 'portal') {
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(320, agora);
-                    osc.frequency.exponentialRampToValueAtTime(980, agora + 0.14);
+                    osc.frequency.exponentialRampToValueAtTime(980, agora + 0.13);
                     gain.gain.setValueAtTime(0.11, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.16);
-                    osc.start(agora);
-                    osc.stop(agora + 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.15);
+                    osc.start(agora); osc.stop(agora + 0.15);
                 } else if (tipo === 'gameover') {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(240, agora);
-                    osc.frequency.exponentialRampToValueAtTime(75, agora + 0.3);
+                    osc.frequency.exponentialRampToValueAtTime(75, agora + 0.28);
                     gain.gain.setValueAtTime(0.09, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.32);
-                    osc.start(agora);
-                    osc.stop(agora + 0.32);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.3);
+                    osc.start(agora); osc.stop(agora + 0.3);
                 }
             } catch {}
         }
 
-        // --- APLICAR MODO & HUD ---
+        // --- CACHE DE DOM & FUNDO OFFSCREEN ---
+        const domCache = {
+            pts: '', rec: '', combo: '', nivel: '',
+            comboPct: -1, alertaTempo: false, buffTxt: '', buffVis: false
+        };
+
+        const GRADE = 20;
+        let TAM = 20;
+        let canvasCssSize = 384;
+        const bgNormalCanvas = document.createElement('canvas');
+        const bgGeloCanvas = document.createElement('canvas');
+
+        function renderizarFundoCache(targetCanvas, congelado, cssSize, dpr) {
+            targetCanvas.width = Math.round(cssSize * dpr);
+            targetCanvas.height = Math.round(cssSize * dpr);
+            const bctx = targetCanvas.getContext('2d', { alpha: false });
+            bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const tam = cssSize / GRADE;
+            const corA = congelado ? '#09111c' : '#0b0912';
+            const corB = congelado ? '#0d1726' : '#100c19';
+
+            bctx.fillStyle = corA;
+            bctx.fillRect(0, 0, cssSize, cssSize);
+
+            bctx.fillStyle = corB;
+            for (let x = 0; x < GRADE; x++) {
+                for (let y = 0; y < GRADE; y++) {
+                    if ((x + y) % 2 !== 0) {
+                        bctx.fillRect(x * tam, y * tam, tam + 0.5, tam + 0.5);
+                    }
+                }
+            }
+
+            bctx.fillStyle = congelado ? 'rgba(34, 211, 238, 0.055)' : 'rgba(255, 37, 87, 0.045)';
+            bctx.font = `900 ${Math.round(cssSize * 0.085)}px sans-serif`;
+            bctx.textAlign = 'center';
+            bctx.textBaseline = 'middle';
+            bctx.fillText("LUCY'S", cssSize / 2, cssSize / 2);
+        }
+
+        function ajustarResolucaoCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width) return;
+            const limiteDpr = cfg.desempenho ? 1.25 : 1.75;
+            const dpr = Math.min(window.devicePixelRatio || 1, limiteDpr);
+            canvasCssSize = rect.width;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            TAM = canvasCssSize / GRADE;
+
+            renderizarFundoCache(bgNormalCanvas, false, canvasCssSize, dpr);
+            renderizarFundoCache(bgGeloCanvas, true, canvasCssSize, dpr);
+            desenhar(1, performance.now());
+        }
+
+        window.addEventListener('resize', ajustarResolucaoCanvas);
+
         function atualizarUiModo() {
             const modoInfo = MODOS[cfg.modo] || MODOS.classico;
             tagModoTopo.textContent = modoInfo.tag;
             modoDesc.textContent = modoInfo.desc;
-            elRecorde.textContent = recordes[cfg.modo] || 0;
+            domCache.rec = String(recordes[cfg.modo] || 0);
+            elRecorde.textContent = domCache.rec;
 
             document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
                 btn.classList.toggle('ativo', btn.dataset.modo === cfg.modo);
@@ -1446,10 +1420,13 @@
 
             if (cfg.modo === 'tempo') {
                 lblQuartoStat.textContent = 'Tempo';
+                domCache.nivel = '60s';
                 elNivel.textContent = '60s';
             } else {
                 lblQuartoStat.textContent = 'Nível';
+                domCache.nivel = '1';
                 elNivel.textContent = '1';
+                domCache.alertaTempo = false;
                 boxQuartoStat.classList.remove('alerta-tempo');
             }
         }
@@ -1496,29 +1473,11 @@
             lblOpacidade.textContent = `${cfg.opacidade}%`;
             swParedes.classList.toggle('on', cfg.atravessarParedes);
             swSom.classList.toggle('on', cfg.som);
+            swDesempenho.classList.toggle('on', cfg.desempenho);
 
             atualizarUiModo();
-            setTimeout(ajustarResolucaoCanvas, 50);
+            setTimeout(ajustarResolucaoCanvas, 40);
         }
-
-        // --- CANVAS HiDPI ---
-        const GRADE = 20;
-        let TAM = 20;
-        let canvasCssSize = 384;
-
-        function ajustarResolucaoCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            if (!rect.width) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-            canvasCssSize = rect.width;
-            canvas.width = Math.round(rect.width * dpr);
-            canvas.height = Math.round(rect.height * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            TAM = canvasCssSize / GRADE;
-            desenhar(1, performance.now());
-        }
-
-        window.addEventListener('resize', ajustarResolucaoCanvas);
 
         // --- ESTADO DO JOGO ---
         const COMBO_JANELA_MS = 4200;
@@ -1559,41 +1518,66 @@
             if (cfg.modo === 'caos') base -= 16;
             const nivel = Math.min(12, Math.floor(macasComidas / 5) + 1);
             let passo = Math.max(58, base - (nivel - 1) * 6.5);
-            if (agora < geloAte) {
-                passo = Math.round(passo * 1.65);
-            }
+            if (agora < geloAte) passo = Math.round(passo * 1.65);
             return passo;
         }
 
         function atualizarPlacar(agora = performance.now()) {
-            elPontos.textContent = pontos;
-            const recAtual = recordes[cfg.modo] || 0;
-            if (pontos > recAtual) {
-                recordes[cfg.modo] = pontos;
-                salvarRecordes();
+            const txtPts = String(pontos);
+            if (txtPts !== domCache.pts) {
+                domCache.pts = txtPts;
+                elPontos.textContent = txtPts;
             }
-            elRecorde.textContent = recordes[cfg.modo] || 0;
-            elCombo.textContent = `x${combo}`;
+
+            if (pontos > (recordes[cfg.modo] || 0)) {
+                recordes[cfg.modo] = pontos;
+                recordeAlterado = true;
+            }
+            const txtRec = String(recordes[cfg.modo] || 0);
+            if (txtRec !== domCache.rec) {
+                domCache.rec = txtRec;
+                elRecorde.textContent = txtRec;
+            }
+
+            const txtCombo = `x${combo}`;
+            if (txtCombo !== domCache.combo) {
+                domCache.combo = txtCombo;
+                elCombo.textContent = txtCombo;
+            }
 
             if (cfg.modo === 'tempo') {
                 const seg = Math.max(0, Math.ceil(tempoRestanteMs / 1000));
-                elNivel.textContent = `${seg}s`;
-                boxQuartoStat.classList.toggle('alerta-tempo', rodando && seg <= 10);
+                const txtSeg = `${seg}s`;
+                if (txtSeg !== domCache.nivel) {
+                    domCache.nivel = txtSeg;
+                    elNivel.textContent = txtSeg;
+                }
+                const alerta = rodando && seg <= 10;
+                if (alerta !== domCache.alertaTempo) {
+                    domCache.alertaTempo = alerta;
+                    boxQuartoStat.classList.toggle('alerta-tempo', alerta);
+                }
             } else {
-                const nivel = Math.min(12, Math.floor(macasComidas / 5) + 1);
-                elNivel.textContent = nivel;
-                boxQuartoStat.classList.remove('alerta-tempo');
+                const txtNivel = String(Math.min(12, Math.floor(macasComidas / 5) + 1));
+                if (txtNivel !== domCache.nivel) {
+                    domCache.nivel = txtNivel;
+                    elNivel.textContent = txtNivel;
+                }
+                if (domCache.alertaTempo) {
+                    domCache.alertaTempo = false;
+                    boxQuartoStat.classList.remove('alerta-tempo');
+                }
             }
 
             intervaloMs = obterIntervaloAtual(agora);
         }
 
         function celulaOcupada(x, y) {
-            if (cobra.some(s => s.x === x && s.y === y)) return true;
-            if (comidas.some(c => c.x === x && c.y === y)) return true;
-            if (portais.some(p => p.x === x && p.y === y)) return true;
-            if (obstaculos.some(o => o.x === x && o.y === y)) return true;
-            if (obstaculosAviso.some(o => o.x === x && o.y === y)) return true;
+            for (let i = 0; i < cobra.length; i++) if (cobra[i].x === x && cobra[i].y === y) return true;
+            for (let i = 0; i < comidas.length; i++) if (comidas[i].x === x && comidas[i].y === y) return true;
+            for (let i = 0; i < portais.length; i++) if (portais[i].x === x && portais[i].y === y) return true;
+            for (let i = 0; i < obstaculos.length; i++) if (obstaculos[i].x === x && obstaculos[i].y === y) return true;
+            for (let i = 0; i < obstaculosAviso.length; i++) if (obstaculosAviso[i].x === x && obstaculosAviso[i].y === y) return true;
             if (powerUp && powerUp.x === x && powerUp.y === y) return true;
             return false;
         }
@@ -1605,8 +1589,7 @@
                 for (let y = margemBorda; y < GRADE - margemBorda; y++) {
                     if (celulaOcupada(x, y)) continue;
                     if (distanciaCabeca > 0 && cab) {
-                        const dist = Math.abs(x - cab.x) + Math.abs(y - cab.y);
-                        if (dist <= distanciaCabeca) continue;
+                        if (Math.abs(x - cab.x) + Math.abs(y - cab.y) <= distanciaCabeca) continue;
                     }
                     livres.push({ x, y });
                 }
@@ -1623,26 +1606,25 @@
         }
 
         function gerarPortais() {
-            portais = [];
+            portais.length = 0;
             const p1 = obterCelulaLivre({ margemBorda: 2, distanciaCabeca: 4 });
             if (!p1) return;
-            portais.push({ x: p1.x, y: p1.y, cor: '#22d3ee', par: 1 });
+            portais.push({ x: p1.x, y: p1.y, cor: '#22d3ee', aura: 'rgba(34,211,238,0.2)', par: 1 });
 
             let p2 = null;
             for (let t = 0; t < 25; t++) {
                 const cand = obterCelulaLivre({ margemBorda: 2, distanciaCabeca: 4 });
                 if (!cand) break;
-                const distEntre = Math.abs(cand.x - p1.x) + Math.abs(cand.y - p1.y);
-                if (distEntre >= 7) {
+                if (Math.abs(cand.x - p1.x) + Math.abs(cand.y - p1.y) >= 7) {
                     p2 = cand;
                     break;
                 }
             }
             if (!p2) p2 = obterCelulaLivre({ margemBorda: 2, distanciaCabeca: 3 });
             if (p2) {
-                portais.push({ x: p2.x, y: p2.y, cor: '#f5b942', par: 0 });
+                portais.push({ x: p2.x, y: p2.y, cor: '#f5b942', aura: 'rgba(245,185,66,0.2)', par: 0 });
             } else {
-                portais = [];
+                portais.length = 0;
             }
             usosPortal = 0;
         }
@@ -1652,11 +1634,8 @@
                 if (obstaculos.length + obstaculosAviso.length >= 26) break;
                 const pos = obterCelulaLivre({ margemBorda: 1, distanciaCabeca: 4 });
                 if (!pos) break;
-                if (imediato) {
-                    obstaculos.push({ x: pos.x, y: pos.y });
-                } else {
-                    obstaculosAviso.push({ x: pos.x, y: pos.y, ativaEm: agora + 2200 });
-                }
+                if (imediato) obstaculos.push({ x: pos.x, y: pos.y });
+                else obstaculosAviso.push({ x: pos.x, y: pos.y, ativaEm: agora + 2200 });
             }
         }
 
@@ -1665,78 +1644,71 @@
             const pos = obterCelulaLivre({ margemBorda: 1, distanciaCabeca: 3 });
             if (!pos) return;
             const tipos = ['gelo', 'tesoura', 'frenesi'];
-            const tipo = tipos[Math.floor(Math.random() * tipos.length)];
             powerUp = {
-                x: pos.x,
-                y: pos.y,
-                tipo,
+                x: pos.x, y: pos.y,
+                tipo: tipos[Math.floor(Math.random() * tipos.length)],
                 expiraEm: agora + 9500
             };
         }
 
-        function criarParticulas(gx, gy, cor, qtd = 14) {
+        function criarParticulas(gx, gy, cor, qtd = 10) {
+            if (cfg.desempenho) return;
             const px = (gx + 0.5) * TAM;
             const py = (gy + 0.5) * TAM;
+            const maxPart = 28;
             for (let i = 0; i < qtd; i++) {
+                if (particulas.length >= maxPart) break;
                 const ang = (Math.PI * 2 * i) / qtd + (Math.random() - 0.5) * 0.45;
-                const vel = 1.4 + Math.random() * 2.8;
+                const vel = 1.4 + Math.random() * 2.5;
                 particulas.push({
-                    x: px,
-                    y: py,
-                    vx: Math.cos(ang) * vel,
-                    vy: Math.sin(ang) * vel,
-                    raio: 2 + Math.random() * 2.6,
-                    vida: 1,
-                    cor
+                    x: px, y: py,
+                    vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel,
+                    raio: 2 + Math.random() * 2.4, vida: 1, cor
                 });
             }
         }
 
         function criarTextoFlutuante(gx, gy, texto, cor) {
+            if (textosFlutuantes.length > 6) textosFlutuantes.shift();
             textosFlutuantes.push({
-                x: (gx + 0.5) * TAM,
-                y: (gy + 0.25) * TAM,
-                texto,
-                cor,
-                vida: 1
+                x: (gx + 0.5) * TAM, y: (gy + 0.25) * TAM,
+                texto, cor, vida: 1
             });
         }
 
         function reiniciarEstado() {
             const agora = performance.now();
             cobra = [
-                { x: 10, y: 10 },
-                { x: 9, y: 10 },
-                { x: 8, y: 10 },
-                { x: 7, y: 10 }
+                { x: 10, y: 10 }, { x: 9, y: 10 },
+                { x: 8, y: 10 },  { x: 7, y: 10 }
             ];
-            cobraAnterior = clonar(cobra);
+            cobraAnterior = copiarSegmentos(cobra);
             direcao = { x: 1, y: 0 };
-            filaDirecoes = [];
-            comidas = [];
-            portais = [];
-            obstaculos = [];
-            obstaculosAviso = [];
+            filaDirecoes.length = 0;
+            comidas.length = 0;
+            portais.length = 0;
+            obstaculos.length = 0;
+            obstaculosAviso.length = 0;
             powerUp = null;
             geloAte = 0;
             tempoRestanteMs = 60000;
-            particulas = [];
-            textosFlutuantes = [];
+            particulas.length = 0;
+            textosFlutuantes.length = 0;
             pontos = 0;
             macasComidas = 0;
             combo = 1;
             melhorCombo = 1;
             comboExpiraEm = 0;
+
+            domCache.comboPct = 0;
             comboBarFill.style.width = '0%';
+            domCache.buffVis = false;
             buffPill.classList.remove('visivel');
             pausado = false;
             btnPausa.innerHTML = SVG_PAUSE;
 
-            if (cfg.modo === 'portais') {
-                gerarPortais();
-            } else if (cfg.modo === 'labirinto') {
-                agendarObstaculos(4, agora, true);
-            }
+            if (cfg.modo === 'portais') gerarPortais();
+            else if (cfg.modo === 'labirinto') agendarObstaculos(4, agora, true);
 
             gerarComida(true);
             atualizarPlacar(agora);
@@ -1748,27 +1720,23 @@
             const ultima = filaDirecoes.length > 0 ? filaDirecoes[filaDirecoes.length - 1] : direcao;
             if (nova.x === -ultima.x && nova.y === -ultima.y) return;
             if (nova.x === ultima.x && nova.y === ultima.y) return;
-            if (filaDirecoes.length < 3) {
-                filaDirecoes.push(nova);
-            }
+            if (filaDirecoes.length < 3) filaDirecoes.push(nova);
         }
 
         function comandoDirecao(nome) {
-            const mapa = {
-                UP: { x: 0, y: -1 },
-                DOWN: { x: 0, y: 1 },
-                LEFT: { x: -1, y: 0 },
-                RIGHT: { x: 1, y: 0 }
-            };
+            const mapa = { UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 }, LEFT: { x: -1, y: 0 }, RIGHT: { x: 1, y: 0 } };
             if (mapa[nome]) enfileirarDirecao(mapa[nome]);
         }
 
         function finalizarJogo(motivo = 'gameover') {
             rodando = false;
+            salvarRecordesAgora();
+            domCache.buffVis = false;
             buffPill.classList.remove('visivel');
+            domCache.alertaTempo = false;
             boxQuartoStat.classList.remove('alerta-tempo');
             tocarSom('gameover');
-            navigator.vibrate?.([35, 25, 55]);
+            navigator.vibrate?.([30, 20, 45]);
             arenaWrap.classList.remove('treme');
             void arenaWrap.offsetWidth;
             arenaWrap.classList.add('treme');
@@ -1800,27 +1768,20 @@
         }
 
         function passoLogico(agora) {
-            cobraAnterior = clonar(cobra);
+            cobraAnterior = copiarSegmentos(cobra);
 
-            // Efetiva obstáculos que terminaram o aviso piscando
             for (let i = obstaculosAviso.length - 1; i >= 0; i--) {
                 if (agora >= obstaculosAviso[i].ativaEm) {
                     const ob = obstaculosAviso.splice(i, 1)[0];
                     if (!cobra.some(s => s.x === ob.x && s.y === ob.y)) {
                         obstaculos.push({ x: ob.x, y: ob.y });
-                        criarParticulas(ob.x, ob.y, '#ff2557', 8);
+                        criarParticulas(ob.x, ob.y, '#ff2557', 6);
                     }
                 }
             }
 
-            // Expira Power-Up se ninguém pegar
-            if (powerUp && agora >= powerUp.expiraEm) {
-                powerUp = null;
-            }
-
-            if (filaDirecoes.length > 0) {
-                direcao = filaDirecoes.shift();
-            }
+            if (powerUp && agora >= powerUp.expiraEm) powerUp = null;
+            if (filaDirecoes.length > 0) direcao = filaDirecoes.shift();
 
             let nx = cobra[0].x + direcao.x;
             let ny = cobra[0].y + direcao.y;
@@ -1832,29 +1793,24 @@
                 return finalizarJogo('gameover');
             }
 
-            // Teletransporte no modo Portais
             if (cfg.modo === 'portais' && portais.length === 2) {
                 const idxPortal = portais.findIndex(p => p.x === nx && p.y === ny);
                 if (idxPortal !== -1) {
                     const destino = portais[portais[idxPortal].par];
-                    criarParticulas(nx, ny, portais[idxPortal].cor, 12);
+                    criarParticulas(nx, ny, portais[idxPortal].cor, 8);
                     nx = destino.x;
                     ny = destino.y;
-                    criarParticulas(nx, ny, destino.cor, 14);
+                    criarParticulas(nx, ny, destino.cor, 10);
                     tocarSom('portal');
-                    navigator.vibrate?.(16);
                     usosPortal++;
                     if (usosPortal >= 3) {
-                        setTimeout(() => {
-                            if (rodando && cfg.modo === 'portais') gerarPortais();
-                        }, 300);
+                        setTimeout(() => { if (rodando && cfg.modo === 'portais') gerarPortais(); }, 300);
                     }
                 }
             }
 
-            // Colisão com obstáculos do Labirinto
-            if (obstaculos.some(o => o.x === nx && o.y === ny)) {
-                return finalizarJogo('gameover');
+            for (let i = 0; i < obstaculos.length; i++) {
+                if (obstaculos[i].x === nx && obstaculos[i].y === ny) return finalizarJogo('gameover');
             }
 
             const idxComida = comidas.findIndex(c => c.x === nx && c.y === ny);
@@ -1862,56 +1818,44 @@
             const limiteColisao = vaiComer ? cobra.length : cobra.length - 1;
 
             for (let i = 0; i < limiteColisao; i++) {
-                if (cobra[i].x === nx && cobra[i].y === ny) {
-                    return finalizarJogo('gameover');
-                }
+                if (cobra[i].x === nx && cobra[i].y === ny) return finalizarJogo('gameover');
             }
 
             cobra.unshift({ x: nx, y: ny });
 
-            // Coleta de Power-Up no modo Caos
             if (powerUp && nx === powerUp.x && ny === powerUp.y) {
                 const tipoPu = powerUp.tipo;
                 powerUp = null;
                 tocarSom('powerup');
-                navigator.vibrate?.([15, 20, 25]);
 
                 if (tipoPu === 'gelo') {
                     geloAte = agora + 5500;
-                    criarParticulas(nx, ny, '#22d3ee', 20);
+                    criarParticulas(nx, ny, '#22d3ee', 12);
                     criarTextoFlutuante(nx, ny, 'GELO!', '#67e8f9');
                 } else if (tipoPu === 'tesoura') {
                     const manter = Math.max(4, Math.ceil(cobra.length * 0.6));
-                    const cortados = cobra.length - manter;
-                    if (cortados > 0) {
+                    if (cobra.length > manter) {
                         cobra.splice(manter);
                         cobraAnterior.splice(manter);
                     }
                     pontos += 5;
-                    criarParticulas(nx, ny, '#c084fc', 20);
+                    criarParticulas(nx, ny, '#c084fc', 12);
                     criarTextoFlutuante(nx, ny, 'CAUDA -40% (+5)', '#e9d5ff');
                 } else if (tipoPu === 'frenesi') {
-                    criarParticulas(nx, ny, '#f5b942', 22);
+                    criarParticulas(nx, ny, '#f5b942', 14);
                     criarTextoFlutuante(nx, ny, 'FRENESI x3!', '#fde047');
-                    while (comidas.length < 3) {
-                        gerarComida(true);
-                    }
+                    while (comidas.length < 3) gerarComida(true);
                 }
             }
 
             if (vaiComer) {
                 const comidaPega = comidas.splice(idxComida, 1)[0];
 
-                if (agora < comboExpiraEm) {
-                    combo = Math.min(5, combo + 1);
-                } else {
-                    combo = 1;
-                }
+                combo = agora < comboExpiraEm ? Math.min(5, combo + 1) : 1;
                 melhorCombo = Math.max(melhorCombo, combo);
                 comboExpiraEm = agora + COMBO_JANELA_MS;
 
-                const base = comidaPega.dourada ? 3 : 1;
-                const ganho = base * combo;
+                const ganho = (comidaPega.dourada ? 3 : 1) * combo;
                 pontos += ganho;
                 macasComidas++;
 
@@ -1921,35 +1865,21 @@
                     criarTextoFlutuante(nx, ny, `+${ganho} (+${bonusSeg}s)`, '#fde047');
                 } else {
                     criarTextoFlutuante(
-                        nx,
-                        ny,
+                        nx, ny,
                         combo > 1 ? `+${ganho} (x${combo})` : `+${ganho}`,
                         comidaPega.dourada ? '#fde047' : '#ff8aa5'
                     );
                 }
 
                 tocarSom(comidaPega.dourada ? 'ouro' : 'comer', combo);
-                navigator.vibrate?.(comidaPega.dourada ? [18, 20, 22] : 14);
-                criarParticulas(
-                    nx,
-                    ny,
-                    comidaPega.dourada ? '#f5b942' : '#ff2557',
-                    comidaPega.dourada ? 22 : 14
-                );
+                criarParticulas(nx, ny, comidaPega.dourada ? '#f5b942' : '#ff2557', comidaPega.dourada ? 14 : 10);
 
-                cobraAnterior.push({ ...cobraAnterior[cobraAnterior.length - 1] });
+                const ult = cobraAnterior[cobraAnterior.length - 1];
+                cobraAnterior.push({ x: ult.x, y: ult.y });
 
-                // Eventos especiais por modo
-                if (cfg.modo === 'labirinto' && macasComidas % 4 === 0) {
-                    agendarObstaculos(2, agora, false);
-                }
-                if (cfg.modo === 'caos' && macasComidas % 3 === 0) {
-                    gerarPowerUp(agora);
-                }
-
-                if (comidas.length === 0) {
-                    gerarComida();
-                }
+                if (cfg.modo === 'labirinto' && macasComidas % 4 === 0) agendarObstaculos(2, agora, false);
+                if (cfg.modo === 'caos' && macasComidas % 3 === 0) gerarPowerUp(agora);
+                if (comidas.length === 0) gerarComida();
 
                 atualizarPlacar(agora);
             } else {
@@ -1957,14 +1887,13 @@
             }
         }
 
-        function desenharCoroa(x, y, angulo, tamanho) {
+        function desenharCoroa(x, y, angulo, s) {
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(angulo + Math.PI / 2);
             ctx.fillStyle = '#f5b942';
             ctx.strokeStyle = '#78350f';
             ctx.lineWidth = 0.9;
-            const s = tamanho;
             ctx.beginPath();
             ctx.moveTo(-s * 0.55, -s * 0.35);
             ctx.lineTo(-s * 0.42, -s * 0.92);
@@ -1984,43 +1913,30 @@
             const skin = SKINS[cfg.skin] || SKINS.crimson;
             const congelado = agora < geloAte;
 
-            // 1. Fundo Obsidiana (ganha leve tom azulado no efeito Gelo)
-            for (let x = 0; x < GRADE; x++) {
-                for (let y = 0; y < GRADE; y++) {
-                    ctx.fillStyle = congelado
-                        ? ((x + y) % 2 === 0 ? '#09111c' : '#0d1726')
-                        : ((x + y) % 2 === 0 ? '#0b0912' : '#100c19');
-                    ctx.fillRect(x * TAM, y * TAM, TAM + 0.5, TAM + 0.5);
-                }
+            // 1. Fundo em cache (1 chamada em vez de 400 fillRects!)
+            const bg = congelado ? bgGeloCanvas : bgNormalCanvas;
+            if (bg.width > 0) {
+                ctx.drawImage(bg, 0, 0, canvasCssSize, canvasCssSize);
             }
 
-            // Marca d'água central
-            ctx.save();
-            ctx.fillStyle = congelado ? 'rgba(34, 211, 238, 0.055)' : 'rgba(255, 37, 87, 0.045)';
-            ctx.font = `900 ${Math.round(canvasCssSize * 0.085)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText("LUCY'S", canvasCssSize / 2, canvasCssSize / 2);
-            ctx.restore();
-
-            // 2. Obstáculos do Labirinto (avisos piscando + muros sólidos)
-            for (const av of obstaculosAviso) {
+            // 2. Obstáculos (avisos + muros sólidos)
+            for (let i = 0; i < obstaculosAviso.length; i++) {
+                const av = obstaculosAviso[i];
                 const pisca = 0.35 + Math.abs(Math.sin(agora * 0.015)) * 0.55;
-                ctx.save();
                 ctx.strokeStyle = `rgba(255, 37, 87, ${pisca})`;
                 ctx.fillStyle = `rgba(255, 37, 87, ${pisca * 0.22})`;
                 ctx.lineWidth = 2;
                 ctx.setLineDash([4, 3]);
                 ctx.strokeRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
                 ctx.fillRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
-                ctx.restore();
+                ctx.setLineDash([]);
             }
 
-            for (const ob of obstaculos) {
+            for (let i = 0; i < obstaculos.length; i++) {
+                const ob = obstaculos[i];
                 const ox = ob.x * TAM + 1.5;
                 const oy = ob.y * TAM + 1.5;
                 const os = TAM - 3;
-                ctx.save();
                 ctx.fillStyle = '#2b1220';
                 ctx.strokeStyle = '#ff2557';
                 ctx.lineWidth = 1.4;
@@ -2029,89 +1945,89 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // Detalhe diagonal metálico
                 ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(ox + 3, oy + os - 3);
                 ctx.lineTo(ox + os - 3, oy + 3);
                 ctx.stroke();
-                ctx.restore();
             }
 
-            // 3. Portais (Modo Portais)
-            for (const p of portais) {
+            // 3. Portais (sem shadowBlur)
+            for (let i = 0; i < portais.length; i++) {
+                const p = portais[i];
                 const px = (p.x + 0.5) * TAM;
                 const py = (p.y + 0.5) * TAM;
                 const rot = agora * 0.005 * (p.par === 1 ? 1 : -1);
 
+                ctx.fillStyle = p.aura;
+                ctx.beginPath();
+                ctx.arc(px, py, TAM * 0.54, 0, Math.PI * 2);
+                ctx.fill();
+
                 ctx.save();
                 ctx.translate(px, py);
                 ctx.rotate(rot);
-                ctx.shadowBlur = 16;
-                ctx.shadowColor = p.cor;
                 ctx.strokeStyle = p.cor;
                 ctx.lineWidth = 2.4;
                 ctx.beginPath();
-                ctx.arc(0, 0, TAM * 0.42, 0, Math.PI * 1.45);
+                ctx.arc(0, 0, TAM * 0.4, 0, Math.PI * 1.45);
                 ctx.stroke();
 
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 1.4;
                 ctx.beginPath();
-                ctx.arc(0, 0, TAM * 0.24, Math.PI * 0.5, Math.PI * 1.7);
+                ctx.arc(0, 0, TAM * 0.22, Math.PI * 0.5, Math.PI * 1.7);
                 ctx.stroke();
                 ctx.restore();
             }
 
-            // 4. Power-Up (Modo Caos)
+            // 4. Power-Up (sem shadowBlur)
             if (powerUp) {
                 const ux = (powerUp.x + 0.5) * TAM;
                 const uy = (powerUp.y + 0.5) * TAM;
-                const coresPu = { gelo: '#22d3ee', tesoura: '#c084fc', frenesi: '#f5b942' };
-                const simbolosPu = { gelo: '❄', tesoura: '✂', frenesi: '⚡' };
-                const corPu = coresPu[powerUp.tipo] || '#22d3ee';
-                const pulsoPu = 1 + Math.sin(agora * 0.01) * 0.12;
+                const corPu = powerUp.tipo === 'gelo' ? '#22d3ee' : powerUp.tipo === 'tesoura' ? '#c084fc' : '#f5b942';
+                const auraPu = powerUp.tipo === 'gelo' ? 'rgba(34,211,238,0.22)' : powerUp.tipo === 'tesoura' ? 'rgba(192,132,252,0.22)' : 'rgba(245,185,66,0.22)';
+                const symPu = powerUp.tipo === 'gelo' ? '❄' : powerUp.tipo === 'tesoura' ? '✂' : '⚡';
+                const pulsoPu = 1 + Math.sin(agora * 0.01) * 0.1;
 
-                ctx.save();
-                ctx.shadowBlur = 16;
-                ctx.shadowColor = corPu;
-                ctx.fillStyle = 'rgba(15, 12, 24, 0.9)';
+                ctx.fillStyle = auraPu;
+                ctx.beginPath();
+                ctx.arc(ux, uy, TAM * 0.56 * pulsoPu, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(15, 12, 24, 0.94)';
                 ctx.strokeStyle = corPu;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(ux, uy, TAM * 0.42 * pulsoPu, 0, Math.PI * 2);
+                ctx.arc(ux, uy, TAM * 0.41 * pulsoPu, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
 
                 ctx.fillStyle = corPu;
-                ctx.font = `900 ${Math.round(TAM * 0.58)}px sans-serif`;
+                ctx.font = `900 ${Math.round(TAM * 0.56)}px sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(simbolosPu[powerUp.tipo], ux, uy + 0.5);
-                ctx.restore();
+                ctx.fillText(symPu, ux, uy + 0.5);
             }
 
-            // 5. Orbes / Maçãs
-            for (const c of comidas) {
-                const pulso = 1 + Math.sin(agora * 0.008) * 0.1;
+            // 5. Maçãs / Orbes (aura leve sem shadowBlur)
+            const senoPulso = Math.sin(agora * 0.008);
+            const pulso = 1 + senoPulso * 0.1;
+            for (let i = 0; i < comidas.length; i++) {
+                const c = comidas[i];
                 const mx = (c.x + 0.5) * TAM;
                 const my = (c.y + 0.5) * TAM;
 
-                ctx.save();
-                ctx.strokeStyle = c.dourada ? 'rgba(245, 185, 66, 0.35)' : 'rgba(255, 37, 87, 0.35)';
-                ctx.lineWidth = 1.4;
+                ctx.fillStyle = c.dourada ? 'rgba(245, 185, 66, 0.22)' : 'rgba(255, 37, 87, 0.22)';
                 ctx.beginPath();
-                ctx.arc(mx, my, TAM * (0.44 + Math.sin(agora * 0.008) * 0.08), 0, Math.PI * 2);
-                ctx.stroke();
+                ctx.arc(mx, my, TAM * (0.5 + senoPulso * 0.07), 0, Math.PI * 2);
+                ctx.fill();
 
-                ctx.shadowBlur = c.dourada ? 18 : 14;
-                ctx.shadowColor = c.dourada ? '#f5b942' : '#ff2557';
                 ctx.fillStyle = c.dourada ? '#f5b942' : '#ff2557';
                 ctx.beginPath();
                 ctx.arc(mx, my, TAM * 0.34 * pulso, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.restore();
 
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
                 ctx.beginPath();
@@ -2120,74 +2036,75 @@
             }
 
             // 6. Cobra interpolada (60 FPS)
-            const pontosCobra = cobra.map((seg, i) => {
+            const nSeg = cobra.length;
+            const pontosCobra = new Array(nSeg);
+            for (let i = 0; i < nSeg; i++) {
+                const seg = cobra[i];
                 const prev = cobraAnterior[i] || seg;
                 const atravessou = Math.abs(seg.x - prev.x) > 1 || Math.abs(seg.y - prev.y) > 1;
                 const ix = atravessou ? seg.x : prev.x + (seg.x - prev.x) * t;
                 const iy = atravessou ? seg.y : prev.y + (seg.y - prev.y) * t;
-                return {
-                    x: (ix + 0.5) * TAM,
-                    y: (iy + 0.5) * TAM,
-                    atravessou
-                };
-            });
+                pontosCobra[i] = { x: (ix + 0.5) * TAM, y: (iy + 0.5) * TAM, atravessou };
+            }
 
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            for (let i = pontosCobra.length - 1; i >= 1; i--) {
+            for (let i = nSeg - 1; i >= 1; i--) {
                 const pA = pontosCobra[i];
                 const pB = pontosCobra[i - 1];
                 if (pA.atravessou || pB.atravessou) continue;
 
-                const frac = i / Math.max(1, pontosCobra.length);
-                const largura = TAM * (0.78 - frac * 0.24);
-
+                const frac = i / Math.max(1, nSeg);
                 ctx.strokeStyle = skin.corSegmento(frac);
-                ctx.lineWidth = largura;
+                ctx.lineWidth = TAM * (0.78 - frac * 0.24);
                 ctx.beginPath();
                 ctx.moveTo(pA.x, pA.y);
                 ctx.lineTo(pB.x, pB.y);
                 ctx.stroke();
             }
 
-            if (pontosCobra.length > 0) {
+            if (nSeg > 0) {
                 const cab = pontosCobra[0];
-                ctx.save();
-                ctx.shadowBlur = 12;
-                ctx.shadowColor = skin.glow;
+
+                ctx.fillStyle = skin.aura;
+                ctx.beginPath();
+                ctx.arc(cab.x, cab.y, TAM * 0.56, 0, Math.PI * 2);
+                ctx.fill();
+
                 ctx.fillStyle = skin.head;
                 ctx.beginPath();
                 ctx.arc(cab.x, cab.y, TAM * 0.43, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.restore();
 
-                const angMov = Math.atan2(direcao.y, direcao.x);
                 if (skin.coroa) {
-                    desenharCoroa(cab.x, cab.y, angMov, TAM * 0.45);
+                    desenharCoroa(cab.x, cab.y, Math.atan2(direcao.y, direcao.x), TAM * 0.45);
                 }
 
-                // Olhos acompanham a maçã mais próxima
-                let alvoOlho = comidas[0] || { x: 10, y: 10 };
+                let alvoX = canvasCssSize * 0.5;
+                let alvoY = canvasCssSize * 0.5;
                 let menorDist = Infinity;
-                for (const c of comidas) {
-                    const cx = (c.x + 0.5) * TAM;
-                    const cy = (c.y + 0.5) * TAM;
-                    const d = Math.hypot(cx - cab.x, cy - cab.y);
+                for (let i = 0; i < comidas.length; i++) {
+                    const cx = (comidas[i].x + 0.5) * TAM;
+                    const cy = (comidas[i].y + 0.5) * TAM;
+                    const d = (cx - cab.x) * (cx - cab.x) + (cy - cab.y) * (cy - cab.y);
                     if (d < menorDist) {
                         menorDist = d;
-                        alvoOlho = { x: cx, y: cy };
+                        alvoX = cx;
+                        alvoY = cy;
                     }
                 }
 
-                const angOlho = Math.atan2(alvoOlho.y - cab.y, alvoOlho.x - cab.x);
+                const angOlho = Math.atan2(alvoY - cab.y, alvoX - cab.x);
+                const cosO = Math.cos(angOlho) * TAM * 0.045;
+                const sinO = Math.sin(angOlho) * TAM * 0.045;
                 const perpX = -direcao.y;
                 const perpY = direcao.x;
                 const frente = TAM * 0.14;
                 const lado = TAM * 0.18;
 
-                for (const sinal of [-1, 1]) {
-                    const ex = cab.x + direcao.x * frente + perpX * lado * sinal;
-                    const ey = cab.y + direcao.y * frente + perpY * lado * sinal;
+                for (let s = -1; s <= 1; s += 2) {
+                    const ex = cab.x + direcao.x * frente + perpX * lado * s;
+                    const ey = cab.y + direcao.y * frente + perpY * lado * s;
 
                     ctx.fillStyle = skin.eyeBg;
                     ctx.beginPath();
@@ -2196,49 +2113,45 @@
 
                     ctx.fillStyle = skin.pupil;
                     ctx.beginPath();
-                    ctx.arc(
-                        ex + Math.cos(angOlho) * TAM * 0.045,
-                        ey + Math.sin(angOlho) * TAM * 0.045,
-                        TAM * 0.072,
-                        0,
-                        Math.PI * 2
-                    );
+                    ctx.arc(ex + cosO, ey + sinO, TAM * 0.072, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
 
-            // 7. Partículas e textos flutuantes
+            // 7. Partículas e Textos
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx;
                 p.y += p.vy;
                 p.vx *= 0.93;
                 p.vy *= 0.93;
-                p.vida -= 0.04;
+                p.vida -= 0.045;
                 if (p.vida <= 0) {
                     particulas.splice(i, 1);
                     continue;
                 }
                 ctx.globalAlpha = p.vida;
                 ctx.fillStyle = p.cor;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.raio * p.vida, 0, Math.PI * 2);
-                ctx.fill();
+                const tam = p.raio * p.vida * 2;
+                ctx.fillRect(p.x - tam * 0.5, p.y - tam * 0.5, tam, tam);
             }
 
-            for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
-                const tf = textosFlutuantes[i];
-                tf.y -= 0.85;
-                tf.vida -= 0.024;
-                if (tf.vida <= 0) {
-                    textosFlutuantes.splice(i, 1);
-                    continue;
-                }
-                ctx.globalAlpha = tf.vida;
-                ctx.fillStyle = tf.cor;
+            if (textosFlutuantes.length > 0) {
                 ctx.font = `900 ${Math.round(TAM * 0.64)}px sans-serif`;
                 ctx.textAlign = 'center';
-                ctx.fillText(tf.texto, tf.x, tf.y);
+                ctx.textBaseline = 'alphabetic';
+                for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
+                    const tf = textosFlutuantes[i];
+                    tf.y -= 0.85;
+                    tf.vida -= 0.026;
+                    if (tf.vida <= 0) {
+                        textosFlutuantes.splice(i, 1);
+                        continue;
+                    }
+                    ctx.globalAlpha = tf.vida;
+                    ctx.fillStyle = tf.cor;
+                    ctx.fillText(tf.texto, tf.x, tf.y);
+                }
             }
             ctx.globalAlpha = 1;
         }
@@ -2248,18 +2161,23 @@
             ultimoFrame = agora;
 
             if (rodando && !pausado && !editandoHud) {
-                // Buff de gelo
                 if (agora < geloAte) {
-                    const rest = ((geloAte - agora) / 1000).toFixed(1);
-                    buffPill.textContent = `❄ GELO ATIVO • ${rest}s`;
-                    buffPill.classList.add('visivel');
-                } else if (buffPill.classList.contains('visivel')) {
+                    const txt = `❄ GELO ATIVO • ${((geloAte - agora) / 1000).toFixed(1)}s`;
+                    if (txt !== domCache.buffTxt) {
+                        domCache.buffTxt = txt;
+                        buffPill.textContent = txt;
+                    }
+                    if (!domCache.buffVis) {
+                        domCache.buffVis = true;
+                        buffPill.classList.add('visivel');
+                    }
+                } else if (domCache.buffVis) {
+                    domCache.buffVis = false;
                     buffPill.classList.remove('visivel');
                 }
 
                 intervaloMs = obterIntervaloAtual(agora);
 
-                // Relógio no modo Contra o Tempo
                 if (cfg.modo === 'tempo') {
                     tempoRestanteMs -= dt;
                     atualizarPlacar(agora);
@@ -2270,13 +2188,17 @@
                     }
                 }
 
-                // Barra de Combo
                 if (comboExpiraEm > agora) {
-                    const pct = Math.max(0, Math.min(100, ((comboExpiraEm - agora) / COMBO_JANELA_MS) * 100));
-                    comboBarFill.style.width = `${pct}%`;
-                } else if (combo > 1 || comboBarFill.style.width !== '0%') {
+                    const pct = Math.max(0, Math.min(100, Math.round(((comboExpiraEm - agora) / COMBO_JANELA_MS) * 100)));
+                    if (pct !== domCache.comboPct) {
+                        domCache.comboPct = pct;
+                        comboBarFill.style.width = `${pct}%`;
+                    }
+                } else if (combo > 1 || domCache.comboPct !== 0) {
                     combo = 1;
+                    domCache.combo = 'x1';
                     elCombo.textContent = 'x1';
+                    domCache.comboPct = 0;
                     comboBarFill.style.width = '0%';
                 }
 
@@ -2296,7 +2218,6 @@
             requestAnimationFrame(loop);
         }
 
-        // --- AÇÕES PRINCIPAIS ---
         function iniciarPartida() {
             reiniciarEstado();
             rodando = true;
@@ -2313,6 +2234,7 @@
             btnPausa.innerHTML = pausado ? SVG_PLAY : SVG_PAUSE;
 
             if (pausado) {
+                salvarRecordesAgora();
                 ovBadge.textContent = `PAUSADO • ${MODOS[cfg.modo].tag}`;
                 ovTitulo.textContent = 'Pausa';
                 ovResumo.classList.remove('visivel');
@@ -2332,19 +2254,16 @@
         btnIniciar.addEventListener('click', iniciarPartida);
         btnPausa.addEventListener('click', () => alternarPausa());
 
-        // Troca de Modo na Tela
         document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const novoModo = btn.dataset.modo;
-                if (!MODOS[novoModo]) return;
-                cfg.modo = novoModo;
+                if (!MODOS[btn.dataset.modo]) return;
+                cfg.modo = btn.dataset.modo;
                 salvarConfig();
                 atualizarUiModo();
                 reiniciarEstado();
             });
         });
 
-        // Copiar placar formatado na moldura oficial da Lucy (com o Modo)
         btnCopiarPlacar.addEventListener('click', async () => {
             const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
             const recModo = recordes[cfg.modo] || 0;
@@ -2381,17 +2300,13 @@
             }
 
             btnCopiarPlacar.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
-            setTimeout(() => {
-                btnCopiarPlacar.textContent = 'Copiar Placar';
-            }, 2200);
+            setTimeout(() => { btnCopiarPlacar.textContent = 'Copiar Placar'; }, 2200);
         });
 
-        // --- MODAL DE CONFIGURAÇÕES ---
         function abrirConfig() {
             if (rodando && !pausado) alternarPausa(true);
             modalBackdrop.classList.add('visivel');
         }
-
         function fecharConfig() {
             modalBackdrop.classList.remove('visivel');
         }
@@ -2415,9 +2330,7 @@
             chip.addEventListener('click', () => {
                 const novoLayout = chip.dataset.layout;
                 cfg.layout = novoLayout;
-                if (PRESETS[novoLayout]) {
-                    cfg.posBotoes = clonar(PRESETS[novoLayout].botoes);
-                }
+                if (PRESETS[novoLayout]) cfg.posBotoes = clonar(PRESETS[novoLayout].botoes);
                 salvarConfig();
                 aplicarHud();
             });
@@ -2457,9 +2370,13 @@
             if (cfg.som) tocarSom('comer', 2);
         });
 
-        // --- EDITOR DE POSIÇÕES DO HUD ---
-        let moverJuntos = true;
+        document.getElementById('rowDesempenho').addEventListener('click', () => {
+            cfg.desempenho = !cfg.desempenho;
+            salvarConfig();
+            aplicarHud();
+        });
 
+        let moverJuntos = true;
         function atualizarBotaoModoMover() {
             btnMoverModo.textContent = moverJuntos ? 'Mover Juntos' : 'Separados';
             btnMoverModo.classList.toggle('ativo', moverJuntos);
@@ -2481,12 +2398,8 @@
         });
 
         btnResetPos.addEventListener('click', () => {
-            if (cfg.layout === 'joystick') {
-                cfg.posJoystick = { x: 50, y: 82 };
-            } else {
-                const preset = PRESETS[cfg.layout] || PRESETS.dpad_centro;
-                cfg.posBotoes = clonar(preset.botoes);
-            }
+            if (cfg.layout === 'joystick') cfg.posJoystick = { x: 50, y: 82 };
+            else cfg.posBotoes = clonar((PRESETS[cfg.layout] || PRESETS.dpad_centro).botoes);
             salvarConfig();
             aplicarHud();
         });
@@ -2496,16 +2409,11 @@
             hudLayer.classList.remove('editando-hud');
             barraEditor.classList.remove('visivel');
             salvarConfig();
-            if (!rodando || pausado) {
-                overlay.classList.remove('oculto');
-            }
+            if (!rodando || pausado) overlay.classList.remove('oculto');
         });
 
         function configurarArraste(el, chaveAlvo) {
-            let arrastando = false;
-            let startX = 0;
-            let startY = 0;
-            let snapshotInicial = null;
+            let arrastando = false, startX = 0, startY = 0, snapshotInicial = null;
 
             const iniciar = (e) => {
                 if (!editandoHud) return;
@@ -2515,9 +2423,7 @@
                 const pt = e.touches ? e.touches[0] : e;
                 startX = pt.clientX;
                 startY = pt.clientY;
-                snapshotInicial = chaveAlvo === 'JOYSTICK'
-                    ? clonar(cfg.posJoystick)
-                    : clonar(cfg.posBotoes);
+                snapshotInicial = chaveAlvo === 'JOYSTICK' ? clonar(cfg.posJoystick) : clonar(cfg.posBotoes);
             };
 
             const mover = (e) => {
@@ -2527,7 +2433,6 @@
                 const rect = hudLayer.getBoundingClientRect();
                 const dxPct = ((pt.clientX - startX) / rect.width) * 100;
                 const dyPct = ((pt.clientY - startY) / rect.height) * 100;
-
                 const clampX = (v) => Math.max(8, Math.min(92, v));
                 const clampY = (v) => Math.max(14, Math.min(94, v));
 
@@ -2537,23 +2442,19 @@
                 } else if (moverJuntos) {
                     let minX = 100, maxX = 0, minY = 100, maxY = 0;
                     Object.values(snapshotInicial).forEach((p) => {
-                        minX = Math.min(minX, p.x);
-                        maxX = Math.max(maxX, p.x);
-                        minY = Math.min(minY, p.y);
-                        maxY = Math.max(maxY, p.y);
+                        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+                        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
                     });
-                    const dxLimitado = Math.max(8 - minX, Math.min(92 - maxX, dxPct));
-                    const dyLimitado = Math.max(14 - minY, Math.min(94 - maxY, dyPct));
-
+                    const dxLim = Math.max(8 - minX, Math.min(92 - maxX, dxPct));
+                    const dyLim = Math.max(14 - minY, Math.min(94 - maxY, dyPct));
                     Object.keys(cfg.posBotoes).forEach((k) => {
-                        cfg.posBotoes[k].x = Math.round(snapshotInicial[k].x + dxLimitado);
-                        cfg.posBotoes[k].y = Math.round(snapshotInicial[k].y + dyLimitado);
+                        cfg.posBotoes[k].x = Math.round(snapshotInicial[k].x + dxLim);
+                        cfg.posBotoes[k].y = Math.round(snapshotInicial[k].y + dyLim);
                     });
                 } else {
                     cfg.posBotoes[chaveAlvo].x = Math.round(clampX(snapshotInicial[chaveAlvo].x + dxPct));
                     cfg.posBotoes[chaveAlvo].y = Math.round(clampY(snapshotInicial[chaveAlvo].y + dyPct));
                 }
-
                 aplicarHud();
             };
 
@@ -2572,10 +2473,8 @@
             window.addEventListener('mouseup', finalizar);
         }
 
-        // --- BOTÕES DIRECIONAIS ---
         Object.entries(botoesDir).forEach(([dir, el]) => {
             configurarArraste(el, dir);
-
             const pressionar = (e) => {
                 if (editandoHud) return;
                 e.preventDefault();
@@ -2583,7 +2482,6 @@
                 comandoDirecao(dir);
             };
             const soltar = () => el.classList.remove('ativo');
-
             el.addEventListener('touchstart', pressionar, { passive: false });
             el.addEventListener('mousedown', pressionar);
             el.addEventListener('touchend', soltar);
@@ -2592,30 +2490,24 @@
             el.addEventListener('mouseleave', soltar);
         });
 
-        // --- ANALÓGICO VIRTUAL ---
         configurarArraste(joystickBase, 'JOYSTICK');
-        let joyAtivo = false;
-        let ultimaDirJoy = null;
+        let joyAtivo = false, ultimaDirJoy = null;
 
         function atualizarJoystick(clientX, clientY) {
             const rect = joystickBase.getBoundingClientRect();
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
             const maxDist = rect.width * 0.32;
-
             const dx = clientX - cx;
             const dy = clientY - cy;
             const dist = Math.hypot(dx, dy);
-            const limitada = Math.min(dist, maxDist);
+            const lim = Math.min(dist, maxDist);
             const ang = Math.atan2(dy, dx);
 
-            joystickKnob.style.transform = `translate(${Math.cos(ang) * limitada}px, ${Math.sin(ang) * limitada}px)`;
+            joystickKnob.style.transform = `translate(${Math.cos(ang) * lim}px, ${Math.sin(ang) * lim}px)`;
 
             if (dist >= 14) {
-                const novaDir = Math.abs(dx) > Math.abs(dy)
-                    ? (dx > 0 ? 'RIGHT' : 'LEFT')
-                    : (dy > 0 ? 'DOWN' : 'UP');
-
+                const novaDir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP');
                 if (novaDir !== ultimaDirJoy) {
                     ultimaDirJoy = novaDir;
                     comandoDirecao(novaDir);
@@ -2642,13 +2534,10 @@
             ultimaDirJoy = null;
             joystickKnob.style.transform = 'translate(0px, 0px)';
         };
-
         joystickBase.addEventListener('touchend', soltarJoystick);
         joystickBase.addEventListener('touchcancel', soltarJoystick);
 
-        // --- SWIPE CONTÍNUO NA ARENA ---
-        let toqueX = 0;
-        let toqueY = 0;
+        let toqueX = 0, toqueY = 0;
         arenaWrap.addEventListener('touchstart', (e) => {
             if (editandoHud) return;
             const t = e.touches[0];
@@ -2662,17 +2551,11 @@
             const dx = t.clientX - toqueX;
             const dy = t.clientY - toqueY;
             if (Math.hypot(dx, dy) < 22) return;
-
-            if (Math.abs(dx) > Math.abs(dy)) {
-                comandoDirecao(dx > 0 ? 'RIGHT' : 'LEFT');
-            } else {
-                comandoDirecao(dy > 0 ? 'DOWN' : 'UP');
-            }
+            comandoDirecao(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP'));
             toqueX = t.clientX;
             toqueY = t.clientY;
         }, { passive: true });
 
-        // --- TECLADO ---
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowUp' || e.key === 'w') comandoDirecao('UP');
             if (e.key === 'ArrowDown' || e.key === 's') comandoDirecao('DOWN');
@@ -2681,7 +2564,6 @@
             if (e.key === ' ') alternarPausa();
         });
 
-        // Inicialização
         aplicarHud();
         reiniciarEstado();
         ajustarResolucaoCanvas();
