@@ -2,151 +2,330 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Cobrinha • Lucy's Bot Games</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Arcade • Cobrinha</title>
     <style>
+        :root {
+            --bg-deep: #07060a;
+            --bg-panel: rgba(18, 13, 22, 0.88);
+            --crimson: #ff2557;
+            --crimson-dark: #9f1239;
+            --crimson-glow: rgba(255, 37, 87, 0.38);
+            --gold: #f5b942;
+            --gold-glow: rgba(245, 185, 66, 0.35);
+            --ink: #fff5f7;
+            --muted: #a194a8;
+            --border: rgba(255, 255, 255, 0.11);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         html, body {
             width: 100%;
             height: 100%;
+            height: 100dvh;
             overflow: hidden;
             overscroll-behavior: none;
-            background: radial-gradient(circle at top, #1f112b 0%, #0d0b14 70%);
-            color: #f8fafc;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(255, 37, 87, 0.22), transparent 55%),
+                radial-gradient(circle at 85% 95%, rgba(245, 185, 66, 0.10), transparent 45%),
+                var(--bg-deep);
+            color: var(--ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+        }
+
+        /* Textura sutil de grade diagonal estilo arcade */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 37, 87, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 37, 87, 0.03) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 460px;
+            height: 100%;
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
-            padding: 12px 12px 18px;
-        }
-
-        .topo {
-            width: 100%;
-            max-width: 420px;
-            display: flex;
-            flex-direction: column;
+            padding: 10px 12px 12px;
             gap: 8px;
         }
 
-        .barra-titulo {
+        /* CABEÇALHO LUCY'S ARCADE */
+        .topo {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .barra-marca {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-panel);
+            border: 1px solid rgba(255, 37, 87, 0.25);
+            border-left: 3px solid var(--crimson);
+            padding: 7px 10px;
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .marca-esq {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .emblema {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, var(--crimson), #7f1d1d);
+            border: 1px solid rgba(245, 185, 66, 0.55);
+            clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px var(--crimson-glow);
+        }
+
+        .emblema svg {
+            width: 19px;
+            height: 19px;
+            fill: var(--gold);
         }
 
         .titulo-wrap {
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
 
-        .titulo {
-            font-size: 1.15rem;
-            font-weight: 800;
-            letter-spacing: 0.4px;
+        .titulo-linha {
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
+        .titulo {
+            font-size: 0.96rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--ink);
+        }
+
+        .tag-v3 {
+            font-size: 0.58rem;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            color: #14090d;
+            background: linear-gradient(135deg, var(--gold), #fde047);
+            padding: 2px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
         .subtitulo {
-            font-size: 0.72rem;
-            color: #c084fc;
+            font-size: 0.68rem;
+            color: var(--muted);
             font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+
+        .subtitulo strong {
+            color: #ff8aa5;
+        }
+
+        .acoes-topo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
         .btn-icone {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #fff;
-            border-radius: 10px;
-            padding: 7px 12px;
-            font-size: 0.8rem;
-            font-weight: 700;
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-icone svg {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .btn-icone:active {
-            transform: scale(0.95);
+            transform: scale(0.92);
+            border-color: var(--crimson);
+            background: rgba(255, 37, 87, 0.2);
         }
 
-        .placar {
+        /* HUD DE PLACAR E COMBO */
+        .hud-placar {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            grid-template-columns: 1.15fr 1fr 0.85fr 0.85fr;
+            gap: 6px;
         }
 
-        .card-stat {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 7px 8px;
-            text-align: center;
-        }
-
-        .card-stat .label {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            color: #94a3b8;
-            letter-spacing: 0.6px;
-        }
-
-        .card-stat .valor {
-            font-size: 1.1rem;
-            font-weight: 800;
-            margin-top: 2px;
-            color: #f472b6;
-        }
-
-        .card-stat .valor.recorde {
-            color: #facc15;
-        }
-
-        .card-stat .valor.velocidade {
-            color: #38bdf8;
-        }
-
-        .arena-wrap {
+        .stat-box {
             position: relative;
-            width: min(92vw, 390px);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 6px 6px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .stat-box.destaque {
+            border-color: rgba(255, 37, 87, 0.35);
+            background: linear-gradient(180deg, rgba(255, 37, 87, 0.12), rgba(18, 13, 22, 0.92));
+        }
+
+        .stat-label {
+            font-size: 0.56rem;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-size: 1.02rem;
+            font-weight: 900;
+            margin-top: 1px;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+        }
+
+        .stat-val.gold { color: var(--gold); }
+        .stat-val.crimson { color: #ff4d79; }
+        .stat-val.combo { color: #38bdf8; }
+
+        .combo-bar {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 2.5px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .combo-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--crimson), var(--gold));
+            transition: width 0.06s linear;
+        }
+
+        /* ARENA COM CANTONEIRAS ARCADE */
+        .arena-shell {
+            position: relative;
+            width: min(92vw, 48dvh, 396px);
             aspect-ratio: 1 / 1;
-            border-radius: 18px;
-            padding: 4px;
-            background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
-            box-shadow: 0 12px 35px rgba(236, 72, 153, 0.25);
+            padding: 6px;
+            background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
+            border-radius: 14px;
+            box-shadow:
+                0 16px 38px rgba(0, 0, 0, 0.65),
+                0 0 28px rgba(255, 37, 87, 0.14);
             touch-action: none;
+            z-index: 4;
+            transition: width 0.25s ease;
+        }
+
+        .arena-shell.modo-swipe {
+            width: min(94vw, 66dvh, 426px);
+        }
+
+        /* Cantoneiras metálicas douradas/carmesim */
+        .canto {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+            z-index: 8;
+        }
+        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--crimson); border-left: 2.5px solid var(--crimson); border-top-left-radius: 6px; }
+        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--gold); border-right: 2.5px solid var(--gold); border-top-right-radius: 6px; }
+        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--gold); border-left: 2.5px solid var(--gold); border-bottom-left-radius: 6px; }
+        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
+
+        .arena-shell.treme {
+            animation: tremer 0.28s ease;
+        }
+
+        @keyframes tremer {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 3px); }
+            45% { transform: translate(5px, -3px); }
+            75% { transform: translate(-3px, -2px); }
         }
 
         canvas {
             width: 100%;
             height: 100%;
             display: block;
-            border-radius: 14px;
-            background: #0b1020;
+            border-radius: 9px;
+            background: #09080f;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             touch-action: none;
         }
 
+        /* OVERLAY DE INÍCIO / PAUSA / GAME OVER */
         .overlay {
             position: absolute;
-            inset: 4px;
-            border-radius: 14px;
-            background: rgba(9, 11, 22, 0.84);
-            backdrop-filter: blur(4px);
+            inset: 6px;
+            border-radius: 9px;
+            background: rgba(8, 6, 12, 0.88);
+            backdrop-filter: blur(6px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 20px;
-            gap: 10px;
+            padding: 18px;
+            gap: 9px;
             transition: opacity 0.2s ease;
+            z-index: 7;
         }
 
         .overlay.oculto {
@@ -154,28 +333,88 @@
             pointer-events: none;
         }
 
+        .ov-badge {
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: rgba(245, 185, 66, 0.12);
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
         .overlay h2 {
-            font-size: 1.45rem;
-            font-weight: 800;
+            font-size: 1.38rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
         }
 
         .overlay p {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: #cbd5e1;
             line-height: 1.4;
-            max-width: 260px;
+            max-width: 265px;
+        }
+
+        .ov-resumo {
+            display: none;
+            width: 100%;
+            max-width: 250px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 2px 0;
+        }
+
+        .ov-resumo.visivel {
+            display: grid;
+        }
+
+        .ov-mini {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 4px;
+        }
+
+        .ov-mini span {
+            display: block;
+            font-size: 0.56rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ov-mini strong {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: var(--gold);
+        }
+
+        .ov-botoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+            margin-top: 4px;
         }
 
         .btn-principal {
-            margin-top: 6px;
-            background: linear-gradient(135deg, #ec4899, #8b5cf6);
-            border: none;
+            width: 100%;
+            max-width: 225px;
+            background: linear-gradient(135deg, var(--crimson), #b91c48);
+            border: 1px solid rgba(255, 150, 175, 0.45);
             color: #fff;
-            font-size: 0.98rem;
-            font-weight: 800;
-            padding: 12px 28px;
-            border-radius: 999px;
-            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+            font-size: 0.88rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 11px 20px;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            box-shadow: 0 8px 22px var(--crimson-glow);
             cursor: pointer;
         }
 
@@ -183,147 +422,936 @@
             transform: scale(0.96);
         }
 
-        .controles {
+        .ov-linha-sec {
+            display: flex;
+            gap: 7px;
+            justify-content: center;
             width: 100%;
             max-width: 240px;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(2, 56px);
-            gap: 8px;
+        }
+
+        .btn-sec {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 8px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .btn-sec.gold {
+            border-color: rgba(245, 185, 66, 0.45);
+            color: #fde047;
+            background: rgba(245, 185, 66, 0.1);
+        }
+
+        .btn-sec:active {
+            transform: scale(0.95);
+        }
+
+        /* CAMADA FLUTUANTE DE CONTROLES (HUD ARCADE) */
+        .hud-layer {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 460px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .hud-layer.oculto {
+            display: none;
         }
 
         .btn-dir {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: #fff;
-            font-size: 1.45rem;
+            position: absolute;
+            width: calc(60px * var(--hud-scale, 1));
+            height: calc(60px * var(--hud-scale, 1));
+            transform: translate(-50%, -50%);
+            background: linear-gradient(160deg, rgba(30, 22, 36, 0.92), rgba(13, 10, 18, 0.95));
+            border: 1.5px solid rgba(255, 37, 87, 0.35);
+            color: var(--ink);
             border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
+            pointer-events: auto;
+            touch-action: none;
+            opacity: var(--hud-opacity, 0.92);
+            box-shadow:
+                0 6px 18px rgba(0, 0, 0, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: background 0.06s ease, border-color 0.06s ease, box-shadow 0.06s ease;
+        }
+
+        .btn-dir svg {
+            width: calc(25px * var(--hud-scale, 1));
+            height: calc(25px * var(--hud-scale, 1));
+            stroke: #fff1f2;
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .btn-dir.ativo {
+            background: linear-gradient(160deg, var(--crimson), #9f1239);
+            border-color: var(--gold);
+            box-shadow: 0 0 20px var(--crimson-glow);
+            transform: translate(-50%, -50%) scale(0.91);
+        }
+
+        /* ANALÓGICO VIRTUAL (JOYSTICK) */
+        .joystick-base {
+            position: absolute;
+            width: calc(130px * var(--hud-scale, 1));
+            height: calc(130px * var(--hud-scale, 1));
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 37, 87, 0.08), rgba(14, 10, 19, 0.88));
+            border: 2px solid rgba(255, 37, 87, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            touch-action: none;
+            opacity: var(--hud-opacity, 0.92);
+            box-shadow:
+                0 10px 26px rgba(0, 0, 0, 0.55),
+                inset 0 0 18px rgba(255, 37, 87, 0.15);
+        }
+
+        .joystick-base.visivel {
+            display: flex;
+        }
+
+        .joystick-anel {
+            width: 58%;
+            height: 58%;
+            border-radius: 50%;
+            border: 1px dashed rgba(245, 185, 66, 0.28);
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .joystick-knob {
+            width: calc(52px * var(--hud-scale, 1));
+            height: calc(52px * var(--hud-scale, 1));
+            border-radius: 50%;
+            background: linear-gradient(145deg, var(--crimson), #881337);
+            border: 2px solid var(--gold);
+            box-shadow: 0 4px 16px var(--crimson-glow);
+            pointer-events: none;
+            transform: translate(0px, 0px);
+        }
+
+        /* EDITOR DE POSIÇÕES */
+        .editando-hud .btn-dir,
+        .editando-hud .joystick-base {
+            border: 2px dashed var(--gold) !important;
+            background: rgba(245, 185, 66, 0.16) !important;
+            cursor: grab;
+        }
+
+        .editando-hud .arrastando {
+            border-color: #4ade80 !important;
+            background: rgba(74, 222, 128, 0.24) !important;
+            z-index: 30;
+        }
+
+        .barra-editor {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(94vw, 436px);
+            background: rgba(14, 10, 18, 0.97);
+            border: 1.5px solid var(--gold);
+            border-radius: 12px;
+            padding: 10px 12px;
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+        }
+
+        .barra-editor.visivel {
+            display: flex;
+        }
+
+        .barra-editor-titulo {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .barra-editor-acoes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-ed {
+            flex: 1;
+            padding: 8px 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 800;
             cursor: pointer;
-            touch-action: manipulation;
         }
 
-        .btn-dir:active {
-            background: rgba(236, 72, 153, 0.45);
-            border-color: #f472b6;
-            transform: scale(0.93);
+        .btn-ed.ativo {
+            background: rgba(245, 185, 66, 0.2);
+            border-color: var(--gold);
+            color: #fde047;
         }
 
-        .cima { grid-column: 2; grid-row: 1; }
-        .esq  { grid-column: 1; grid-row: 2; }
-        .baixo { grid-column: 2; grid-row: 2; }
-        .dir  { grid-column: 3; grid-row: 2; }
+        .btn-ed.salvar {
+            background: linear-gradient(135deg, var(--crimson), #b91c48);
+            border-color: rgba(255, 160, 185, 0.5);
+        }
 
-        .dica {
-            font-size: 0.7rem;
-            color: #64748b;
+        /* MODAL DE CONFIGURAÇÕES */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 3, 8, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-backdrop.visivel {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 400px;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: #120d16;
+            border: 1px solid rgba(255, 37, 87, 0.35);
+            border-top: 3px solid var(--crimson);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: var(--ink);
+        }
+
+        .btn-fechar {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .grupo-cfg {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .grupo-cfg-label {
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            font-weight: 900;
+        }
+
+        .grid-opcoes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .grid-opcoes.tres {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid var(--border);
+            color: #e2d9e8;
+            border-radius: 9px;
+            padding: 8px 7px;
+            font-size: 0.74rem;
+            font-weight: 700;
             text-align: center;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .chip.selecionado {
+            background: rgba(255, 37, 87, 0.2);
+            border-color: var(--crimson);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255, 37, 87, 0.2);
+        }
+
+        .dot-skin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .slider-linha {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-topo {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            color: #d6ccdc;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--crimson);
+            height: 6px;
+        }
+
+        .toggle-linha {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .switch {
+            width: 42px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            position: relative;
+            transition: background 0.2s ease;
+        }
+
+        .switch.on {
+            background: var(--crimson);
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s ease;
+        }
+
+        .switch.on::after {
+            transform: translateX(20px);
+        }
+
+        .btn-destaque-hud {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(255, 37, 87, 0.28));
+            border: 1.5px solid var(--gold);
+            color: #fef08a;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 10px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .dica-rodape {
+            position: fixed;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.64rem;
+            letter-spacing: 0.4px;
+            color: rgba(161, 148, 168, 0.72);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 3;
         }
     </style>
 </head>
 <body>
-    <div class="topo">
-        <div class="barra-titulo">
-            <div class="titulo-wrap">
-                <div class="titulo">🐍 Cobrinha</div>
-                <div class="subtitulo" id="subtituloBot">Lucy's Bot • Games</div>
+    <div class="app">
+        <div class="topo">
+            <div class="barra-marca">
+                <div class="marca-esq">
+                    <div class="emblema" aria-hidden="true">
+                        <!-- Coroa assinatura Lucy's Arcade -->
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z"/>
+                        </svg>
+                    </div>
+                    <div class="titulo-wrap">
+                        <div class="titulo-linha">
+                            <span class="titulo">COBRINHA</span>
+                            <span class="tag-v3">ARCADE</span>
+                        </div>
+                        <div class="subtitulo" id="subtituloBot">LUCY'S BOT • GAMES</div>
+                    </div>
+                </div>
+
+                <div class="acoes-topo">
+                    <button class="btn-icone" id="btnConfig" aria-label="Configurar Layout">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                    <button class="btn-icone" id="btnPausa" aria-label="Pausar">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="6" y="4" width="4" height="16" rx="1"/>
+                            <rect x="14" y="4" width="4" height="16" rx="1"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
-            <button class="btn-icone" id="btnPausa">⏸️ Pausar</button>
+
+            <div class="hud-placar">
+                <div class="stat-box destaque">
+                    <div class="stat-label">Pontos</div>
+                    <div class="stat-val crimson" id="elPontos">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Recorde</div>
+                    <div class="stat-val gold" id="elRecorde">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Combo</div>
+                    <div class="stat-val combo" id="elCombo">x1</div>
+                    <div class="combo-bar"><div class="combo-bar-fill" id="comboBarFill"></div></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Nível</div>
+                    <div class="stat-val" id="elNivel">1</div>
+                </div>
+            </div>
         </div>
 
-        <div class="placar">
-            <div class="card-stat">
-                <div class="label">Pontos</div>
-                <div class="valor" id="elPontos">0</div>
-            </div>
-            <div class="card-stat">
-                <div class="label">Recorde</div>
-                <div class="valor recorde" id="elRecorde">0</div>
-            </div>
-            <div class="card-stat">
-                <div class="label">Nível</div>
-                <div class="valor velocidade" id="elNivel">1</div>
+        <div class="arena-shell" id="arenaWrap">
+            <span class="canto tl"></span>
+            <span class="canto tr"></span>
+            <span class="canto bl"></span>
+            <span class="canto br"></span>
+
+            <canvas id="canvas"></canvas>
+
+            <div class="overlay" id="overlay">
+                <div class="ov-badge" id="ovBadge">LUCY'S ARCADE EDITION</div>
+                <h2 id="ovTitulo">Pronto pra jogar?</h2>
+                <p id="ovTexto">Coma rápido para ativar combos até x5. Toque na engrenagem acima para mudar skin e controles.</p>
+
+                <div class="ov-resumo" id="ovResumo">
+                    <div class="ov-mini"><span>Pontos</span><strong id="resPontos">0</strong></div>
+                    <div class="ov-mini"><span>Recorde</span><strong id="resRecorde">0</strong></div>
+                    <div class="ov-mini"><span>Combo</span><strong id="resCombo">x1</strong></div>
+                </div>
+
+                <div class="ov-botoes">
+                    <button class="btn-principal" id="btnIniciar">Iniciar Partida</button>
+                    <div class="ov-linha-sec">
+                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">Copiar Placar</button>
+                        <button class="btn-sec" id="btnAbrirConfigOverlay">Skins & HUD</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="arena-wrap" id="arenaWrap">
-        <canvas id="canvas" width="400" height="400"></canvas>
+    <!-- CAMADA DE CONTROLES EM SVG -->
+    <div class="hud-layer" id="hudLayer">
+        <button class="btn-dir" id="btnUP" data-dir="UP" aria-label="Cima">
+            <svg viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg>
+        </button>
+        <button class="btn-dir" id="btnLEFT" data-dir="LEFT" aria-label="Esquerda">
+            <svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>
+        </button>
+        <button class="btn-dir" id="btnDOWN" data-dir="DOWN" aria-label="Baixo">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="btn-dir" id="btnRIGHT" data-dir="RIGHT" aria-label="Direita">
+            <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+        </button>
 
-        <div class="overlay" id="overlay">
-            <h2 id="ovTitulo">🐍 Pronto pra jogar?</h2>
-            <p id="ovTexto">Deslize o dedo na tela ou use os botões abaixo. Pegue maçãs douradas para +3 pontos!</p>
-            <button class="btn-principal" id="btnIniciar">▶️ Jogar Agora</button>
+        <div class="joystick-base" id="joystickBase">
+            <div class="joystick-anel"></div>
+            <div class="joystick-knob" id="joystickKnob"></div>
         </div>
     </div>
 
-    <div class="controles">
-        <button class="btn-dir cima" data-dir="UP" aria-label="Cima">⬆️</button>
-        <button class="btn-dir esq" data-dir="LEFT" aria-label="Esquerda">⬅️</button>
-        <button class="btn-dir baixo" data-dir="DOWN" aria-label="Baixo">⬇️</button>
-        <button class="btn-dir dir" data-dir="RIGHT" aria-label="Direita">➡️</button>
+    <!-- EDITOR DE POSIÇÃO DO HUD -->
+    <div class="barra-editor" id="barraEditor">
+        <div class="barra-editor-titulo">
+            <span>Arraste os controles</span>
+            <span id="txtModoMover" style="font-size:0.68rem; color:#d6ccdc;">Bloco inteiro</span>
+        </div>
+        <div class="barra-editor-acoes">
+            <button class="btn-ed ativo" id="btnMoverModo">Mover Juntos</button>
+            <button class="btn-ed" id="btnResetPos">Resetar</button>
+            <button class="btn-ed salvar" id="btnSalvarHud">Salvar HUD</button>
+        </div>
     </div>
 
-    <div class="dica">Deslize na tela ou toque nas setas para controlar</div>
+    <!-- MODAL DE CONFIGURAÇÕES & SKINS -->
+    <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Lucy's Arcade • Ajustes</h3>
+                <button class="btn-fechar" id="btnFecharModal">✕</button>
+            </div>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Skin da Cobra</div>
+                <div class="grid-opcoes" id="gridSkins">
+                    <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Carmesim</button>
+                    <button class="chip" data-skin="royal"><span class="dot-skin" style="background:#f5b942;"></span>Ouro Real</button>
+                    <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#22d3ee;"></span>Cyber Ciano</button>
+                    <button class="chip" data-skin="venom"><span class="dot-skin" style="background:#4ade80;"></span>Veneno Neon</button>
+                </div>
+            </div>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Layout dos Controles</div>
+                <div class="grid-opcoes" id="gridLayouts">
+                    <button class="chip" data-layout="dpad_centro">D-Pad Centro</button>
+                    <button class="chip" data-layout="cruz">Cruz Console</button>
+                    <button class="chip" data-layout="destro">Destro (Dir)</button>
+                    <button class="chip" data-layout="canhoto">Canhoto (Esq)</button>
+                    <button class="chip" data-layout="split">Duas Mãos</button>
+                    <button class="chip" data-layout="joystick">Analógico</button>
+                    <button class="chip" data-layout="swipe" style="grid-column: span 2;">Só Deslizar (Arena Maior)</button>
+                </div>
+            </div>
+
+            <button class="btn-destaque-hud" id="btnEntrarEditor">Mover Botões Livremente na Tela</button>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Aparência do HUD</div>
+                <div class="slider-linha">
+                    <div class="slider-topo">
+                        <span>Tamanho dos Botões</span>
+                        <span id="lblTamanho">100%</span>
+                    </div>
+                    <input type="range" id="rngTamanho" min="70" max="135" step="5" value="100" />
+                </div>
+                <div class="slider-linha">
+                    <div class="slider-topo">
+                        <span>Opacidade</span>
+                        <span id="lblOpacidade">92%</span>
+                    </div>
+                    <input type="range" id="rngOpacidade" min="35" max="100" step="5" value="92" />
+                </div>
+            </div>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Jogabilidade</div>
+                <div class="grid-opcoes tres" id="gridVelocidade">
+                    <button class="chip" data-vel="lenta">Suave</button>
+                    <button class="chip" data-vel="normal">Normal</button>
+                    <button class="chip" data-vel="turbo">Turbo</button>
+                </div>
+
+                <div class="toggle-linha" id="rowParedes">
+                    <span>Atravessar paredes</span>
+                    <div class="switch" id="swParedes"></div>
+                </div>
+
+                <div class="toggle-linha" id="rowSom">
+                    <span>Efeitos sonoros</span>
+                    <div class="switch" id="swSom"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dica-rodape" id="dicaRodape">LUCY'S ARCADE • Deslize na arena ou use os controles</div>
 
     <script>
         const params = new URLSearchParams(window.location.search);
-        const nomeJogador = params.get('player');
-        const nomeBot = params.get('bot') || "Lucy's Bot";
+        const nomeJogador = (params.get('player') || '').trim();
+        const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
 
-        const subtituloBot = document.getElementById('subtituloBot');
-        subtituloBot.textContent = nomeJogador
-            ? `${nomeBot} • Jogador: ${nomeJogador}`
-            : `${nomeBot} • Games`;
+        const subEl = document.getElementById('subtituloBot');
+        subEl.innerHTML = nomeJogador
+            ? `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`
+            : `${nomeBot.toUpperCase()} • ARCADE`;
 
+        // --- ELEMENTOS ---
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
+        const arenaWrap = document.getElementById('arenaWrap');
         const overlay = document.getElementById('overlay');
+        const ovBadge = document.getElementById('ovBadge');
         const ovTitulo = document.getElementById('ovTitulo');
         const ovTexto = document.getElementById('ovTexto');
+        const ovResumo = document.getElementById('ovResumo');
+        const resPontos = document.getElementById('resPontos');
+        const resRecorde = document.getElementById('resRecorde');
+        const resCombo = document.getElementById('resCombo');
         const btnIniciar = document.getElementById('btnIniciar');
+        const btnCopiarPlacar = document.getElementById('btnCopiarPlacar');
+        const btnAbrirConfigOverlay = document.getElementById('btnAbrirConfigOverlay');
         const btnPausa = document.getElementById('btnPausa');
+        const btnConfig = document.getElementById('btnConfig');
         const elPontos = document.getElementById('elPontos');
         const elRecorde = document.getElementById('elRecorde');
+        const elCombo = document.getElementById('elCombo');
+        const comboBarFill = document.getElementById('comboBarFill');
         const elNivel = document.getElementById('elNivel');
-        const arenaWrap = document.getElementById('arenaWrap');
+        const hudLayer = document.getElementById('hudLayer');
+        const dicaRodape = document.getElementById('dicaRodape');
 
-        const GRADE = 20;
-        const TAM = canvas.width / GRADE;
+        const botoesDir = {
+            UP: document.getElementById('btnUP'),
+            LEFT: document.getElementById('btnLEFT'),
+            DOWN: document.getElementById('btnDOWN'),
+            RIGHT: document.getElementById('btnRIGHT')
+        };
+        const joystickBase = document.getElementById('joystickBase');
+        const joystickKnob = document.getElementById('joystickKnob');
+
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const btnFecharModal = document.getElementById('btnFecharModal');
+        const btnEntrarEditor = document.getElementById('btnEntrarEditor');
+        const barraEditor = document.getElementById('barraEditor');
+        const btnMoverModo = document.getElementById('btnMoverModo');
+        const txtModoMover = document.getElementById('txtModoMover');
+        const btnResetPos = document.getElementById('btnResetPos');
+        const btnSalvarHud = document.getElementById('btnSalvarHud');
+
+        const rngTamanho = document.getElementById('rngTamanho');
+        const lblTamanho = document.getElementById('lblTamanho');
+        const rngOpacidade = document.getElementById('rngOpacidade');
+        const lblOpacidade = document.getElementById('lblOpacidade');
+        const swParedes = document.getElementById('swParedes');
+        const swSom = document.getElementById('swSom');
+
+        const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+        const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
+
+        // --- SKINS DA COBRA ---
+        const SKINS = {
+            crimson: {
+                head: '#ff2557',
+                glow: 'rgba(255, 37, 87, 0.55)',
+                eyeBg: '#fef08a',
+                pupil: '#18050a',
+                coroa: true,
+                corSegmento: (frac) => `hsl(${346 - frac * 18}, 92%, ${55 - frac * 20}%)`
+            },
+            royal: {
+                head: '#f5b942',
+                glow: 'rgba(245, 185, 66, 0.5)',
+                eyeBg: '#fff1f2',
+                pupil: '#be123c',
+                coroa: true,
+                corSegmento: (frac) => `hsl(${42 - frac * 10}, 90%, ${54 - frac * 18}%)`
+            },
+            cyber: {
+                head: '#22d3ee',
+                glow: 'rgba(34, 211, 238, 0.55)',
+                eyeBg: '#ffffff',
+                pupil: '#083344',
+                coroa: false,
+                corSegmento: (frac) => `hsl(${188 + frac * 30}, 90%, ${54 - frac * 16}%)`
+            },
+            venom: {
+                head: '#4ade80',
+                glow: 'rgba(74, 222, 128, 0.5)',
+                eyeBg: '#ffffff',
+                pupil: '#052e16',
+                coroa: false,
+                corSegmento: (frac) => `hsl(${145 - frac * 28}, 86%, ${52 - frac * 16}%)`
+            }
+        };
+
+        // --- PRESETS DE LAYOUT ---
+        const PRESETS = {
+            dpad_centro: {
+                botoes: {
+                    UP:    { x: 50, y: 76 },
+                    LEFT:  { x: 30, y: 86 },
+                    DOWN:  { x: 50, y: 86 },
+                    RIGHT: { x: 70, y: 86 }
+                }
+            },
+            cruz: {
+                botoes: {
+                    UP:    { x: 50, y: 73 },
+                    LEFT:  { x: 32, y: 82 },
+                    RIGHT: { x: 68, y: 82 },
+                    DOWN:  { x: 50, y: 91 }
+                }
+            },
+            destro: {
+                botoes: {
+                    UP:    { x: 70, y: 76 },
+                    LEFT:  { x: 51, y: 86 },
+                    DOWN:  { x: 70, y: 86 },
+                    RIGHT: { x: 89, y: 86 }
+                }
+            },
+            canhoto: {
+                botoes: {
+                    UP:    { x: 30, y: 76 },
+                    LEFT:  { x: 11, y: 86 },
+                    DOWN:  { x: 30, y: 86 },
+                    RIGHT: { x: 49, y: 86 }
+                }
+            },
+            split: {
+                botoes: {
+                    LEFT:  { x: 15, y: 84 },
+                    RIGHT: { x: 35, y: 84 },
+                    UP:    { x: 82, y: 76 },
+                    DOWN:  { x: 82, y: 89 }
+                }
+            }
+        };
+
         const CHAVE_RECORDE = 'lucys_cobrinha_recorde_v1';
+        const CHAVE_CFG = 'lucys_cobrinha_cfg_v3';
 
+        function clonar(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function carregarConfig() {
+            const padrao = {
+                skin: 'crimson',
+                layout: 'dpad_centro',
+                posBotoes: clonar(PRESETS.dpad_centro.botoes),
+                posJoystick: { x: 50, y: 82 },
+                tamanho: 100,
+                opacidade: 92,
+                velocidade: 'normal',
+                atravessarParedes: false,
+                som: true
+            };
+            try {
+                const salvo = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+                if (salvo && typeof salvo === 'object') {
+                    return {
+                        ...padrao,
+                        ...salvo,
+                        posBotoes: { ...padrao.posBotoes, ...(salvo.posBotoes || {}) },
+                        posJoystick: { ...padrao.posJoystick, ...(salvo.posJoystick || {}) }
+                    };
+                }
+            } catch {}
+            return padrao;
+        }
+
+        let cfg = carregarConfig();
+
+        function salvarConfig() {
+            try {
+                localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg));
+            } catch {}
+        }
+
+        // --- ÁUDIO ARCADE LEVE ---
+        let audioCtx = null;
+        function tocarSom(tipo, comboAtual = 1) {
+            if (!cfg.som) return;
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const agora = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (tipo === 'comer') {
+                    const baseFreq = 460 + (comboAtual - 1) * 70;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(baseFreq, agora);
+                    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.55, agora + 0.085);
+                    gain.gain.setValueAtTime(0.11, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.11);
+                    osc.start(agora);
+                    osc.stop(agora + 0.11);
+                } else if (tipo === 'ouro') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(660, agora);
+                    osc.frequency.setValueAtTime(920, agora + 0.06);
+                    osc.frequency.setValueAtTime(1240, agora + 0.12);
+                    gain.gain.setValueAtTime(0.13, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.24);
+                    osc.start(agora);
+                    osc.stop(agora + 0.24);
+                } else if (tipo === 'gameover') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, agora);
+                    osc.frequency.exponentialRampToValueAtTime(75, agora + 0.3);
+                    gain.gain.setValueAtTime(0.09, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.32);
+                    osc.start(agora);
+                    osc.stop(agora + 0.32);
+                }
+            } catch {}
+        }
+
+        // --- APLICAR HUD & SKINS ---
+        function aplicarHud() {
+            hudLayer.style.setProperty('--hud-scale', (cfg.tamanho / 100).toFixed(2));
+            hudLayer.style.setProperty('--hud-opacity', (cfg.opacidade / 100).toFixed(2));
+
+            const ehSwipe = cfg.layout === 'swipe';
+            const ehJoystick = cfg.layout === 'joystick';
+
+            arenaWrap.classList.toggle('modo-swipe', ehSwipe);
+            hudLayer.classList.toggle('oculto', ehSwipe);
+
+            Object.entries(botoesDir).forEach(([dir, el]) => {
+                el.style.display = ehJoystick ? 'none' : 'flex';
+                const pos = cfg.posBotoes[dir] || PRESETS.dpad_centro.botoes[dir];
+                el.style.left = `${pos.x}%`;
+                el.style.top = `${pos.y}%`;
+            });
+
+            joystickBase.classList.toggle('visivel', ehJoystick);
+            joystickBase.style.left = `${cfg.posJoystick.x}%`;
+            joystickBase.style.top = `${cfg.posJoystick.y}%`;
+
+            btnEntrarEditor.style.display = ehSwipe ? 'none' : 'block';
+            dicaRodape.textContent = ehSwipe
+                ? "LUCY'S ARCADE • Deslize o dedo para controlar"
+                : "LUCY'S ARCADE • Deslize na arena ou use os controles";
+
+            document.querySelectorAll('#gridSkins .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
+            });
+            document.querySelectorAll('#gridLayouts .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.layout === cfg.layout);
+            });
+            document.querySelectorAll('#gridVelocidade .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.vel === cfg.velocidade);
+            });
+
+            rngTamanho.value = cfg.tamanho;
+            lblTamanho.textContent = `${cfg.tamanho}%`;
+            rngOpacidade.value = cfg.opacidade;
+            lblOpacidade.textContent = `${cfg.opacidade}%`;
+            swParedes.classList.toggle('on', cfg.atravessarParedes);
+            swSom.classList.toggle('on', cfg.som);
+
+            setTimeout(ajustarResolucaoCanvas, 50);
+        }
+
+        // --- CANVAS HiDPI ---
+        const GRADE = 20;
+        let TAM = 20;
+        let canvasCssSize = 384;
+
+        function ajustarResolucaoCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            canvasCssSize = rect.width;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            TAM = canvasCssSize / GRADE;
+            desenhar(1, performance.now());
+        }
+
+        window.addEventListener('resize', ajustarResolucaoCanvas);
+
+        // --- ENGINE DO JOGO (60 FPS + COMBO) ---
+        const COMBO_JANELA_MS = 4200;
         let cobra = [];
+        let cobraAnterior = [];
         let direcao = { x: 1, y: 0 };
         let filaDirecoes = [];
         let comida = { x: 14, y: 10, dourada: false };
+        let particulas = [];
+        let textosFlutuantes = [];
+
         let pontos = 0;
         let macasComidas = 0;
+        let combo = 1;
+        let melhorCombo = 1;
+        let comboExpiraEm = 0;
         let recorde = Number(localStorage.getItem(CHAVE_RECORDE) || 0);
         let rodando = false;
         let pausado = false;
+        let editandoHud = false;
         let ultimoTick = 0;
-        let intervaloMs = 140;
+        let intervaloMs = 135;
 
         elRecorde.textContent = recorde;
 
-        function reiniciarEstado() {
-            cobra = [
-                { x: 10, y: 10 },
-                { x: 9, y: 10 },
-                { x: 8, y: 10 }
-            ];
-            direcao = { x: 1, y: 0 };
-            filaDirecoes = [];
-            pontos = 0;
-            macasComidas = 0;
-            intervaloMs = 140;
-            pausado = false;
-            btnPausa.textContent = '⏸️ Pausar';
-            atualizarPlacar();
-            gerarComida();
-            desenhar();
+        function obterIntervaloBase() {
+            if (cfg.velocidade === 'lenta') return 165;
+            if (cfg.velocidade === 'turbo') return 102;
+            return 132;
         }
 
         function atualizarPlacar() {
@@ -333,9 +1361,11 @@
                 localStorage.setItem(CHAVE_RECORDE, String(recorde));
             }
             elRecorde.textContent = recorde;
-            const nivel = Math.min(10, Math.floor(pontos / 6) + 1);
+            elCombo.textContent = `x${combo}`;
+
+            const nivel = Math.min(12, Math.floor(macasComidas / 5) + 1);
             elNivel.textContent = nivel;
-            intervaloMs = Math.max(68, 140 - (nivel - 1) * 8);
+            intervaloMs = Math.max(58, obterIntervaloBase() - (nivel - 1) * 6.5);
         }
 
         function gerarComida() {
@@ -348,17 +1378,70 @@
                 }
             }
             if (livres.length === 0) return;
-            const escolhida = livres[Math.floor(Math.random() * livres.length)];
+            const esc = livres[Math.floor(Math.random() * livres.length)];
             const ehDourada = macasComidas > 0 && macasComidas % 5 === 0;
-            comida = { x: escolhida.x, y: escolhida.y, dourada: ehDourada };
+            comida = { x: esc.x, y: esc.y, dourada: ehDourada };
+        }
+
+        function criarParticulas(gx, gy, cor, qtd = 14) {
+            const px = (gx + 0.5) * TAM;
+            const py = (gy + 0.5) * TAM;
+            for (let i = 0; i < qtd; i++) {
+                const ang = (Math.PI * 2 * i) / qtd + (Math.random() - 0.5) * 0.45;
+                const vel = 1.4 + Math.random() * 2.8;
+                particulas.push({
+                    x: px,
+                    y: py,
+                    vx: Math.cos(ang) * vel,
+                    vy: Math.sin(ang) * vel,
+                    raio: 2 + Math.random() * 2.6,
+                    vida: 1,
+                    cor
+                });
+            }
+        }
+
+        function criarTextoFlutuante(gx, gy, texto, cor) {
+            textosFlutuantes.push({
+                x: (gx + 0.5) * TAM,
+                y: (gy + 0.25) * TAM,
+                texto,
+                cor,
+                vida: 1
+            });
+        }
+
+        function reiniciarEstado() {
+            cobra = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 },
+                { x: 7, y: 10 }
+            ];
+            cobraAnterior = clonar(cobra);
+            direcao = { x: 1, y: 0 };
+            filaDirecoes = [];
+            particulas = [];
+            textosFlutuantes = [];
+            pontos = 0;
+            macasComidas = 0;
+            combo = 1;
+            melhorCombo = 1;
+            comboExpiraEm = 0;
+            comboBarFill.style.width = '0%';
+            pausado = false;
+            btnPausa.innerHTML = SVG_PAUSE;
+            atualizarPlacar();
+            gerarComida();
+            desenhar(1, performance.now());
         }
 
         function enfileirarDirecao(nova) {
-            if (!rodando || pausado) return;
+            if (!rodando || pausado || editandoHud) return;
             const ultima = filaDirecoes.length > 0 ? filaDirecoes[filaDirecoes.length - 1] : direcao;
             if (nova.x === -ultima.x && nova.y === -ultima.y) return;
             if (nova.x === ultima.x && nova.y === ultima.y) return;
-            if (filaDirecoes.length < 2) {
+            if (filaDirecoes.length < 3) {
                 filaDirecoes.push(nova);
             }
         }
@@ -375,39 +1458,85 @@
 
         function finalizarJogo() {
             rodando = false;
-            navigator.vibrate?.([40, 30, 60]);
-            ovTitulo.textContent = '💥 Fim de Jogo!';
-            ovTexto.textContent = `Você fez ${pontos} ponto(s). Seu recorde atual é ${recorde}!`;
-            btnIniciar.textContent = '🔄 Jogar Novamente';
+            tocarSom('gameover');
+            navigator.vibrate?.([35, 25, 55]);
+            arenaWrap.classList.remove('treme');
+            void arenaWrap.offsetWidth;
+            arenaWrap.classList.add('treme');
+
+            ovBadge.textContent = pontos >= recorde && pontos > 0 ? 'NOVO RECORDE!' : 'FIM DE PARTIDA';
+            ovTitulo.textContent = 'Game Over';
+            ovTexto.textContent = 'Copie seu placar abaixo e desafie a galera no grupo!';
+            resPontos.textContent = pontos;
+            resRecorde.textContent = recorde;
+            resCombo.textContent = `x${melhorCombo}`;
+            ovResumo.classList.add('visivel');
+
+            btnIniciar.textContent = 'Jogar Novamente';
+            btnIniciar.style.display = 'block';
+            btnCopiarPlacar.style.display = 'inline-block';
+            btnCopiarPlacar.textContent = 'Copiar Placar';
             overlay.classList.remove('oculto');
         }
 
-        function passoLogico() {
+        function passoLogico(agora) {
+            cobraAnterior = clonar(cobra);
+
             if (filaDirecoes.length > 0) {
                 direcao = filaDirecoes.shift();
             }
 
-            const cabeca = {
-                x: cobra[0].x + direcao.x,
-                y: cobra[0].y + direcao.y
-            };
+            let nx = cobra[0].x + direcao.x;
+            let ny = cobra[0].y + direcao.y;
 
-            // Colisão com paredes
-            if (cabeca.x < 0 || cabeca.x >= GRADE || cabeca.y < 0 || cabeca.y >= GRADE) {
+            if (cfg.atravessarParedes) {
+                nx = (nx + GRADE) % GRADE;
+                ny = (ny + GRADE) % GRADE;
+            } else if (nx < 0 || nx >= GRADE || ny < 0 || ny >= GRADE) {
                 return finalizarJogo();
             }
 
-            // Colisão com o próprio corpo
-            if (cobra.some((seg, idx) => idx < cobra.length - 1 && seg.x === cabeca.x && seg.y === cabeca.y)) {
-                return finalizarJogo();
+            const vaiComer = nx === comida.x && ny === comida.y;
+            const limiteColisao = vaiComer ? cobra.length : cobra.length - 1;
+            for (let i = 0; i < limiteColisao; i++) {
+                if (cobra[i].x === nx && cobra[i].y === ny) {
+                    return finalizarJogo();
+                }
             }
 
-            cobra.unshift(cabeca);
+            cobra.unshift({ x: nx, y: ny });
 
-            if (cabeca.x === comida.x && cabeca.y === comida.y) {
-                pontos += comida.dourada ? 3 : 1;
+            if (vaiComer) {
+                if (agora < comboExpiraEm) {
+                    combo = Math.min(5, combo + 1);
+                } else {
+                    combo = 1;
+                }
+                melhorCombo = Math.max(melhorCombo, combo);
+                comboExpiraEm = agora + COMBO_JANELA_MS;
+
+                const base = comida.dourada ? 3 : 1;
+                const ganho = base * combo;
+                pontos += ganho;
                 macasComidas++;
-                navigator.vibrate?.(18);
+
+                tocarSom(comida.dourada ? 'ouro' : 'comer', combo);
+                navigator.vibrate?.(comida.dourada ? [18, 20, 22] : 14);
+
+                criarParticulas(
+                    comida.x,
+                    comida.y,
+                    comida.dourada ? '#f5b942' : '#ff2557',
+                    comida.dourada ? 22 : 14
+                );
+                criarTextoFlutuante(
+                    comida.x,
+                    comida.y,
+                    combo > 1 ? `+${ganho} (x${combo})` : `+${ganho}`,
+                    comida.dourada ? '#fde047' : '#ff8aa5'
+                );
+
+                cobraAnterior.push({ ...cobraAnterior[cobraAnterior.length - 1] });
                 atualizarPlacar();
                 gerarComida();
             } else {
@@ -415,147 +1544,584 @@
             }
         }
 
-        function desenharRetanguloArredondado(x, y, w, h, r) {
+        function desenharCoroa(x, y, angulo, tamanho) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angulo + Math.PI / 2);
+            ctx.fillStyle = '#f5b942';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 0.9;
+            const s = tamanho;
             ctx.beginPath();
-            ctx.roundRect(x, y, w, h, r);
+            ctx.moveTo(-s * 0.55, -s * 0.35);
+            ctx.lineTo(-s * 0.42, -s * 0.92);
+            ctx.lineTo(-s * 0.14, -s * 0.62);
+            ctx.lineTo(0, -s * 1.02);
+            ctx.lineTo(s * 0.14, -s * 0.62);
+            ctx.lineTo(s * 0.42, -s * 0.92);
+            ctx.lineTo(s * 0.55, -s * 0.35);
+            ctx.closePath();
             ctx.fill();
+            ctx.stroke();
+            ctx.restore();
         }
 
-        function desenhar() {
-            // Fundo quadriculado discreto
+        function desenhar(alpha, agora) {
+            const t = Math.max(0, Math.min(1, alpha));
+            const skin = SKINS[cfg.skin] || SKINS.crimson;
+
+            // 1. Fundo Obsidiana com quadriculado discreto
             for (let x = 0; x < GRADE; x++) {
                 for (let y = 0; y < GRADE; y++) {
-                    ctx.fillStyle = (x + y) % 2 === 0 ? '#0c1224' : '#0f172a';
-                    ctx.fillRect(x * TAM, y * TAM, TAM, TAM);
+                    ctx.fillStyle = (x + y) % 2 === 0 ? '#0b0912' : '#100c19';
+                    ctx.fillRect(x * TAM, y * TAM, TAM + 0.5, TAM + 0.5);
                 }
             }
 
-            // Maçã (vermelha ou dourada)
-            const cx = comida.x * TAM + TAM / 2;
-            const cy = comida.y * TAM + TAM / 2;
+            // Marca d'água sutil no centro da arena
             ctx.save();
-            ctx.shadowBlur = comida.dourada ? 16 : 10;
-            ctx.shadowColor = comida.dourada ? '#facc15' : '#fb7185';
-            ctx.fillStyle = comida.dourada ? '#facc15' : '#f43f5e';
+            ctx.fillStyle = 'rgba(255, 37, 87, 0.045)';
+            ctx.font = `900 ${Math.round(canvasCssSize * 0.085)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText("LUCY'S", canvasCssSize / 2, canvasCssSize / 2);
+            ctx.restore();
+
+            // 2. Orbe/Maçã (Rubi ou Ouro) com anel pulsante
+            const pulso = 1 + Math.sin(agora * 0.008) * 0.1;
+            const mx = (comida.x + 0.5) * TAM;
+            const my = (comida.y + 0.5) * TAM;
+
+            ctx.save();
+            ctx.strokeStyle = comida.dourada ? 'rgba(245, 185, 66, 0.35)' : 'rgba(255, 37, 87, 0.35)';
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(cx, cy, TAM * 0.38, 0, Math.PI * 2);
+            ctx.arc(mx, my, TAM * (0.44 + Math.sin(agora * 0.008) * 0.08), 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.shadowBlur = comida.dourada ? 18 : 14;
+            ctx.shadowColor = comida.dourada ? '#f5b942' : '#ff2557';
+            ctx.fillStyle = comida.dourada ? '#f5b942' : '#ff2557';
+            ctx.beginPath();
+            ctx.arc(mx, my, TAM * 0.34 * pulso, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
 
-            // Folhinha da maçã
-            ctx.fillStyle = '#4ade80';
+            // Brilho interno do orbe
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
             ctx.beginPath();
-            ctx.ellipse(cx + 2, cy - TAM * 0.36, 3.2, 1.8, -0.5, 0, Math.PI * 2);
+            ctx.arc(mx - TAM * 0.11, my - TAM * 0.11, TAM * 0.085, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cobra com degradê
-            cobra.forEach((seg, idx) => {
-                const ehCabeca = idx === 0;
-                const margem = ehCabeca ? 1 : 2;
-                const t = idx / Math.max(1, cobra.length);
+            // 3. Pontos interpolados da cobra (60 FPS)
+            const pontosCobra = cobra.map((seg, i) => {
+                const prev = cobraAnterior[i] || seg;
+                const atravessou = Math.abs(seg.x - prev.x) > 1 || Math.abs(seg.y - prev.y) > 1;
+                const ix = atravessou ? seg.x : prev.x + (seg.x - prev.x) * t;
+                const iy = atravessou ? seg.y : prev.y + (seg.y - prev.y) * t;
+                return {
+                    x: (ix + 0.5) * TAM,
+                    y: (iy + 0.5) * TAM,
+                    atravessou
+                };
+            });
 
-                ctx.fillStyle = ehCabeca
-                    ? '#4ade80'
-                    : `hsl(${155 - t * 35}, 82%, ${52 - t * 14}%)`;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            for (let i = pontosCobra.length - 1; i >= 1; i--) {
+                const pA = pontosCobra[i];
+                const pB = pontosCobra[i - 1];
+                if (pA.atravessou || pB.atravessou) continue;
 
-                desenharRetanguloArredondado(
-                    seg.x * TAM + margem,
-                    seg.y * TAM + margem,
-                    TAM - margem * 2,
-                    TAM - margem * 2,
-                    ehCabeca ? 6 : 5
-                );
+                const frac = i / Math.max(1, pontosCobra.length);
+                const largura = TAM * (0.78 - frac * 0.24);
 
-                // Olhinhos na cabeça
-                if (ehCabeca) {
-                    ctx.fillStyle = '#052e16';
-                    const ox1 = direcao.x === 1 ? 13 : direcao.x === -1 ? 5 : 6;
-                    const oy1 = direcao.y === 1 ? 13 : direcao.y === -1 ? 5 : 6;
-                    const ox2 = direcao.x === 0 ? 14 : ox1;
-                    const oy2 = direcao.y === 0 ? 14 : oy1;
+                ctx.strokeStyle = skin.corSegmento(frac);
+                ctx.lineWidth = largura;
+                ctx.beginPath();
+                ctx.moveTo(pA.x, pA.y);
+                ctx.lineTo(pB.x, pB.y);
+                ctx.stroke();
+            }
 
+            // Cabeça + Coroa + Olhos
+            if (pontosCobra.length > 0) {
+                const cab = pontosCobra[0];
+                ctx.save();
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = skin.glow;
+                ctx.fillStyle = skin.head;
+                ctx.beginPath();
+                ctx.arc(cab.x, cab.y, TAM * 0.43, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                const angMov = Math.atan2(direcao.y, direcao.x);
+                if (skin.coroa) {
+                    desenharCoroa(cab.x, cab.y, angMov, TAM * 0.45);
+                }
+
+                const angOlho = Math.atan2(my - cab.y, mx - cab.x);
+                const perpX = -direcao.y;
+                const perpY = direcao.x;
+                const frente = TAM * 0.14;
+                const lado = TAM * 0.18;
+
+                for (const sinal of [-1, 1]) {
+                    const ex = cab.x + direcao.x * frente + perpX * lado * sinal;
+                    const ey = cab.y + direcao.y * frente + perpY * lado * sinal;
+
+                    ctx.fillStyle = skin.eyeBg;
                     ctx.beginPath();
-                    ctx.arc(seg.x * TAM + ox1, seg.y * TAM + oy1, 2.2, 0, Math.PI * 2);
-                    ctx.arc(seg.x * TAM + ox2, seg.y * TAM + oy2, 2.2, 0, Math.PI * 2);
+                    ctx.arc(ex, ey, TAM * 0.13, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = skin.pupil;
+                    ctx.beginPath();
+                    ctx.arc(
+                        ex + Math.cos(angOlho) * TAM * 0.045,
+                        ey + Math.sin(angOlho) * TAM * 0.045,
+                        TAM * 0.072,
+                        0,
+                        Math.PI * 2
+                    );
                     ctx.fill();
                 }
-            });
-        }
-
-        function loop(timestamp) {
-            if (!rodando) return;
-            if (!pausado && timestamp - ultimoTick >= intervaloMs) {
-                ultimoTick = timestamp;
-                passoLogico();
-                desenhar();
             }
-            if (rodando) requestAnimationFrame(loop);
+
+            // 4. Partículas e textos flutuantes
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                const p = particulas[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.93;
+                p.vy *= 0.93;
+                p.vida -= 0.04;
+                if (p.vida <= 0) {
+                    particulas.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = p.vida;
+                ctx.fillStyle = p.cor;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.raio * p.vida, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
+                const tf = textosFlutuantes[i];
+                tf.y -= 0.85;
+                tf.vida -= 0.024;
+                if (tf.vida <= 0) {
+                    textosFlutuantes.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = tf.vida;
+                ctx.fillStyle = tf.cor;
+                ctx.font = `900 ${Math.round(TAM * 0.68)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText(tf.texto, tf.x, tf.y);
+            }
+            ctx.globalAlpha = 1;
         }
 
-        btnIniciar.addEventListener('click', () => {
+        function loop(agora) {
+            if (rodando && !pausado && !editandoHud) {
+                // Atualiza barra visual do combo
+                if (comboExpiraEm > agora) {
+                    const pct = Math.max(0, Math.min(100, ((comboExpiraEm - agora) / COMBO_JANELA_MS) * 100));
+                    comboBarFill.style.width = `${pct}%`;
+                } else if (combo > 1 || comboBarFill.style.width !== '0%') {
+                    combo = 1;
+                    elCombo.textContent = 'x1';
+                    comboBarFill.style.width = '0%';
+                }
+
+                while (agora - ultimoTick >= intervaloMs) {
+                    ultimoTick += intervaloMs;
+                    passoLogico(agora);
+                    if (!rodando) break;
+                }
+                const alpha = rodando ? (agora - ultimoTick) / intervaloMs : 1;
+                desenhar(alpha, agora);
+            } else {
+                desenhar(1, agora);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        // --- AÇÕES PRINCIPAIS ---
+        function iniciarPartida() {
             reiniciarEstado();
             rodando = true;
+            ovResumo.classList.remove('visivel');
+            btnCopiarPlacar.style.display = 'none';
             overlay.classList.add('oculto');
             ultimoTick = performance.now();
-            requestAnimationFrame(loop);
-        });
+        }
 
-        btnPausa.addEventListener('click', () => {
+        function alternarPausa(forcarPausa = null) {
             if (!rodando) return;
-            pausado = !pausado;
-            btnPausa.textContent = pausado ? '▶️ Continuar' : '⏸️ Pausar';
+            pausado = forcarPausa !== null ? forcarPausa : !pausado;
+            btnPausa.innerHTML = pausado ? SVG_PLAY : SVG_PAUSE;
+
             if (pausado) {
-                ovTitulo.textContent = '⏸️ Pausado';
-                ovTexto.textContent = 'Toque em Continuar lá em cima para voltar ao jogo.';
+                ovBadge.textContent = 'JOGO PAUSADO';
+                ovTitulo.textContent = 'Pausa';
+                ovTexto.textContent = 'Toque no botão Play acima para voltar ou ajuste o layout abaixo.';
+                ovResumo.classList.remove('visivel');
                 btnIniciar.style.display = 'none';
+                btnCopiarPlacar.style.display = 'none';
                 overlay.classList.remove('oculto');
             } else {
-                btnIniciar.style.display = 'inline-block';
+                btnIniciar.style.display = 'block';
                 overlay.classList.add('oculto');
                 ultimoTick = performance.now();
             }
+        }
+
+        btnIniciar.addEventListener('click', iniciarPartida);
+        btnPausa.addEventListener('click', () => alternarPausa());
+
+        // Copiar placar formatado na moldura oficial da Lucy
+        btnCopiarPlacar.addEventListener('click', async () => {
+            const textoPlacar =
+                `╭═══════════════════ ⪩\n` +
+                `╰╮き⃟👑 𝐋𝐔𝐂𝐘'𝐒 𝐀𝐑𝐂𝐀𝐃𝐄 • 𝐂𝐎𝐁𝐑𝐈𝐍𝐇𝐀 👑⃟き\n` +
+                `╭┤🐍 » *Jogador:* ${nomeJogador || 'Anônimo'}\n` +
+                `┃│🏆 » *Pontuação:* ${pontos} pts\n` +
+                `┃│⭐ » *Recorde:* ${recorde} pts\n` +
+                `┃│🔥 » *Melhor Combo:* x${melhorCombo}\n` +
+                `╰══ ⪨`;
+
+            let copiou = false;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(textoPlacar);
+                    copiou = true;
+                }
+            } catch {}
+
+            if (!copiou) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = textoPlacar;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    copiou = true;
+                } catch {}
+            }
+
+            btnCopiarPlacar.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
+            setTimeout(() => {
+                btnCopiarPlacar.textContent = 'Copiar Placar';
+            }, 2200);
         });
 
-        // Botões direcionais
-        document.querySelectorAll('.btn-dir').forEach((btn) => {
-            const acao = (e) => {
+        // --- MODAL DE CONFIGURAÇÕES ---
+        function abrirConfig() {
+            if (rodando && !pausado) alternarPausa(true);
+            modalBackdrop.classList.add('visivel');
+        }
+
+        function fecharConfig() {
+            modalBackdrop.classList.remove('visivel');
+        }
+
+        btnConfig.addEventListener('click', abrirConfig);
+        btnAbrirConfigOverlay.addEventListener('click', abrirConfig);
+        btnFecharModal.addEventListener('click', fecharConfig);
+        modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) fecharConfig();
+        });
+
+        document.querySelectorAll('#gridSkins .chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                cfg.skin = chip.dataset.skin;
+                salvarConfig();
+                aplicarHud();
+            });
+        });
+
+        document.querySelectorAll('#gridLayouts .chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const novoLayout = chip.dataset.layout;
+                cfg.layout = novoLayout;
+                if (PRESETS[novoLayout]) {
+                    cfg.posBotoes = clonar(PRESETS[novoLayout].botoes);
+                }
+                salvarConfig();
+                aplicarHud();
+            });
+        });
+
+        document.querySelectorAll('#gridVelocidade .chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                cfg.velocidade = chip.dataset.vel;
+                salvarConfig();
+                atualizarPlacar();
+                aplicarHud();
+            });
+        });
+
+        rngTamanho.addEventListener('input', () => {
+            cfg.tamanho = Number(rngTamanho.value);
+            salvarConfig();
+            aplicarHud();
+        });
+
+        rngOpacidade.addEventListener('input', () => {
+            cfg.opacidade = Number(rngOpacidade.value);
+            salvarConfig();
+            aplicarHud();
+        });
+
+        document.getElementById('rowParedes').addEventListener('click', () => {
+            cfg.atravessarParedes = !cfg.atravessarParedes;
+            salvarConfig();
+            aplicarHud();
+        });
+
+        document.getElementById('rowSom').addEventListener('click', () => {
+            cfg.som = !cfg.som;
+            salvarConfig();
+            aplicarHud();
+            if (cfg.som) tocarSom('comer', 2);
+        });
+
+        // --- EDITOR DE POSIÇÕES DO HUD ---
+        let moverJuntos = true;
+
+        function atualizarBotaoModoMover() {
+            btnMoverModo.textContent = moverJuntos ? 'Mover Juntos' : 'Separados';
+            btnMoverModo.classList.toggle('ativo', moverJuntos);
+            txtModoMover.textContent = moverJuntos ? 'Bloco inteiro' : 'Botão por botão';
+        }
+
+        btnEntrarEditor.addEventListener('click', () => {
+            fecharConfig();
+            editandoHud = true;
+            hudLayer.classList.add('editando-hud');
+            barraEditor.classList.add('visivel');
+            overlay.classList.add('oculto');
+            atualizarBotaoModoMover();
+        });
+
+        btnMoverModo.addEventListener('click', () => {
+            moverJuntos = !moverJuntos;
+            atualizarBotaoModoMover();
+        });
+
+        btnResetPos.addEventListener('click', () => {
+            if (cfg.layout === 'joystick') {
+                cfg.posJoystick = { x: 50, y: 82 };
+            } else {
+                const preset = PRESETS[cfg.layout] || PRESETS.dpad_centro;
+                cfg.posBotoes = clonar(preset.botoes);
+            }
+            salvarConfig();
+            aplicarHud();
+        });
+
+        btnSalvarHud.addEventListener('click', () => {
+            editandoHud = false;
+            hudLayer.classList.remove('editando-hud');
+            barraEditor.classList.remove('visivel');
+            salvarConfig();
+            if (!rodando || pausado) {
+                overlay.classList.remove('oculto');
+            }
+        });
+
+        function configurarArraste(el, chaveAlvo) {
+            let arrastando = false;
+            let startX = 0;
+            let startY = 0;
+            let snapshotInicial = null;
+
+            const iniciar = (e) => {
+                if (!editandoHud) return;
                 e.preventDefault();
-                comandoDirecao(btn.dataset.dir);
+                arrastando = true;
+                el.classList.add('arrastando');
+                const pt = e.touches ? e.touches[0] : e;
+                startX = pt.clientX;
+                startY = pt.clientY;
+                snapshotInicial = chaveAlvo === 'JOYSTICK'
+                    ? clonar(cfg.posJoystick)
+                    : clonar(cfg.posBotoes);
             };
-            btn.addEventListener('touchstart', acao, { passive: false });
-            btn.addEventListener('mousedown', acao);
+
+            const mover = (e) => {
+                if (!arrastando) return;
+                e.preventDefault();
+                const pt = e.touches ? e.touches[0] : e;
+                const rect = hudLayer.getBoundingClientRect();
+                const dxPct = ((pt.clientX - startX) / rect.width) * 100;
+                const dyPct = ((pt.clientY - startY) / rect.height) * 100;
+
+                const clampX = (v) => Math.max(8, Math.min(92, v));
+                const clampY = (v) => Math.max(14, Math.min(94, v));
+
+                if (chaveAlvo === 'JOYSTICK') {
+                    cfg.posJoystick.x = Math.round(clampX(snapshotInicial.x + dxPct));
+                    cfg.posJoystick.y = Math.round(clampY(snapshotInicial.y + dyPct));
+                } else if (moverJuntos) {
+                    let minX = 100, maxX = 0, minY = 100, maxY = 0;
+                    Object.values(snapshotInicial).forEach((p) => {
+                        minX = Math.min(minX, p.x);
+                        maxX = Math.max(maxX, p.x);
+                        minY = Math.min(minY, p.y);
+                        maxY = Math.max(maxY, p.y);
+                    });
+                    const dxLimitado = Math.max(8 - minX, Math.min(92 - maxX, dxPct));
+                    const dyLimitado = Math.max(14 - minY, Math.min(94 - maxY, dyPct));
+
+                    Object.keys(cfg.posBotoes).forEach((k) => {
+                        cfg.posBotoes[k].x = Math.round(snapshotInicial[k].x + dxLimitado);
+                        cfg.posBotoes[k].y = Math.round(snapshotInicial[k].y + dyLimitado);
+                    });
+                } else {
+                    cfg.posBotoes[chaveAlvo].x = Math.round(clampX(snapshotInicial[chaveAlvo].x + dxPct));
+                    cfg.posBotoes[chaveAlvo].y = Math.round(clampY(snapshotInicial[chaveAlvo].y + dyPct));
+                }
+
+                aplicarHud();
+            };
+
+            const finalizar = () => {
+                if (!arrastando) return;
+                arrastando = false;
+                el.classList.remove('arrastando');
+                salvarConfig();
+            };
+
+            el.addEventListener('touchstart', iniciar, { passive: false });
+            el.addEventListener('mousedown', iniciar);
+            window.addEventListener('touchmove', mover, { passive: false });
+            window.addEventListener('mousemove', mover);
+            window.addEventListener('touchend', finalizar);
+            window.addEventListener('mouseup', finalizar);
+        }
+
+        // --- BOTÕES DIRECIONAIS ---
+        Object.entries(botoesDir).forEach(([dir, el]) => {
+            configurarArraste(el, dir);
+
+            const pressionar = (e) => {
+                if (editandoHud) return;
+                e.preventDefault();
+                el.classList.add('ativo');
+                comandoDirecao(dir);
+            };
+            const soltar = () => el.classList.remove('ativo');
+
+            el.addEventListener('touchstart', pressionar, { passive: false });
+            el.addEventListener('mousedown', pressionar);
+            el.addEventListener('touchend', soltar);
+            el.addEventListener('touchcancel', soltar);
+            el.addEventListener('mouseup', soltar);
+            el.addEventListener('mouseleave', soltar);
         });
 
-        // Gestos de deslizar (swipe) na arena
+        // --- ANALÓGICO VIRTUAL ---
+        configurarArraste(joystickBase, 'JOYSTICK');
+        let joyAtivo = false;
+        let ultimaDirJoy = null;
+
+        function atualizarJoystick(clientX, clientY) {
+            const rect = joystickBase.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxDist = rect.width * 0.32;
+
+            const dx = clientX - cx;
+            const dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            const limitada = Math.min(dist, maxDist);
+            const ang = Math.atan2(dy, dx);
+
+            joystickKnob.style.transform = `translate(${Math.cos(ang) * limitada}px, ${Math.sin(ang) * limitada}px)`;
+
+            if (dist >= 14) {
+                const novaDir = Math.abs(dx) > Math.abs(dy)
+                    ? (dx > 0 ? 'RIGHT' : 'LEFT')
+                    : (dy > 0 ? 'DOWN' : 'UP');
+
+                if (novaDir !== ultimaDirJoy) {
+                    ultimaDirJoy = novaDir;
+                    comandoDirecao(novaDir);
+                }
+            }
+        }
+
+        joystickBase.addEventListener('touchstart', (e) => {
+            if (editandoHud) return;
+            e.preventDefault();
+            joyAtivo = true;
+            ultimaDirJoy = null;
+            atualizarJoystick(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        joystickBase.addEventListener('touchmove', (e) => {
+            if (!joyAtivo || editandoHud) return;
+            e.preventDefault();
+            atualizarJoystick(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        const soltarJoystick = () => {
+            joyAtivo = false;
+            ultimaDirJoy = null;
+            joystickKnob.style.transform = 'translate(0px, 0px)';
+        };
+
+        joystickBase.addEventListener('touchend', soltarJoystick);
+        joystickBase.addEventListener('touchcancel', soltarJoystick);
+
+        // --- SWIPE CONTÍNUO NA ARENA ---
         let toqueX = 0;
         let toqueY = 0;
         arenaWrap.addEventListener('touchstart', (e) => {
+            if (editandoHud) return;
             const t = e.touches[0];
             toqueX = t.clientX;
             toqueY = t.clientY;
         }, { passive: true });
 
-        arenaWrap.addEventListener('touchend', (e) => {
-            const t = e.changedTouches[0];
+        arenaWrap.addEventListener('touchmove', (e) => {
+            if (editandoHud || !rodando || pausado) return;
+            const t = e.touches[0];
             const dx = t.clientX - toqueX;
             const dy = t.clientY - toqueY;
-            if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+            if (Math.hypot(dx, dy) < 22) return;
+
             if (Math.abs(dx) > Math.abs(dy)) {
                 comandoDirecao(dx > 0 ? 'RIGHT' : 'LEFT');
             } else {
                 comandoDirecao(dy > 0 ? 'DOWN' : 'UP');
             }
+            toqueX = t.clientX;
+            toqueY = t.clientY;
         }, { passive: true });
 
-        // Teclado (caso abra no WhatsApp Web)
+        // --- TECLADO ---
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowUp' || e.key === 'w') comandoDirecao('UP');
             if (e.key === 'ArrowDown' || e.key === 's') comandoDirecao('DOWN');
             if (e.key === 'ArrowLeft' || e.key === 'a') comandoDirecao('LEFT');
             if (e.key === 'ArrowRight' || e.key === 'd') comandoDirecao('RIGHT');
+            if (e.key === ' ') alternarPausa();
         });
 
+        // Inicialização
+        aplicarHud();
         reiniciarEstado();
+        ajustarResolucaoCanvas();
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
