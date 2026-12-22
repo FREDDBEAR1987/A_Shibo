@@ -7,13 +7,16 @@
     <style>
         :root {
             --bg-deep: #07060a;
-            --bg-panel: rgba(18, 13, 22, 0.92);
-            --crimson: #ff2557;
-            --crimson-dark: #9f1239;
-            --crimson-glow: rgba(255, 37, 87, 0.38);
-            --gold: #f5b942;
-            --cyan: #22d3ee;
-            --purple: #c084fc;
+            --bg-panel: rgba(20, 13, 24, 0.92);
+            --bg-modal: #140d18;
+            --accent: #ff2557;
+            --accent-dark: #9f1239;
+            --accent-soft: #ff8aa5;
+            --accent-rgb: 255, 37, 87;
+            --accent-2: #f5b942;
+            --accent-2-soft: #fde047;
+            --accent-2-rgb: 245, 185, 66;
+            --accent-3: #38bdf8;
             --ink: #fff5f7;
             --muted: #a194a8;
             --border: rgba(255, 255, 255, 0.11);
@@ -35,8 +38,8 @@
             overflow: hidden;
             overscroll-behavior: none;
             background:
-                radial-gradient(circle at 50% -10%, rgba(255, 37, 87, 0.22), transparent 55%),
-                radial-gradient(circle at 85% 95%, rgba(245, 185, 66, 0.10), transparent 45%),
+                radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.26), transparent 56%),
+                radial-gradient(circle at 85% 95%, rgba(var(--accent-2-rgb), 0.14), transparent 48%),
                 var(--bg-deep);
             color: var(--ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -48,11 +51,37 @@
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(rgba(255, 37, 87, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 37, 87, 0.03) 1px, transparent 1px);
+                linear-gradient(rgba(var(--accent-rgb), 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), 0.045) 1px, transparent 1px);
             background-size: 26px 26px;
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* CAMADA DE FUNDO RGB NEON ANIMADA NA GPU */
+        .bg-rgb-layer {
+            position: fixed;
+            inset: -35%;
+            z-index: 0;
+            pointer-events: none;
+            display: none;
+            opacity: 0.42;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255, 37, 87, 0.72), transparent 46%),
+                radial-gradient(circle at 75% 30%, rgba(34, 211, 238, 0.68), transparent 46%),
+                radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.72), transparent 48%);
+            animation: rgbSpin 14s linear infinite;
+            will-change: transform, filter;
+        }
+
+        body.modo-rgb .bg-rgb-layer {
+            display: block;
+        }
+
+        @keyframes rgbSpin {
+            0%   { transform: rotate(0deg) scale(1.05); filter: hue-rotate(0deg); }
+            50%  { transform: rotate(180deg) scale(1.12); filter: hue-rotate(180deg); }
+            100% { transform: rotate(360deg) scale(1.05); filter: hue-rotate(360deg); }
         }
 
         .app {
@@ -82,8 +111,8 @@
             justify-content: space-between;
             gap: 8px;
             background: var(--bg-panel);
-            border: 1px solid rgba(255, 37, 87, 0.25);
-            border-left: 3px solid var(--crimson);
+            border: 1px solid rgba(var(--accent-rgb), 0.32);
+            border-left: 3px solid var(--accent);
             padding: 7px 10px;
             clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -100,19 +129,19 @@
             width: 34px;
             height: 34px;
             flex-shrink: 0;
-            background: linear-gradient(145deg, var(--crimson), #7f1d1d);
-            border: 1px solid rgba(245, 185, 66, 0.55);
+            background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(var(--accent-2-rgb), 0.55);
             clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 14px var(--crimson-glow);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.42);
         }
 
         .emblema svg {
             width: 19px;
             height: 19px;
-            fill: var(--gold);
+            fill: var(--accent-2);
         }
 
         .titulo-wrap {
@@ -140,7 +169,7 @@
             font-weight: 900;
             letter-spacing: 0.7px;
             color: #14090d;
-            background: linear-gradient(135deg, var(--gold), #fde047);
+            background: linear-gradient(135deg, var(--accent-2), var(--accent-2-soft));
             padding: 2px 6px;
             border-radius: 3px;
             text-transform: uppercase;
@@ -157,9 +186,7 @@
             margin-top: 1px;
         }
 
-        .subtitulo strong {
-            color: #ff8aa5;
-        }
+        .subtitulo strong { color: var(--accent-soft); }
 
         .acoes-topo {
             display: flex;
@@ -193,8 +220,8 @@
 
         .btn-icone:active {
             transform: scale(0.92);
-            border-color: var(--crimson);
-            background: rgba(255, 37, 87, 0.2);
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.2);
         }
 
         .hud-placar {
@@ -214,18 +241,18 @@
         }
 
         .stat-box.destaque {
-            border-color: rgba(255, 37, 87, 0.35);
-            background: linear-gradient(180deg, rgba(255, 37, 87, 0.12), rgba(18, 13, 22, 0.92));
+            border-color: rgba(var(--accent-rgb), 0.42);
+            background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.16), var(--bg-panel));
         }
 
         .stat-box.alerta-tempo {
-            border-color: rgba(255, 37, 87, 0.85);
+            border-color: rgba(var(--accent-rgb), 0.9);
             animation: piscarBox 0.7s infinite alternate;
         }
 
         @keyframes piscarBox {
-            from { background: rgba(255, 37, 87, 0.12); }
-            to { background: rgba(255, 37, 87, 0.34); }
+            from { background: rgba(var(--accent-rgb), 0.12); }
+            to { background: rgba(var(--accent-rgb), 0.36); }
         }
 
         .stat-label {
@@ -244,9 +271,9 @@
             color: var(--ink);
         }
 
-        .stat-val.gold { color: var(--gold); }
-        .stat-val.crimson { color: #ff4d79; }
-        .stat-val.combo { color: #38bdf8; }
+        .stat-val.prim { color: var(--accent-soft); }
+        .stat-val.sec { color: var(--accent-2); }
+        .stat-val.terc { color: var(--accent-3); }
 
         .combo-bar {
             position: absolute;
@@ -260,7 +287,7 @@
         .combo-bar-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, var(--crimson), var(--gold));
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
         }
 
         .arena-shell {
@@ -268,7 +295,7 @@
             width: min(92vw, 49dvh, 396px);
             aspect-ratio: 1 / 1;
             padding: 6px;
-            background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.32), rgba(10, 9, 16, 0.96) 38%, rgba(var(--accent-2-rgb), 0.24));
             border-radius: 14px;
             box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
             touch-action: none;
@@ -287,14 +314,12 @@
             pointer-events: none;
             z-index: 8;
         }
-        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--crimson); border-left: 2.5px solid var(--crimson); border-top-left-radius: 6px; }
-        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--gold); border-right: 2.5px solid var(--gold); border-top-right-radius: 6px; }
-        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--gold); border-left: 2.5px solid var(--gold); border-bottom-left-radius: 6px; }
-        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
+        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--accent); border-left: 2.5px solid var(--accent); border-top-left-radius: 6px; }
+        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--accent-2); border-right: 2.5px solid var(--accent-2); border-top-right-radius: 6px; }
+        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--accent-2); border-left: 2.5px solid var(--accent-2); border-bottom-left-radius: 6px; }
+        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--accent); border-right: 2.5px solid var(--accent); border-bottom-right-radius: 6px; }
 
-        .arena-shell.treme {
-            animation: tremer 0.26s ease;
-        }
+        .arena-shell.treme { animation: tremer 0.26s ease; }
 
         @keyframes tremer {
             0%, 100% { transform: translate(0, 0); }
@@ -308,7 +333,7 @@
             height: 100%;
             display: block;
             border-radius: 9px;
-            background: #0b0912;
+            background: var(--bg-deep);
             border: 1px solid rgba(255, 255, 255, 0.08);
             touch-action: none;
             will-change: transform;
@@ -320,7 +345,7 @@
             left: 50%;
             transform: translateX(-50%);
             background: rgba(14, 22, 38, 0.94);
-            border: 1px solid var(--cyan);
+            border: 1px solid #22d3ee;
             color: #a5f3fc;
             font-size: 0.66rem;
             font-weight: 900;
@@ -333,9 +358,7 @@
             pointer-events: none;
         }
 
-        .buff-pill.visivel {
-            display: block;
-        }
+        .buff-pill.visivel { display: block; }
 
         .overlay {
             position: absolute;
@@ -367,9 +390,9 @@
             font-weight: 900;
             letter-spacing: 1.3px;
             text-transform: uppercase;
-            color: var(--gold);
-            background: rgba(245, 185, 66, 0.12);
-            border: 1px solid rgba(245, 185, 66, 0.35);
+            color: var(--accent-2);
+            background: rgba(var(--accent-2-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-2-rgb), 0.35);
             padding: 2px 8px;
             border-radius: 4px;
             flex-shrink: 0;
@@ -393,9 +416,7 @@
             flex-shrink: 0;
         }
 
-        .ov-resumo.visivel {
-            display: grid;
-        }
+        .ov-resumo.visivel { display: grid; }
 
         .ov-mini {
             background: rgba(255, 255, 255, 0.05);
@@ -415,7 +436,7 @@
         .ov-mini strong {
             font-size: 0.88rem;
             font-weight: 900;
-            color: var(--gold);
+            color: var(--accent-2);
         }
 
         .seletor-modos {
@@ -427,9 +448,7 @@
             flex-shrink: 0;
         }
 
-        .seletor-modos.oculto {
-            display: none;
-        }
+        .seletor-modos.oculto { display: none; }
 
         .modos-grid {
             display: flex;
@@ -450,8 +469,8 @@
         }
 
         .btn-modo.ativo {
-            background: rgba(255, 37, 87, 0.22);
-            border-color: var(--crimson);
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
             color: #fff;
         }
 
@@ -481,8 +500,8 @@
         .btn-principal {
             width: 100%;
             max-width: 230px;
-            background: linear-gradient(135deg, var(--crimson), #b91c48);
-            border: 1px solid rgba(255, 150, 175, 0.45);
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
             color: #fff;
             font-size: 0.8rem;
             font-weight: 900;
@@ -493,9 +512,7 @@
             cursor: pointer;
         }
 
-        .btn-principal:active {
-            transform: scale(0.96);
-        }
+        .btn-principal:active { transform: scale(0.96); }
 
         .ov-linha-sec {
             display: flex;
@@ -518,15 +535,14 @@
         }
 
         .btn-sec.gold {
-            border-color: rgba(245, 185, 66, 0.45);
-            color: #fde047;
-            background: rgba(245, 185, 66, 0.1);
+            border-color: rgba(var(--accent-2-rgb), 0.45);
+            color: var(--accent-2-soft);
+            background: rgba(var(--accent-2-rgb), 0.12);
         }
 
-        .btn-sec:active {
-            transform: scale(0.95);
-        }
+        .btn-sec:active { transform: scale(0.95); }
 
+        /* CONTROLES FLUTUANTES */
         .hud-layer {
             position: fixed;
             top: 0;
@@ -539,17 +555,15 @@
             z-index: 20;
         }
 
-        .hud-layer.oculto {
-            display: none;
-        }
+        .hud-layer.oculto { display: none; }
 
         .btn-dir {
             position: absolute;
             width: calc(60px * var(--hud-scale, 1));
             height: calc(60px * var(--hud-scale, 1));
             transform: translate(-50%, -50%);
-            background: linear-gradient(160deg, rgba(30, 22, 36, 0.94), rgba(13, 10, 18, 0.96));
-            border: 1.5px solid rgba(255, 37, 87, 0.35);
+            background: linear-gradient(160deg, var(--bg-panel), rgba(10, 9, 16, 0.96));
+            border: 1.5px solid rgba(var(--accent-rgb), 0.44);
             color: var(--ink);
             border-radius: 14px;
             display: flex;
@@ -558,7 +572,7 @@
             pointer-events: auto;
             touch-action: none;
             opacity: var(--hud-opacity, 0.92);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.52);
         }
 
         .btn-dir svg {
@@ -573,8 +587,8 @@
         }
 
         .btn-dir.ativo {
-            background: linear-gradient(160deg, var(--crimson), #9f1239);
-            border-color: var(--gold);
+            background: linear-gradient(160deg, var(--accent), var(--accent-dark));
+            border-color: var(--accent-2);
             transform: translate(-50%, -50%) scale(0.91);
         }
 
@@ -584,8 +598,8 @@
             height: calc(130px * var(--hud-scale, 1));
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 37, 87, 0.08), rgba(14, 10, 19, 0.9));
-            border: 2px solid rgba(255, 37, 87, 0.4);
+            background: radial-gradient(circle, rgba(var(--accent-rgb), 0.12), rgba(12, 10, 18, 0.9));
+            border: 2px solid rgba(var(--accent-rgb), 0.48);
             display: none;
             align-items: center;
             justify-content: center;
@@ -595,15 +609,13 @@
             box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
         }
 
-        .joystick-base.visivel {
-            display: flex;
-        }
+        .joystick-base.visivel { display: flex; }
 
         .joystick-anel {
             width: 58%;
             height: 58%;
             border-radius: 50%;
-            border: 1px dashed rgba(245, 185, 66, 0.28);
+            border: 1px dashed rgba(var(--accent-2-rgb), 0.35);
             position: absolute;
             pointer-events: none;
         }
@@ -612,16 +624,16 @@
             width: calc(52px * var(--hud-scale, 1));
             height: calc(52px * var(--hud-scale, 1));
             border-radius: 50%;
-            background: linear-gradient(145deg, var(--crimson), #881337);
-            border: 2px solid var(--gold);
+            background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+            border: 2px solid var(--accent-2);
             pointer-events: none;
             transform: translate(0px, 0px);
         }
 
         .editando-hud .btn-dir,
         .editando-hud .joystick-base {
-            border: 2px dashed var(--gold) !important;
-            background: rgba(245, 185, 66, 0.16) !important;
+            border: 2px dashed var(--accent-2) !important;
+            background: rgba(var(--accent-2-rgb), 0.18) !important;
             cursor: grab;
         }
 
@@ -638,7 +650,7 @@
             transform: translateX(-50%);
             width: min(94vw, 436px);
             background: rgba(14, 10, 18, 0.97);
-            border: 1.5px solid var(--gold);
+            border: 1.5px solid var(--accent-2);
             border-radius: 12px;
             padding: 10px 12px;
             z-index: 50;
@@ -647,14 +659,12 @@
             gap: 8px;
         }
 
-        .barra-editor.visivel {
-            display: flex;
-        }
+        .barra-editor.visivel { display: flex; }
 
         .barra-editor-titulo {
             font-size: 0.78rem;
             font-weight: 800;
-            color: var(--gold);
+            color: var(--accent-2);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -680,44 +690,42 @@
         }
 
         .btn-ed.ativo {
-            background: rgba(245, 185, 66, 0.2);
-            border-color: var(--gold);
-            color: #fde047;
+            background: rgba(var(--accent-2-rgb), 0.22);
+            border-color: var(--accent-2);
+            color: var(--accent-2-soft);
         }
 
         .btn-ed.salvar {
-            background: linear-gradient(135deg, var(--crimson), #b91c48);
-            border-color: rgba(255, 160, 185, 0.5);
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border-color: rgba(255, 255, 255, 0.3);
         }
 
+        /* MODAL CONFIG COM RODAPÉ FIXO "SALVAR ALTERAÇÕES" */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.85);
+            background: rgba(4, 3, 8, 0.82);
             z-index: 60;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 14px;
+            padding: 12px;
         }
 
-        .modal-backdrop.visivel {
-            display: flex;
-        }
+        .modal-backdrop.visivel { display: flex; }
 
         .modal {
             width: 100%;
-            max-width: 400px;
+            max-width: 406px;
             max-height: 88dvh;
-            overflow-y: auto;
-            background: #120d16;
-            border: 1px solid rgba(255, 37, 87, 0.35);
-            border-top: 3px solid var(--crimson);
+            background: var(--bg-modal);
+            border: 1px solid rgba(var(--accent-rgb), 0.42);
+            border-top: 3px solid var(--accent);
             border-radius: 14px;
-            padding: 15px;
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78);
         }
 
         .modal-header {
@@ -725,11 +733,12 @@
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
+            padding: 12px 14px;
+            flex-shrink: 0;
         }
 
         .modal-header h3 {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 900;
             letter-spacing: 0.7px;
             text-transform: uppercase;
@@ -747,6 +756,57 @@
             cursor: pointer;
         }
 
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            touch-action: pan-y;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            padding: 11px 14px;
+            border-top: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+
+        .btn-cancelar-cfg {
+            flex: 0.8;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 10px 8px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .btn-salvar-cfg {
+            flex: 1.5;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 10px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.35);
+        }
+
+        .btn-salvar-cfg:active,
+        .btn-cancelar-cfg:active {
+            transform: scale(0.96);
+        }
+
         .grupo-cfg {
             display: flex;
             flex-direction: column;
@@ -754,10 +814,10 @@
         }
 
         .grupo-cfg-label {
-            font-size: 0.66rem;
+            font-size: 0.65rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: var(--gold);
+            color: var(--accent-2);
             font-weight: 900;
         }
 
@@ -777,28 +837,49 @@
             color: #e2d9e8;
             border-radius: 9px;
             padding: 8px 7px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-align: center;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .chip.selecionado {
-            background: rgba(255, 37, 87, 0.2);
-            border-color: var(--crimson);
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
             color: #fff;
         }
 
+        .chip.rgb-destaque {
+            grid-column: span 2;
+            background: linear-gradient(90deg, rgba(255, 37, 87, 0.18), rgba(34, 211, 238, 0.18), rgba(192, 132, 252, 0.18));
+            border-color: rgba(255, 255, 255, 0.24);
+            font-weight: 900;
+        }
+
+        .chip.rgb-destaque.selecionado {
+            border-color: var(--accent);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+        }
+
         .dot-skin {
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             display: inline-block;
             flex-shrink: 0;
+        }
+
+        .dot-rgb {
+            background: conic-gradient(#ff2557, #f5b942, #4ade80, #22d3ee, #c084fc, #ff2557);
+            animation: spinDot 3s linear infinite;
+        }
+
+        @keyframes spinDot {
+            to { transform: rotate(360deg); }
         }
 
         .slider-linha {
@@ -817,7 +898,7 @@
 
         input[type="range"] {
             width: 100%;
-            accent-color: var(--crimson);
+            accent-color: var(--accent);
             height: 6px;
         }
 
@@ -829,7 +910,7 @@
             border: 1px solid var(--border);
             border-radius: 9px;
             padding: 9px 11px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -843,9 +924,7 @@
             transition: background 0.2s ease;
         }
 
-        .switch.on {
-            background: var(--crimson);
-        }
+        .switch.on { background: var(--accent); }
 
         .switch::after {
             content: '';
@@ -859,22 +938,45 @@
             transition: transform 0.2s ease;
         }
 
-        .switch.on::after {
-            transform: translateX(20px);
-        }
+        .switch.on::after { transform: translateX(20px); }
 
         .btn-destaque-hud {
             width: 100%;
-            background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(255, 37, 87, 0.28));
-            border: 1.5px solid var(--gold);
-            color: #fef08a;
-            font-size: 0.8rem;
+            background: linear-gradient(135deg, rgba(var(--accent-2-rgb), 0.22), rgba(var(--accent-rgb), 0.28));
+            border: 1.5px solid var(--accent-2);
+            color: var(--accent-2-soft);
+            font-size: 0.78rem;
             font-weight: 900;
             letter-spacing: 0.5px;
             text-transform: uppercase;
             padding: 10px;
             border-radius: 9px;
             cursor: pointer;
+        }
+
+        .toast-salvo {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -24px);
+            background: rgba(14, 18, 28, 0.96);
+            border: 1.5px solid #4ade80;
+            color: #bbf7d0;
+            font-size: 0.76rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+        }
+
+        .toast-salvo.visivel {
+            opacity: 1;
+            transform: translate(-50%, 0);
         }
 
         .dica-rodape {
@@ -892,6 +994,9 @@
     </style>
 </head>
 <body>
+    <div class="bg-rgb-layer" aria-hidden="true"></div>
+    <div class="toast-salvo" id="toastSalvo">✅ Alterações salvas!</div>
+
     <div class="app">
         <div class="topo">
             <div class="barra-marca">
@@ -911,7 +1016,7 @@
                 </div>
 
                 <div class="acoes-topo">
-                    <button class="btn-icone" id="btnConfig" aria-label="Configurar Layout">
+                    <button class="btn-icone" id="btnConfig" aria-label="Configurar Visual e Layout">
                         <svg viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="3"/>
                             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -929,15 +1034,15 @@
             <div class="hud-placar">
                 <div class="stat-box destaque">
                     <div class="stat-label">Pontos</div>
-                    <div class="stat-val crimson" id="elPontos">0</div>
+                    <div class="stat-val prim" id="elPontos">0</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Recorde</div>
-                    <div class="stat-val gold" id="elRecorde">0</div>
+                    <div class="stat-val sec" id="elRecorde">0</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Combo</div>
-                    <div class="stat-val combo" id="elCombo">x1</div>
+                    <div class="stat-val terc" id="elCombo">x1</div>
                     <div class="combo-bar"><div class="combo-bar-fill" id="comboBarFill"></div></div>
                 </div>
                 <div class="stat-box" id="boxQuartoStat">
@@ -975,7 +1080,7 @@
                         <button class="btn-modo" data-modo="caos">⚡ Caos</button>
                     </div>
                     <div class="modo-desc" id="modoDesc">
-                        Regras clássicas com maçãs douradas e combo até x5.
+                        Regras tradicionais com maçãs douradas (+3) e combos até x5.
                     </div>
                 </div>
 
@@ -983,7 +1088,7 @@
                     <button class="btn-principal" id="btnIniciar">Iniciar Partida</button>
                     <div class="ov-linha-sec">
                         <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
-                        <button class="btn-sec" id="btnAbrirConfigOverlay">Skins & HUD</button>
+                        <button class="btn-sec" id="btnAbrirConfigOverlay">Temas & HUD</button>
                     </div>
                 </div>
             </div>
@@ -1022,78 +1127,113 @@
         </div>
     </div>
 
+    <!-- MODAL CONFIG COM RODAPÉ FIXO -->
     <div class="modal-backdrop" id="modalBackdrop">
         <div class="modal">
             <div class="modal-header">
-                <h3>Lucy's Arcade • Ajustes</h3>
+                <h3>Cobrinha • Visual & HUD</h3>
                 <button class="btn-fechar" id="btnFecharModal">✕</button>
             </div>
 
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Skin da Cobra</div>
-                <div class="grid-opcoes" id="gridSkins">
-                    <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Carmesim</button>
-                    <button class="chip" data-skin="royal"><span class="dot-skin" style="background:#f5b942;"></span>Ouro Real</button>
-                    <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#22d3ee;"></span>Cyber Ciano</button>
-                    <button class="chip" data-skin="venom"><span class="dot-skin" style="background:#4ade80;"></span>Veneno Neon</button>
-                </div>
-            </div>
-
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Layout dos Controles</div>
-                <div class="grid-opcoes" id="gridLayouts">
-                    <button class="chip" data-layout="dpad_centro">D-Pad Centro</button>
-                    <button class="chip" data-layout="cruz">Cruz Console</button>
-                    <button class="chip" data-layout="destro">Destro (Dir)</button>
-                    <button class="chip" data-layout="canhoto">Canhoto (Esq)</button>
-                    <button class="chip" data-layout="split">Duas Mãos</button>
-                    <button class="chip" data-layout="joystick">Analógico</button>
-                    <button class="chip" data-layout="swipe" style="grid-column: span 2;">Só Deslizar (Arena Maior)</button>
-                </div>
-            </div>
-
-            <button class="btn-destaque-hud" id="btnEntrarEditor">Mover Botões Livremente na Tela</button>
-
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Aparência do HUD</div>
-                <div class="slider-linha">
-                    <div class="slider-topo">
-                        <span>Tamanho dos Botões</span>
-                        <span id="lblTamanho">100%</span>
+            <div class="modal-body">
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Paleta de Cores (Interface + Arena)</div>
+                    <div class="grid-opcoes" id="gridTemas">
+                        <button class="chip rgb-destaque" data-tema="rgb_neon"><span class="dot-skin dot-rgb"></span>🌈 RGB Neon Vivo (Muda Sozinho)</button>
+                        <button class="chip" data-tema="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
+                        <button class="chip" data-tema="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
+                        <button class="chip" data-tema="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
+                        <button class="chip" data-tema="retro"><span class="dot-skin" style="background:#4ade80;"></span>Esmeralda</button>
+                        <button class="chip" data-tema="sunset"><span class="dot-skin" style="background:#fb923c;"></span>Pôr do Sol</button>
+                        <button class="chip" data-tema="artico"><span class="dot-skin" style="background:#7dd3fc;"></span>Ártico Gelo</button>
+                        <button class="chip" data-tema="sakura"><span class="dot-skin" style="background:#f472b6;"></span>Sakura Neon</button>
+                        <button class="chip" data-tema="ouro"><span class="dot-skin" style="background:#facc15;"></span>Ouro Imperial</button>
+                        <button class="chip" data-tema="plasma"><span class="dot-skin" style="background:#a3e635;"></span>Plasma Tóxico</button>
                     </div>
-                    <input type="range" id="rngTamanho" min="70" max="135" step="5" value="100" />
                 </div>
-                <div class="slider-linha">
-                    <div class="slider-topo">
-                        <span>Opacidade</span>
-                        <span id="lblOpacidade">92%</span>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Estilo Visual da Cobra</div>
+                    <div class="grid-opcoes" id="gridEstilos">
+                        <button class="chip" data-estilo="fluido">🐍 Fluido 3D</button>
+                        <button class="chip" data-estilo="neon">⚡ Contorno Neon</button>
+                        <button class="chip" data-estilo="orbes">💎 Orbes Cristal</button>
+                        <button class="chip" data-estilo="pixel">👾 Retrô Pixel</button>
                     </div>
-                    <input type="range" id="rngOpacidade" min="35" max="100" step="5" value="92" />
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Skin da Cobra</div>
+                    <div class="grid-opcoes" id="gridSkins">
+                        <button class="chip rgb-destaque" data-skin="rgb"><span class="dot-skin dot-rgb"></span>🌈 Cobra RGB Arco-Íris</button>
+                        <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Carmesim</button>
+                        <button class="chip" data-skin="royal"><span class="dot-skin" style="background:#f5b942;"></span>Ouro Real</button>
+                        <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#22d3ee;"></span>Cyber Ciano</button>
+                        <button class="chip" data-skin="venom"><span class="dot-skin" style="background:#4ade80;"></span>Veneno Neon</button>
+                    </div>
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Layout dos Controles</div>
+                    <div class="grid-opcoes" id="gridLayouts">
+                        <button class="chip" data-layout="dpad_centro">D-Pad Centro</button>
+                        <button class="chip" data-layout="cruz">Cruz Console</button>
+                        <button class="chip" data-layout="destro">Destro (Dir)</button>
+                        <button class="chip" data-layout="canhoto">Canhoto (Esq)</button>
+                        <button class="chip" data-layout="split">Duas Mãos</button>
+                        <button class="chip" data-layout="joystick">Analógico</button>
+                        <button class="chip" data-layout="swipe" style="grid-column: span 2;">Só Deslizar (Arena Maior)</button>
+                    </div>
+                </div>
+
+                <button class="btn-destaque-hud" id="btnEntrarEditor">Mover Botões Livremente na Tela</button>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Aparência do HUD</div>
+                    <div class="slider-linha">
+                        <div class="slider-topo">
+                            <span>Tamanho dos Botões</span>
+                            <span id="lblTamanho">100%</span>
+                        </div>
+                        <input type="range" id="rngTamanho" min="70" max="135" step="5" value="100" />
+                    </div>
+                    <div class="slider-linha">
+                        <div class="slider-topo">
+                            <span>Opacidade</span>
+                            <span id="lblOpacidade">92%</span>
+                        </div>
+                        <input type="range" id="rngOpacidade" min="35" max="100" step="5" value="92" />
+                    </div>
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Jogabilidade & Desempenho</div>
+                    <div class="grid-opcoes tres" id="gridVelocidade">
+                        <button class="chip" data-vel="lenta">Suave</button>
+                        <button class="chip" data-vel="normal">Normal</button>
+                        <button class="chip" data-vel="turbo">Turbo</button>
+                    </div>
+
+                    <div class="toggle-linha" id="rowParedes">
+                        <span>Atravessar paredes (Clássico/Caos)</span>
+                        <div class="switch" id="swParedes"></div>
+                    </div>
+
+                    <div class="toggle-linha" id="rowSom">
+                        <span>Efeitos sonoros</span>
+                        <div class="switch" id="swSom"></div>
+                    </div>
+
+                    <div class="toggle-linha" id="rowDesempenho">
+                        <span>Modo Ultra Liso (menos partículas)</span>
+                        <div class="switch" id="swDesempenho"></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Jogabilidade & Desempenho</div>
-                <div class="grid-opcoes tres" id="gridVelocidade">
-                    <button class="chip" data-vel="lenta">Suave</button>
-                    <button class="chip" data-vel="normal">Normal</button>
-                    <button class="chip" data-vel="turbo">Turbo</button>
-                </div>
-
-                <div class="toggle-linha" id="rowParedes">
-                    <span>Atravessar paredes (Clássico/Caos)</span>
-                    <div class="switch" id="swParedes"></div>
-                </div>
-
-                <div class="toggle-linha" id="rowSom">
-                    <span>Efeitos sonoros</span>
-                    <div class="switch" id="swSom"></div>
-                </div>
-
-                <div class="toggle-linha" id="rowDesempenho">
-                    <span>Modo Ultra Liso (menos partículas)</span>
-                    <div class="switch" id="swDesempenho"></div>
-                </div>
+            <div class="modal-footer">
+                <button class="btn-cancelar-cfg" id="btnCancelarCfg">Cancelar</button>
+                <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar Alterações</button>
             </div>
         </div>
     </div>
@@ -1137,9 +1277,307 @@
             }
         };
 
+        // --- 10 PALETAS DE CORES (INTERFACE + TABULEIRO + MAÇÃ + MUROS) ---
+        const TEMAS = {
+            rgb_neon: {
+                dinamico: true,
+                css: {
+                    '--bg-deep': '#06050b', '--bg-panel': 'rgba(13, 11, 22, 0.88)', '--bg-modal': '#100d1b',
+                    '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255, 37, 87',
+                    '--accent-2': '#22d3ee', '--accent-2-soft': '#67e8f9', '--accent-2-rgb': '34, 211, 238', '--accent-3': '#facc15'
+                },
+                cellA: '#080712', cellB: '#0d0b1b', watermark: 'rgba(255, 255, 255, 0.055)',
+                obsFill: '#171128', obsStroke: '#ff2557', obsSlash: 'rgba(34, 211, 238, 0.55)',
+                foodColor: '#ff2557', foodAura: 'rgba(255, 37, 87, 0.24)'
+            },
+            crimson: {
+                css: {
+                    '--bg-deep': '#07060a', '--bg-panel': 'rgba(20, 13, 24, 0.92)', '--bg-modal': '#140d18',
+                    '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255, 37, 87',
+                    '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245, 185, 66', '--accent-3': '#38bdf8'
+                },
+                cellA: '#0b0912', cellB: '#100c19', watermark: 'rgba(255, 37, 87, 0.045)',
+                obsFill: '#2b1220', obsStroke: '#ff2557', obsSlash: 'rgba(245, 185, 66, 0.45)',
+                foodColor: '#ff2557', foodAura: 'rgba(255, 37, 87, 0.22)'
+            },
+            arcade: {
+                css: {
+                    '--bg-deep': '#050814', '--bg-panel': 'rgba(11, 18, 34, 0.92)', '--bg-modal': '#0b1224',
+                    '--accent': '#22d3ee', '--accent-dark': '#0e7490', '--accent-soft': '#67e8f9', '--accent-rgb': '34, 211, 238',
+                    '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245, 185, 66', '--accent-3': '#ff4d79'
+                },
+                cellA: '#060b19', cellB: '#0b1226', watermark: 'rgba(34, 211, 238, 0.055)',
+                obsFill: '#0e1d36', obsStroke: '#22d3ee', obsSlash: 'rgba(245, 185, 66, 0.45)',
+                foodColor: '#ff3b6b', foodAura: 'rgba(255, 59, 107, 0.24)'
+            },
+            cyber: {
+                css: {
+                    '--bg-deep': '#0a0514', '--bg-panel': 'rgba(22, 12, 36, 0.92)', '--bg-modal': '#150c24',
+                    '--accent': '#c084fc', '--accent-dark': '#7e22ce', '--accent-soft': '#e9d5ff', '--accent-rgb': '192, 132, 252',
+                    '--accent-2': '#f43f5e', '--accent-2-soft': '#fda4af', '--accent-2-rgb': '244, 63, 94', '--accent-3': '#22d3ee'
+                },
+                cellA: '#0b0617', cellB: '#120a24', watermark: 'rgba(192, 132, 252, 0.055)',
+                obsFill: '#22103a', obsStroke: '#c084fc', obsSlash: 'rgba(34, 211, 238, 0.5)',
+                foodColor: '#f43f5e', foodAura: 'rgba(244, 63, 94, 0.24)'
+            },
+            retro: {
+                css: {
+                    '--bg-deep': '#040d0a', '--bg-panel': 'rgba(9, 24, 18, 0.92)', '--bg-modal': '#091812',
+                    '--accent': '#4ade80', '--accent-dark': '#15803d', '--accent-soft': '#86efac', '--accent-rgb': '74, 222, 128',
+                    '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245, 185, 66', '--accent-3': '#2dd4bf'
+                },
+                cellA: '#05100c', cellB: '#091913', watermark: 'rgba(74, 222, 128, 0.055)',
+                obsFill: '#0e291d', obsStroke: '#4ade80', obsSlash: 'rgba(245, 185, 66, 0.45)',
+                foodColor: '#ff3b6b', foodAura: 'rgba(255, 59, 107, 0.24)'
+            },
+            sunset: {
+                css: {
+                    '--bg-deep': '#11060b', '--bg-panel': 'rgba(31, 13, 20, 0.92)', '--bg-modal': '#1c0c13',
+                    '--accent': '#fb923c', '--accent-dark': '#c2410c', '--accent-soft': '#fdba74', '--accent-rgb': '251, 146, 60',
+                    '--accent-2': '#f43f5e', '--accent-2-soft': '#fda4af', '--accent-2-rgb': '244, 63, 94', '--accent-3': '#fde047'
+                },
+                cellA: '#13070c', cellB: '#1c0b12', watermark: 'rgba(251, 146, 60, 0.06)',
+                obsFill: '#30121a', obsStroke: '#fb923c', obsSlash: 'rgba(253, 224, 71, 0.5)',
+                foodColor: '#fb923c', foodAura: 'rgba(251, 146, 60, 0.26)'
+            },
+            artico: {
+                css: {
+                    '--bg-deep': '#040a14', '--bg-panel': 'rgba(11, 22, 38, 0.92)', '--bg-modal': '#0b1626',
+                    '--accent': '#7dd3fc', '--accent-dark': '#0284c7', '--accent-soft': '#e0f2fe', '--accent-rgb': '125, 211, 252',
+                    '--accent-2': '#38bdf8', '--accent-2-soft': '#bae6fd', '--accent-2-rgb': '56, 189, 248', '--accent-3': '#a5f3fc'
+                },
+                cellA: '#060d19', cellB: '#0b1628', watermark: 'rgba(125, 211, 252, 0.06)',
+                obsFill: '#102640', obsStroke: '#7dd3fc', obsSlash: 'rgba(224, 242, 254, 0.5)',
+                foodColor: '#7dd3fc', foodAura: 'rgba(125, 211, 252, 0.26)'
+            },
+            sakura: {
+                css: {
+                    '--bg-deep': '#120711', '--bg-panel': 'rgba(30, 14, 29, 0.92)', '--bg-modal': '#1d0d1c',
+                    '--accent': '#f472b6', '--accent-dark': '#be185d', '--accent-soft': '#fbcfe8', '--accent-rgb': '244, 114, 182',
+                    '--accent-2': '#e879f9', '--accent-2-soft': '#f5d0fe', '--accent-2-rgb': '232, 121, 249', '--accent-3': '#fde047'
+                },
+                cellA: '#140813', cellB: '#1d0c1c', watermark: 'rgba(244, 114, 182, 0.06)',
+                obsFill: '#2d122b', obsStroke: '#f472b6', obsSlash: 'rgba(253, 224, 71, 0.5)',
+                foodColor: '#f472b6', foodAura: 'rgba(244, 114, 182, 0.26)'
+            },
+            ouro: {
+                css: {
+                    '--bg-deep': '#080705', '--bg-panel': 'rgba(22, 19, 12, 0.94)', '--bg-modal': '#15120b',
+                    '--accent': '#f5b942', '--accent-dark': '#a16207', '--accent-soft': '#fef08a', '--accent-rgb': '245, 185, 66',
+                    '--accent-2': '#fde047', '--accent-2-soft': '#fef9c3', '--accent-2-rgb': '253, 224, 71', '--accent-3': '#fb923c'
+                },
+                cellA: '#090806', cellB: '#12100a', watermark: 'rgba(245, 185, 66, 0.06)',
+                obsFill: '#241c0e', obsStroke: '#f5b942', obsSlash: 'rgba(253, 224, 71, 0.55)',
+                foodColor: '#ff3b5c', foodAura: 'rgba(255, 59, 92, 0.24)'
+            },
+            plasma: {
+                css: {
+                    '--bg-deep': '#050806', '--bg-panel': 'rgba(13, 18, 15, 0.92)', '--bg-modal': '#0d120f',
+                    '--accent': '#a3e635', '--accent-dark': '#4d7c0f', '--accent-soft': '#d9f99d', '--accent-rgb': '163, 230, 53',
+                    '--accent-2': '#a855f7', '--accent-2-soft': '#d8b4fe', '--accent-2-rgb': '168, 85, 247', '--accent-3': '#22d3ee'
+                },
+                cellA: '#060a07', cellB: '#0c140e', watermark: 'rgba(163, 230, 53, 0.06)',
+                obsFill: '#1c1429', obsStroke: '#a3e635', obsSlash: 'rgba(168, 85, 247, 0.6)',
+                foodColor: '#a855f7', foodAura: 'rgba(168, 85, 247, 0.26)'
+            }
+        };
+
+        const SKINS = {
+            crimson: {
+                head: '#ff2557', aura: 'rgba(255, 37, 87, 0.25)',
+                eyeBg: '#fef08a', pupil: '#18050a', coroa: true,
+                corSegmento: (frac) => `hsl(${346 - frac * 18}, 92%, ${55 - frac * 20}%)`
+            },
+            royal: {
+                head: '#f5b942', aura: 'rgba(245, 185, 66, 0.25)',
+                eyeBg: '#fff1f2', pupil: '#be123c', coroa: true,
+                corSegmento: (frac) => `hsl(${42 - frac * 10}, 90%, ${54 - frac * 18}%)`
+            },
+            cyber: {
+                head: '#22d3ee', aura: 'rgba(34, 211, 238, 0.25)',
+                eyeBg: '#ffffff', pupil: '#083344', coroa: false,
+                corSegmento: (frac) => `hsl(${188 + frac * 30}, 90%, ${54 - frac * 16}%)`
+            },
+            venom: {
+                head: '#4ade80', aura: 'rgba(74, 222, 128, 0.25)',
+                eyeBg: '#ffffff', pupil: '#052e16', coroa: false,
+                corSegmento: (frac) => `hsl(${145 - frac * 28}, 86%, ${52 - frac * 16}%)`
+            },
+            rgb: {
+                dinamico: true,
+                eyeBg: '#ffffff',
+                pupil: '#09080f',
+                coroa: true,
+                corSegmento: (frac, idx, hueBase) => `hsl(${(hueBase + idx * 14) % 360}, 95%, ${58 - frac * 12}%)`
+            }
+        };
+
+        const PRESETS = {
+            dpad_centro: { botoes: { UP: { x: 50, y: 76 }, LEFT: { x: 30, y: 86 }, DOWN: { x: 50, y: 86 }, RIGHT: { x: 70, y: 86 } } },
+            cruz:        { botoes: { UP: { x: 50, y: 73 }, LEFT: { x: 32, y: 82 }, RIGHT: { x: 68, y: 82 }, DOWN: { x: 50, y: 91 } } },
+            destro:      { botoes: { UP: { x: 70, y: 76 }, LEFT: { x: 51, y: 86 }, DOWN: { x: 70, y: 86 }, RIGHT: { x: 89, y: 86 } } },
+            canhoto:     { botoes: { UP: { x: 30, y: 76 }, LEFT: { x: 11, y: 86 }, DOWN: { x: 30, y: 86 }, RIGHT: { x: 49, y: 86 } } },
+            split:       { botoes: { LEFT: { x: 15, y: 84 }, RIGHT: { x: 35, y: 84 }, UP: { x: 82, y: 76 }, DOWN: { x: 82, y: 89 } } }
+        };
+
+        const ESTILOS_VALIDOS = new Set(['fluido', 'neon', 'orbes', 'pixel']);
+        const CHAVE_RECORDE_ANTIGO = 'lucys_cobrinha_recorde_v1';
+        const CHAVE_RECORDES_MODO = 'lucys_cobrinha_recordes_modos_v1';
+        const CHAVE_CFG = 'lucys_cobrinha_cfg_v4';
+
+        const clonar = (obj) => JSON.parse(JSON.stringify(obj));
+
+        function hslToRgb(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s /= 100; l /= 100;
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; }
+            else if (h < 120) { r = x; g = c; }
+            else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; }
+            else if (h < 300) { r = x; b = c; }
+            else { r = c; b = x; }
+            return [
+                Math.round((r + m) * 255),
+                Math.round((g + m) * 255),
+                Math.round((b + m) * 255)
+            ];
+        }
+
+        function copiarSegmentos(lista) {
+            const out = new Array(lista.length);
+            for (let i = 0; i < lista.length; i++) {
+                out[i] = { x: lista[i].x, y: lista[i].y };
+            }
+            return out;
+        }
+
+        function carregarRecordes() {
+            const legado = Number(localStorage.getItem(CHAVE_RECORDE_ANTIGO) || 0);
+            const padrao = { classico: legado, portais: 0, labirinto: 0, tempo: 0, caos: 0 };
+            try {
+                const salvo = JSON.parse(localStorage.getItem(CHAVE_RECORDES_MODO) || 'null');
+                if (salvo && typeof salvo === 'object') {
+                    return { ...padrao, ...salvo, classico: Math.max(legado, Number(salvo.classico || 0)) };
+                }
+            } catch {}
+            return padrao;
+        }
+
+        function carregarConfig() {
+            const padrao = {
+                modo: 'classico', tema: 'crimson', estiloVisual: 'fluido', skin: 'crimson',
+                layout: 'dpad_centro', posBotoes: clonar(PRESETS.dpad_centro.botoes),
+                posJoystick: { x: 50, y: 82 }, tamanho: 100, opacidade: 92,
+                velocidade: 'normal', atravessarParedes: false, som: true, desempenho: false
+            };
+            try {
+                const salvo = JSON.parse(localStorage.getItem(CHAVE_CFG) || localStorage.getItem('lucys_cobrinha_cfg_v3') || 'null');
+                if (salvo && typeof salvo === 'object') {
+                    return {
+                        ...padrao, ...salvo,
+                        modo: MODOS[salvo.modo] ? salvo.modo : 'classico',
+                        tema: TEMAS[salvo.tema] ? salvo.tema : 'crimson',
+                        estiloVisual: ESTILOS_VALIDOS.has(salvo.estiloVisual) ? salvo.estiloVisual : 'fluido',
+                        skin: SKINS[salvo.skin] ? salvo.skin : 'crimson',
+                        posBotoes: { ...padrao.posBotoes, ...(salvo.posBotoes || {}) },
+                        posJoystick: { ...padrao.posJoystick, ...(salvo.posJoystick || {}) }
+                    };
+                }
+            } catch {}
+            return padrao;
+        }
+
+        let recordes = carregarRecordes();
+        let cfg = carregarConfig();
+        let cfgSnapshot = null;
+        let recordeAlterado = false;
+
+        let rgbHue = 0;
+        let rgbAccentHex = '#ff2557';
+        let rgbAccent2Hex = '#22d3ee';
+        let rgbAuraStr = 'rgba(255, 37, 87, 0.26)';
+        let ultimoRgbCssMs = 0;
+
+        function obterTema() {
+            return TEMAS[cfg.tema] || TEMAS.crimson;
+        }
+
+        function atualizarCoresRgb(agora) {
+            const temaRgb = cfg.tema === 'rgb_neon';
+            const skinRgb = cfg.skin === 'rgb';
+            if (!temaRgb && !skinRgb) return;
+
+            rgbHue = (agora * 0.045) % 360;
+            const hue2 = (rgbHue + 135) % 360;
+
+            const [r1, g1, b1] = hslToRgb(rgbHue, 96, 58);
+            const [r1d, g1d, b1d] = hslToRgb(rgbHue, 86, 36);
+            const [r1s, g1s, b1s] = hslToRgb(rgbHue, 98, 78);
+            const [r2, g2, b2] = hslToRgb(hue2, 94, 58);
+            const [r2s, g2s, b2s] = hslToRgb(hue2, 96, 76);
+
+            rgbAccentHex = `rgb(${r1}, ${g1}, ${b1})`;
+            rgbAccent2Hex = `rgb(${r2}, ${g2}, ${b2})`;
+            rgbAuraStr = `rgba(${r1}, ${g1}, ${b1}, 0.25)`;
+
+            if (temaRgb && agora - ultimoRgbCssMs >= 65) {
+                ultimoRgbCssMs = agora;
+                const root = document.documentElement.style;
+                root.setProperty('--accent', rgbAccentHex);
+                root.setProperty('--accent-dark', `rgb(${r1d}, ${g1d}, ${b1d})`);
+                root.setProperty('--accent-soft', `rgb(${r1s}, ${g1s}, ${b1s})`);
+                root.setProperty('--accent-rgb', `${r1}, ${g1}, ${b1}`);
+                root.setProperty('--accent-2', rgbAccent2Hex);
+                root.setProperty('--accent-2-soft', `rgb(${r2s}, ${g2s}, ${b2s})`);
+                root.setProperty('--accent-2-rgb', `${r2}, ${g2}, ${b2}`);
+            }
+        }
+
+        function aplicarTemaInterface() {
+            const tema = obterTema();
+            const root = document.documentElement.style;
+            for (const [k, v] of Object.entries(tema.css)) {
+                root.setProperty(k, v);
+            }
+            document.body.classList.toggle('modo-rgb', Boolean(tema.dinamico));
+            if (tema.dinamico || cfg.skin === 'rgb') {
+                ultimoRgbCssMs = 0;
+                atualizarCoresRgb(performance.now());
+            }
+            if (canvas.width > 0 && canvasCssSize > 0) {
+                const dpr = canvas.width / canvasCssSize;
+                renderizarFundoCache(bgNormalCanvas, false, canvasCssSize, dpr);
+                renderizarFundoCache(bgGeloCanvas, true, canvasCssSize, dpr);
+            }
+        }
+
+        function salvarRecordesAgora() {
+            if (!recordeAlterado) return;
+            recordeAlterado = false;
+            try {
+                localStorage.setItem(CHAVE_RECORDES_MODO, JSON.stringify(recordes));
+                localStorage.setItem(CHAVE_RECORDE_ANTIGO, String(recordes.classico || 0));
+            } catch {}
+        }
+
+        function salvarConfig() {
+            try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {}
+        }
+
+        window.addEventListener('pagehide', salvarRecordesAgora);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) salvarRecordesAgora();
+        });
+
+        // --- ELEMENTOS ---
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d', { alpha: false });
         const arenaWrap = document.getElementById('arenaWrap');
+        const toastSalvo = document.getElementById('toastSalvo');
         const buffPill = document.getElementById('buffPill');
         const overlay = document.getElementById('overlay');
         const ovBadge = document.getElementById('ovBadge');
@@ -1177,6 +1615,8 @@
 
         const modalBackdrop = document.getElementById('modalBackdrop');
         const btnFecharModal = document.getElementById('btnFecharModal');
+        const btnCancelarCfg = document.getElementById('btnCancelarCfg');
+        const btnSalvarCfg = document.getElementById('btnSalvarCfg');
         const btnEntrarEditor = document.getElementById('btnEntrarEditor');
         const barraEditor = document.getElementById('barraEditor');
         const btnMoverModo = document.getElementById('btnMoverModo');
@@ -1195,104 +1635,12 @@
         const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
         const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
 
-        const SKINS = {
-            crimson: {
-                head: '#ff2557', aura: 'rgba(255, 37, 87, 0.25)',
-                eyeBg: '#fef08a', pupil: '#18050a', coroa: true,
-                corSegmento: (frac) => `hsl(${346 - frac * 18}, 92%, ${55 - frac * 20}%)`
-            },
-            royal: {
-                head: '#f5b942', aura: 'rgba(245, 185, 66, 0.25)',
-                eyeBg: '#fff1f2', pupil: '#be123c', coroa: true,
-                corSegmento: (frac) => `hsl(${42 - frac * 10}, 90%, ${54 - frac * 18}%)`
-            },
-            cyber: {
-                head: '#22d3ee', aura: 'rgba(34, 211, 238, 0.25)',
-                eyeBg: '#ffffff', pupil: '#083344', coroa: false,
-                corSegmento: (frac) => `hsl(${188 + frac * 30}, 90%, ${54 - frac * 16}%)`
-            },
-            venom: {
-                head: '#4ade80', aura: 'rgba(74, 222, 128, 0.25)',
-                eyeBg: '#ffffff', pupil: '#052e16', coroa: false,
-                corSegmento: (frac) => `hsl(${145 - frac * 28}, 86%, ${52 - frac * 16}%)`
-            }
-        };
-
-        const PRESETS = {
-            dpad_centro: { botoes: { UP: { x: 50, y: 76 }, LEFT: { x: 30, y: 86 }, DOWN: { x: 50, y: 86 }, RIGHT: { x: 70, y: 86 } } },
-            cruz:        { botoes: { UP: { x: 50, y: 73 }, LEFT: { x: 32, y: 82 }, RIGHT: { x: 68, y: 82 }, DOWN: { x: 50, y: 91 } } },
-            destro:      { botoes: { UP: { x: 70, y: 76 }, LEFT: { x: 51, y: 86 }, DOWN: { x: 70, y: 86 }, RIGHT: { x: 89, y: 86 } } },
-            canhoto:     { botoes: { UP: { x: 30, y: 76 }, LEFT: { x: 11, y: 86 }, DOWN: { x: 30, y: 86 }, RIGHT: { x: 49, y: 86 } } },
-            split:       { botoes: { LEFT: { x: 15, y: 84 }, RIGHT: { x: 35, y: 84 }, UP: { x: 82, y: 76 }, DOWN: { x: 82, y: 89 } } }
-        };
-
-        const CHAVE_RECORDE_ANTIGO = 'lucys_cobrinha_recorde_v1';
-        const CHAVE_RECORDES_MODO = 'lucys_cobrinha_recordes_modos_v1';
-        const CHAVE_CFG = 'lucys_cobrinha_cfg_v3';
-
-        const clonar = (obj) => JSON.parse(JSON.stringify(obj));
-
-        function copiarSegmentos(lista) {
-            const out = new Array(lista.length);
-            for (let i = 0; i < lista.length; i++) {
-                out[i] = { x: lista[i].x, y: lista[i].y };
-            }
-            return out;
-        }
-
-        function carregarRecordes() {
-            const legado = Number(localStorage.getItem(CHAVE_RECORDE_ANTIGO) || 0);
-            const padrao = { classico: legado, portais: 0, labirinto: 0, tempo: 0, caos: 0 };
-            try {
-                const salvo = JSON.parse(localStorage.getItem(CHAVE_RECORDES_MODO) || 'null');
-                if (salvo && typeof salvo === 'object') {
-                    return { ...padrao, ...salvo, classico: Math.max(legado, Number(salvo.classico || 0)) };
-                }
-            } catch {}
-            return padrao;
-        }
-
-        let recordes = carregarRecordes();
-        let recordeAlterado = false;
-
-        function salvarRecordesAgora() {
-            if (!recordeAlterado) return;
-            recordeAlterado = false;
-            try {
-                localStorage.setItem(CHAVE_RECORDES_MODO, JSON.stringify(recordes));
-                localStorage.setItem(CHAVE_RECORDE_ANTIGO, String(recordes.classico || 0));
-            } catch {}
-        }
-
-        window.addEventListener('pagehide', salvarRecordesAgora);
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) salvarRecordesAgora();
-        });
-
-        function carregarConfig() {
-            const padrao = {
-                modo: 'classico', skin: 'crimson', layout: 'dpad_centro',
-                posBotoes: clonar(PRESETS.dpad_centro.botoes),
-                posJoystick: { x: 50, y: 82 }, tamanho: 100, opacidade: 92,
-                velocidade: 'normal', atravessarParedes: false, som: true, desempenho: false
-            };
-            try {
-                const salvo = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
-                if (salvo && typeof salvo === 'object') {
-                    return {
-                        ...padrao, ...salvo,
-                        modo: MODOS[salvo.modo] ? salvo.modo : 'classico',
-                        posBotoes: { ...padrao.posBotoes, ...(salvo.posBotoes || {}) },
-                        posJoystick: { ...padrao.posJoystick, ...(salvo.posJoystick || {}) }
-                    };
-                }
-            } catch {}
-            return padrao;
-        }
-
-        let cfg = carregarConfig();
-        function salvarConfig() {
-            try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {}
+        let timerToast = null;
+        function mostrarToast(msg) {
+            toastSalvo.textContent = msg;
+            toastSalvo.classList.add('visivel');
+            clearTimeout(timerToast);
+            timerToast = setTimeout(() => toastSalvo.classList.remove('visivel'), 1800);
         }
 
         let audioCtx = null;
@@ -1319,14 +1667,14 @@
                     gain.gain.setValueAtTime(0.11, agora);
                     gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.1);
                     osc.start(agora); osc.stop(agora + 0.1);
-                } else if (tipo === 'ouro' || tipo === 'powerup') {
+                } else if (tipo === 'ouro' || tipo === 'powerup' || tipo === 'salvar') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(640, agora);
                     osc.frequency.setValueAtTime(920, agora + 0.06);
                     osc.frequency.setValueAtTime(1260, agora + 0.12);
-                    gain.gain.setValueAtTime(0.12, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.22);
-                    osc.start(agora); osc.stop(agora + 0.22);
+                    gain.gain.setValueAtTime(0.11, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.2);
+                    osc.start(agora); osc.stop(agora + 0.2);
                 } else if (tipo === 'portal') {
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(320, agora);
@@ -1357,14 +1705,15 @@
         const bgGeloCanvas = document.createElement('canvas');
 
         function renderizarFundoCache(targetCanvas, congelado, cssSize, dpr) {
+            const tema = obterTema();
             targetCanvas.width = Math.round(cssSize * dpr);
             targetCanvas.height = Math.round(cssSize * dpr);
             const bctx = targetCanvas.getContext('2d', { alpha: false });
             bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
             const tam = cssSize / GRADE;
-            const corA = congelado ? '#09111c' : '#0b0912';
-            const corB = congelado ? '#0d1726' : '#100c19';
+            const corA = congelado ? '#09111c' : tema.cellA;
+            const corB = congelado ? '#0d1726' : tema.cellB;
 
             bctx.fillStyle = corA;
             bctx.fillRect(0, 0, cssSize, cssSize);
@@ -1378,7 +1727,7 @@
                 }
             }
 
-            bctx.fillStyle = congelado ? 'rgba(34, 211, 238, 0.055)' : 'rgba(255, 37, 87, 0.045)';
+            bctx.fillStyle = congelado ? 'rgba(34, 211, 238, 0.055)' : tema.watermark;
             bctx.font = `900 ${Math.round(cssSize * 0.085)}px sans-serif`;
             bctx.textAlign = 'center';
             bctx.textBaseline = 'middle';
@@ -1428,6 +1777,7 @@
         }
 
         function aplicarHud() {
+            aplicarTemaInterface();
             hudLayer.style.setProperty('--hud-scale', (cfg.tamanho / 100).toFixed(2));
             hudLayer.style.setProperty('--hud-opacity', (cfg.opacidade / 100).toFixed(2));
 
@@ -1451,8 +1801,14 @@
             btnEntrarEditor.style.display = ehSwipe ? 'none' : 'block';
             dicaRodape.textContent = ehSwipe
                 ? "LUCY'S ARCADE • Deslize o dedo para controlar"
-                : "LUCY'S ARCADE • Deslize na arena ou use os controles";
+                : "LUCY'S ARCADE • Deslize na arena ou use os controles • ⚙️ Visual/HUD";
 
+            document.querySelectorAll('#gridTemas .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.tema === cfg.tema);
+            });
+            document.querySelectorAll('#gridEstilos .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.estilo === cfg.estiloVisual);
+            });
             document.querySelectorAll('#gridSkins .chip').forEach((c) => {
                 c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
             });
@@ -1472,7 +1828,7 @@
             swDesempenho.classList.toggle('on', cfg.desempenho);
 
             atualizarUiModo();
-            setTimeout(ajustarResolucaoCanvas, 40);
+            setTimeout(ajustarResolucaoCanvas, 35);
         }
 
         const COMBO_JANELA_MS = 4200;
@@ -1763,6 +2119,7 @@
         }
 
         function passoLogico(agora) {
+            const tema = obterTema();
             cobraAnterior = copiarSegmentos(cobra);
 
             for (let i = obstaculosAviso.length - 1; i >= 0; i--) {
@@ -1770,7 +2127,7 @@
                     const ob = obstaculosAviso.splice(i, 1)[0];
                     if (!cobra.some(s => s.x === ob.x && s.y === ob.y)) {
                         obstaculos.push({ x: ob.x, y: ob.y });
-                        criarParticulas(ob.x, ob.y, '#ff2557', 6);
+                        criarParticulas(ob.x, ob.y, tema.dinamico ? rgbAccentHex : tema.obsStroke, 6);
                     }
                 }
             }
@@ -1854,6 +2211,8 @@
                 pontos += ganho;
                 macasComidas++;
 
+                const corComida = comidaPega.dourada ? '#f5b942' : (tema.dinamico ? rgbAccentHex : tema.foodColor);
+
                 if (cfg.modo === 'tempo') {
                     const bonusSeg = comidaPega.dourada ? 6 : 3;
                     tempoRestanteMs = Math.min(99000, tempoRestanteMs + bonusSeg * 1000);
@@ -1862,12 +2221,12 @@
                     criarTextoFlutuante(
                         nx, ny,
                         combo > 1 ? `+${ganho} (x${combo})` : `+${ganho}`,
-                        comidaPega.dourada ? '#fde047' : '#ff8aa5'
+                        comidaPega.dourada ? '#fde047' : (tema.dinamico ? rgbAccent2Hex : tema.css['--accent-soft'])
                     );
                 }
 
                 tocarSom(comidaPega.dourada ? 'ouro' : 'comer', combo);
-                criarParticulas(nx, ny, comidaPega.dourada ? '#f5b942' : '#ff2557', comidaPega.dourada ? 14 : 10);
+                criarParticulas(nx, ny, corComida, comidaPega.dourada ? 14 : 10);
 
                 const ult = cobraAnterior[cobraAnterior.length - 1];
                 cobraAnterior.push({ x: ult.x, y: ult.y });
@@ -1905,24 +2264,39 @@
 
         function desenhar(alpha, agora) {
             const t = Math.max(0, Math.min(1, alpha));
+            const tema = obterTema();
             const skin = SKINS[cfg.skin] || SKINS.crimson;
+            const estilo = cfg.estiloVisual || 'fluido';
             const congelado = agora < geloAte;
 
+            // 1. Fundo em cache
             const bg = congelado ? bgGeloCanvas : bgNormalCanvas;
             if (bg.width > 0) {
                 ctx.drawImage(bg, 0, 0, canvasCssSize, canvasCssSize);
             }
 
+            // Borda RGB viva interna no tema RGB Neon
+            if (tema.dinamico) {
+                ctx.strokeStyle = rgbAccentHex;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(1, 1, canvasCssSize - 2, canvasCssSize - 2);
+            }
+
+            // 2. Obstáculos (avisos + muros)
+            const corMuroBorda = tema.dinamico ? rgbAccentHex : tema.obsStroke;
             for (let i = 0; i < obstaculosAviso.length; i++) {
                 const av = obstaculosAviso[i];
                 const pisca = 0.35 + Math.abs(Math.sin(agora * 0.015)) * 0.55;
-                ctx.strokeStyle = `rgba(255, 37, 87, ${pisca})`;
-                ctx.fillStyle = `rgba(255, 37, 87, ${pisca * 0.22})`;
+                ctx.strokeStyle = corMuroBorda;
+                ctx.globalAlpha = pisca;
                 ctx.lineWidth = 2;
                 ctx.setLineDash([4, 3]);
                 ctx.strokeRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
-                ctx.fillRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
                 ctx.setLineDash([]);
+                ctx.globalAlpha = pisca * 0.22;
+                ctx.fillStyle = corMuroBorda;
+                ctx.fillRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
+                ctx.globalAlpha = 1;
             }
 
             for (let i = 0; i < obstaculos.length; i++) {
@@ -1930,15 +2304,15 @@
                 const ox = ob.x * TAM + 1.5;
                 const oy = ob.y * TAM + 1.5;
                 const os = TAM - 3;
-                ctx.fillStyle = '#2b1220';
-                ctx.strokeStyle = '#ff2557';
+                ctx.fillStyle = tema.obsFill;
+                ctx.strokeStyle = corMuroBorda;
                 ctx.lineWidth = 1.4;
                 ctx.beginPath();
-                ctx.roundRect(ox, oy, os, os, 4);
+                ctx.roundRect(ox, oy, os, os, estilo === 'pixel' ? 0 : 4);
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
+                ctx.strokeStyle = tema.dinamico ? rgbAccent2Hex : tema.obsSlash;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(ox + 3, oy + os - 3);
@@ -1946,6 +2320,7 @@
                 ctx.stroke();
             }
 
+            // 3. Portais
             for (let i = 0; i < portais.length; i++) {
                 const p = portais[i];
                 const px = (p.x + 0.5) * TAM;
@@ -1974,6 +2349,7 @@
                 ctx.restore();
             }
 
+            // 4. Power-Up
             if (powerUp) {
                 const ux = (powerUp.x + 0.5) * TAM;
                 const uy = (powerUp.y + 0.5) * TAM;
@@ -2002,29 +2378,39 @@
                 ctx.fillText(symPu, ux, uy + 0.5);
             }
 
+            // 5. Maçãs / Orbes
             const senoPulso = Math.sin(agora * 0.008);
             const pulso = 1 + senoPulso * 0.1;
+            const corMacaNormal = tema.dinamico ? rgbAccent2Hex : tema.foodColor;
+            const auraMacaNormal = tema.dinamico ? rgbAuraStr : tema.foodAura;
+
             for (let i = 0; i < comidas.length; i++) {
                 const c = comidas[i];
                 const mx = (c.x + 0.5) * TAM;
                 const my = (c.y + 0.5) * TAM;
+                const corMaca = c.dourada ? '#f5b942' : corMacaNormal;
 
-                ctx.fillStyle = c.dourada ? 'rgba(245, 185, 66, 0.22)' : 'rgba(255, 37, 87, 0.22)';
+                ctx.fillStyle = c.dourada ? 'rgba(245, 185, 66, 0.24)' : auraMacaNormal;
                 ctx.beginPath();
                 ctx.arc(mx, my, TAM * (0.5 + senoPulso * 0.07), 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = c.dourada ? '#f5b942' : '#ff2557';
-                ctx.beginPath();
-                ctx.arc(mx, my, TAM * 0.34 * pulso, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-                ctx.beginPath();
-                ctx.arc(mx - TAM * 0.11, my - TAM * 0.11, TAM * 0.085, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.fillStyle = corMaca;
+                if (estilo === 'pixel') {
+                    const s = TAM * 0.68 * pulso;
+                    ctx.fillRect(mx - s / 2, my - s / 2, s, s);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(mx, my, TAM * 0.34 * pulso, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                    ctx.beginPath();
+                    ctx.arc(mx - TAM * 0.11, my - TAM * 0.11, TAM * 0.085, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
 
+            // 6. Cobra interpolada (60 FPS) nos 4 estilos visuais
             const nSeg = cobra.length;
             const pontosCobra = new Array(nSeg);
             for (let i = 0; i < nSeg; i++) {
@@ -2036,34 +2422,115 @@
                 pontosCobra[i] = { x: (ix + 0.5) * TAM, y: (iy + 0.5) * TAM, atravessou };
             }
 
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            for (let i = nSeg - 1; i >= 1; i--) {
-                const pA = pontosCobra[i];
-                const pB = pontosCobra[i - 1];
-                if (pA.atravessou || pB.atravessou) continue;
+            const corDaSkin = (frac, idx) => skin.dinamico
+                ? skin.corSegmento(frac, idx, rgbHue)
+                : skin.corSegmento(frac);
 
-                const frac = i / Math.max(1, nSeg);
-                ctx.strokeStyle = skin.corSegmento(frac);
-                ctx.lineWidth = TAM * (0.78 - frac * 0.24);
-                ctx.beginPath();
-                ctx.moveTo(pA.x, pA.y);
-                ctx.lineTo(pB.x, pB.y);
-                ctx.stroke();
+            const corCabeca = skin.dinamico ? rgbAccentHex : skin.head;
+            const auraCabeca = skin.dinamico ? rgbAuraStr : skin.aura;
+
+            if (estilo === 'pixel') {
+                // Blocos quadrados estilo retrô 8-bit
+                for (let i = nSeg - 1; i >= 1; i--) {
+                    const p = pontosCobra[i];
+                    const frac = i / Math.max(1, nSeg);
+                    const s = TAM * (0.86 - frac * 0.18);
+                    ctx.fillStyle = corDaSkin(frac, i);
+                    ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                    ctx.fillRect(p.x - s / 2, p.y - s / 2, s, Math.max(2, s * 0.2));
+                }
+            } else if (estilo === 'orbes') {
+                // Gomos cristalinos com reflexo
+                for (let i = nSeg - 1; i >= 1; i--) {
+                    const p = pontosCobra[i];
+                    const frac = i / Math.max(1, nSeg);
+                    const r = TAM * (0.41 - frac * 0.11);
+                    ctx.fillStyle = corDaSkin(frac, i);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.beginPath();
+                    ctx.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.26, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (estilo === 'neon') {
+                // Contorno neon vazado com núcleo escuro
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                for (let i = nSeg - 1; i >= 1; i--) {
+                    const pA = pontosCobra[i];
+                    const pB = pontosCobra[i - 1];
+                    if (pA.atravessou || pB.atravessou) continue;
+
+                    const frac = i / Math.max(1, nSeg);
+                    const larg = TAM * (0.78 - frac * 0.22);
+
+                    ctx.strokeStyle = corDaSkin(frac, i);
+                    ctx.lineWidth = larg;
+                    ctx.beginPath();
+                    ctx.moveTo(pA.x, pA.y);
+                    ctx.lineTo(pB.x, pB.y);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#090812';
+                    ctx.lineWidth = Math.max(2, larg - 4.4);
+                    ctx.beginPath();
+                    ctx.moveTo(pA.x, pA.y);
+                    ctx.lineTo(pB.x, pB.y);
+                    ctx.stroke();
+                }
+            } else {
+                // Fluido 3D contínuo padrão
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                for (let i = nSeg - 1; i >= 1; i--) {
+                    const pA = pontosCobra[i];
+                    const pB = pontosCobra[i - 1];
+                    if (pA.atravessou || pB.atravessou) continue;
+
+                    const frac = i / Math.max(1, nSeg);
+                    ctx.strokeStyle = corDaSkin(frac, i);
+                    ctx.lineWidth = TAM * (0.78 - frac * 0.24);
+                    ctx.beginPath();
+                    ctx.moveTo(pA.x, pA.y);
+                    ctx.lineTo(pB.x, pB.y);
+                    ctx.stroke();
+                }
             }
 
             if (nSeg > 0) {
                 const cab = pontosCobra[0];
 
-                ctx.fillStyle = skin.aura;
+                ctx.fillStyle = auraCabeca;
                 ctx.beginPath();
                 ctx.arc(cab.x, cab.y, TAM * 0.56, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = skin.head;
-                ctx.beginPath();
-                ctx.arc(cab.x, cab.y, TAM * 0.43, 0, Math.PI * 2);
-                ctx.fill();
+                if (estilo === 'pixel') {
+                    const s = TAM * 0.9;
+                    ctx.fillStyle = corCabeca;
+                    ctx.fillRect(cab.x - s / 2, cab.y - s / 2, s, s);
+                } else if (estilo === 'neon') {
+                    ctx.fillStyle = '#090812';
+                    ctx.strokeStyle = corCabeca;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(cab.x, cab.y, TAM * 0.42, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = corCabeca;
+                    ctx.beginPath();
+                    ctx.arc(cab.x, cab.y, TAM * 0.43, 0, Math.PI * 2);
+                    ctx.fill();
+                }
 
                 if (skin.coroa) {
                     desenharCoroa(cab.x, cab.y, Math.atan2(direcao.y, direcao.x), TAM * 0.45);
@@ -2107,6 +2574,7 @@
                 }
             }
 
+            // 7. Partículas e Textos
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx;
@@ -2147,6 +2615,10 @@
         function loop(agora) {
             const dt = ultimoFrame ? Math.min(100, agora - ultimoFrame) : 16;
             ultimoFrame = agora;
+
+            if (cfg.tema === 'rgb_neon' || cfg.skin === 'rgb') {
+                atualizarCoresRgb(agora);
+            }
 
             if (rodando && !pausado && !editandoHud) {
                 if (agora < geloAte) {
@@ -2274,25 +2746,62 @@
             setTimeout(() => { btnCopiarPlacar.textContent = '🏆 Salvar no Rank'; }, 2200);
         });
 
+        // --- MODAL CONFIG (PREVIEW AO VIVO + SALVAR / CANCELAR) ---
         function abrirConfig() {
             if (rodando && !pausado) alternarPausa(true);
+            cfgSnapshot = clonar(cfg);
             modalBackdrop.classList.add('visivel');
         }
-        function fecharConfig() {
+
+        function cancelarConfig() {
+            if (cfgSnapshot) {
+                cfg = clonar(cfgSnapshot);
+                cfgSnapshot = null;
+                atualizarPlacar();
+                aplicarHud();
+            }
             modalBackdrop.classList.remove('visivel');
+        }
+
+        function confirmarSalvarConfig() {
+            cfgSnapshot = null;
+            salvarConfig();
+            atualizarPlacar();
+            aplicarHud();
+            modalBackdrop.classList.remove('visivel');
+            tocarSom('salvar');
+            mostrarToast('✅ Alterações salvas!');
         }
 
         btnConfig.addEventListener('click', abrirConfig);
         btnAbrirConfigOverlay.addEventListener('click', abrirConfig);
-        btnFecharModal.addEventListener('click', fecharConfig);
+        btnFecharModal.addEventListener('click', cancelarConfig);
+        btnCancelarCfg.addEventListener('click', cancelarConfig);
+        btnSalvarCfg.addEventListener('click', confirmarSalvarConfig);
         modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) fecharConfig();
+            if (e.target === modalBackdrop) cancelarConfig();
+        });
+
+        document.querySelectorAll('#gridTemas .chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                if (!TEMAS[chip.dataset.tema]) return;
+                cfg.tema = chip.dataset.tema;
+                aplicarHud();
+            });
+        });
+
+        document.querySelectorAll('#gridEstilos .chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                if (!ESTILOS_VALIDOS.has(chip.dataset.estilo)) return;
+                cfg.estiloVisual = chip.dataset.estilo;
+                aplicarHud();
+            });
         });
 
         document.querySelectorAll('#gridSkins .chip').forEach((chip) => {
             chip.addEventListener('click', () => {
+                if (!SKINS[chip.dataset.skin]) return;
                 cfg.skin = chip.dataset.skin;
-                salvarConfig();
                 aplicarHud();
             });
         });
@@ -2302,7 +2811,6 @@
                 const novoLayout = chip.dataset.layout;
                 cfg.layout = novoLayout;
                 if (PRESETS[novoLayout]) cfg.posBotoes = clonar(PRESETS[novoLayout].botoes);
-                salvarConfig();
                 aplicarHud();
             });
         });
@@ -2310,7 +2818,6 @@
         document.querySelectorAll('#gridVelocidade .chip').forEach((chip) => {
             chip.addEventListener('click', () => {
                 cfg.velocidade = chip.dataset.vel;
-                salvarConfig();
                 atualizarPlacar();
                 aplicarHud();
             });
@@ -2318,35 +2825,31 @@
 
         rngTamanho.addEventListener('input', () => {
             cfg.tamanho = Number(rngTamanho.value);
-            salvarConfig();
             aplicarHud();
         });
 
         rngOpacidade.addEventListener('input', () => {
             cfg.opacidade = Number(rngOpacidade.value);
-            salvarConfig();
             aplicarHud();
         });
 
         document.getElementById('rowParedes').addEventListener('click', () => {
             cfg.atravessarParedes = !cfg.atravessarParedes;
-            salvarConfig();
-            aplicarHud();
+            swParedes.classList.toggle('on', cfg.atravessarParedes);
         });
 
         document.getElementById('rowSom').addEventListener('click', () => {
             cfg.som = !cfg.som;
-            salvarConfig();
-            aplicarHud();
+            swSom.classList.toggle('on', cfg.som);
             if (cfg.som) tocarSom('comer', 2);
         });
 
         document.getElementById('rowDesempenho').addEventListener('click', () => {
             cfg.desempenho = !cfg.desempenho;
-            salvarConfig();
             aplicarHud();
         });
 
+        // --- EDITOR LIVRE DE HUD ---
         let moverJuntos = true;
         function atualizarBotaoModoMover() {
             btnMoverModo.textContent = moverJuntos ? 'Mover Juntos' : 'Separados';
@@ -2355,7 +2858,9 @@
         }
 
         btnEntrarEditor.addEventListener('click', () => {
-            fecharConfig();
+            cfgSnapshot = null;
+            salvarConfig();
+            modalBackdrop.classList.remove('visivel');
             editandoHud = true;
             hudLayer.classList.add('editando-hud');
             barraEditor.classList.add('visivel');
@@ -2380,6 +2885,8 @@
             hudLayer.classList.remove('editando-hud');
             barraEditor.classList.remove('visivel');
             salvarConfig();
+            tocarSom('salvar');
+            mostrarToast('✅ Posição do HUD salva!');
             if (!rodando || pausado) overlay.classList.remove('oculto');
         });
 
@@ -2533,6 +3040,7 @@
             if (e.key === 'ArrowLeft' || e.key === 'a') comandoDirecao('LEFT');
             if (e.key === 'ArrowRight' || e.key === 'd') comandoDirecao('RIGHT');
             if (e.key === ' ') alternarPausa();
+            if (e.key === 'Escape' && modalBackdrop.classList.contains('visivel')) cancelarConfig();
         });
 
         aplicarHud();
