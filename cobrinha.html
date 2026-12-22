@@ -46,42 +46,77 @@
             touch-action: none;
         }
 
+        body.modo-rgb {
+            background: var(--bg-deep);
+        }
+
         body::before {
             content: '';
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(rgba(var(--accent-rgb), 0.045) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(var(--accent-rgb), 0.045) 1px, transparent 1px);
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
             background-size: 26px 26px;
             pointer-events: none;
             z-index: 0;
         }
 
-        /* CAMADA DE FUNDO RGB NEON ANIMADA NA GPU */
+        /* FUNDO RGB LEVE NA GPU (SO OPACITY, ZERO FILTER/GLITCH) */
         .bg-rgb-layer {
             position: fixed;
-            inset: -35%;
+            inset: 0;
             z-index: 0;
             pointer-events: none;
             display: none;
-            opacity: 0.42;
-            background:
-                radial-gradient(circle at 30% 25%, rgba(255, 37, 87, 0.72), transparent 46%),
-                radial-gradient(circle at 75% 30%, rgba(34, 211, 238, 0.68), transparent 46%),
-                radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.72), transparent 48%);
-            animation: rgbSpin 14s linear infinite;
-            will-change: transform, filter;
+            overflow: hidden;
         }
 
         body.modo-rgb .bg-rgb-layer {
             display: block;
         }
 
-        @keyframes rgbSpin {
-            0%   { transform: rotate(0deg) scale(1.05); filter: hue-rotate(0deg); }
-            50%  { transform: rotate(180deg) scale(1.12); filter: hue-rotate(180deg); }
-            100% { transform: rotate(360deg) scale(1.05); filter: hue-rotate(360deg); }
+        .rgb-glow {
+            position: absolute;
+            inset: 0;
+            will-change: opacity;
+        }
+
+        .rgb-glow.g1 {
+            background:
+                radial-gradient(circle at 25% 15%, rgba(255, 37, 87, 0.34), transparent 55%),
+                radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.24), transparent 52%);
+            animation: rgbFadeA 9s ease-in-out infinite;
+        }
+
+        .rgb-glow.g2 {
+            background:
+                radial-gradient(circle at 75% 15%, rgba(34, 211, 238, 0.34), transparent 55%),
+                radial-gradient(circle at 20% 85%, rgba(192, 132, 252, 0.26), transparent 52%);
+            animation: rgbFadeB 9s ease-in-out infinite;
+        }
+
+        .rgb-glow.g3 {
+            background:
+                radial-gradient(circle at 50% 10%, rgba(192, 132, 252, 0.34), transparent 55%),
+                radial-gradient(circle at 50% 90%, rgba(74, 222, 128, 0.24), transparent 52%);
+            animation: rgbFadeC 9s ease-in-out infinite;
+        }
+
+        @keyframes rgbFadeA {
+            0%, 100% { opacity: 1; }
+            33% { opacity: 0; }
+            66% { opacity: 0; }
+        }
+        @keyframes rgbFadeB {
+            0%, 100% { opacity: 0; }
+            33% { opacity: 1; }
+            66% { opacity: 0; }
+        }
+        @keyframes rgbFadeC {
+            0%, 100% { opacity: 0; }
+            33% { opacity: 0; }
+            66% { opacity: 1; }
         }
 
         .app {
@@ -700,16 +735,17 @@
             border-color: rgba(255, 255, 255, 0.3);
         }
 
-        /* MODAL CONFIG COM RODAPÉ FIXO "SALVAR ALTERAÇÕES" */
+        /* MODAL CONFIG ISOLADO PARA ZERO GLITCH NO ANDROID */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.82);
+            background: rgba(4, 3, 8, 0.86);
             z-index: 60;
             display: none;
             align-items: center;
             justify-content: center;
             padding: 12px;
+            isolation: isolate;
         }
 
         .modal-backdrop.visivel { display: flex; }
@@ -726,6 +762,7 @@
             flex-direction: column;
             overflow: hidden;
             box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78);
+            transform: translateZ(0);
         }
 
         .modal-header {
@@ -735,6 +772,7 @@
             border-bottom: 1px solid var(--border);
             padding: 12px 14px;
             flex-shrink: 0;
+            background: var(--bg-modal);
         }
 
         .modal-header h3 {
@@ -759,11 +797,13 @@
         .modal-body {
             flex: 1;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
             padding: 13px 14px;
             display: flex;
             flex-direction: column;
             gap: 13px;
+            background: var(--bg-modal);
         }
 
         .modal-footer {
@@ -771,7 +811,7 @@
             gap: 8px;
             padding: 11px 14px;
             border-top: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.3);
+            background: #0d0914;
             flex-shrink: 0;
         }
 
@@ -799,7 +839,6 @@
             padding: 10px 12px;
             border-radius: 9px;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.35);
         }
 
         .btn-salvar-cfg:active,
@@ -862,7 +901,6 @@
 
         .chip.rgb-destaque.selecionado {
             border-color: var(--accent);
-            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
         }
 
         .dot-skin {
@@ -875,11 +913,6 @@
 
         .dot-rgb {
             background: conic-gradient(#ff2557, #f5b942, #4ade80, #22d3ee, #c084fc, #ff2557);
-            animation: spinDot 3s linear infinite;
-        }
-
-        @keyframes spinDot {
-            to { transform: rotate(360deg); }
         }
 
         .slider-linha {
@@ -994,7 +1027,11 @@
     </style>
 </head>
 <body>
-    <div class="bg-rgb-layer" aria-hidden="true"></div>
+    <div class="bg-rgb-layer" aria-hidden="true">
+        <div class="rgb-glow g1"></div>
+        <div class="rgb-glow g2"></div>
+        <div class="rgb-glow g3"></div>
+    </div>
     <div class="toast-salvo" id="toastSalvo">✅ Alterações salvas!</div>
 
     <div class="app">
@@ -1277,12 +1314,11 @@
             }
         };
 
-        // --- 10 PALETAS DE CORES (INTERFACE + TABULEIRO + MAÇÃ + MUROS) ---
         const TEMAS = {
             rgb_neon: {
                 dinamico: true,
                 css: {
-                    '--bg-deep': '#06050b', '--bg-panel': 'rgba(13, 11, 22, 0.88)', '--bg-modal': '#100d1b',
+                    '--bg-deep': '#06050b', '--bg-panel': 'rgba(13, 11, 22, 0.9)', '--bg-modal': '#110d1c',
                     '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255, 37, 87',
                     '--accent-2': '#22d3ee', '--accent-2-soft': '#67e8f9', '--accent-2-rgb': '34, 211, 238', '--accent-3': '#facc15'
                 },
@@ -1455,6 +1491,21 @@
             return out;
         }
 
+        function normalizarPosBotoes(posSalva) {
+            const base = clonar(PRESETS.dpad_centro.botoes);
+            if (!posSalva || typeof posSalva !== 'object') return base;
+            for (const k of Object.keys(base)) {
+                const p = posSalva[k];
+                if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
+                    base[k] = {
+                        x: Math.max(8, Math.min(92, Number(p.x))),
+                        y: Math.max(14, Math.min(94, Number(p.y)))
+                    };
+                }
+            }
+            return base;
+        }
+
         function carregarRecordes() {
             const legado = Number(localStorage.getItem(CHAVE_RECORDE_ANTIGO) || 0);
             const padrao = { classico: legado, portais: 0, labirinto: 0, tempo: 0, caos: 0 };
@@ -1483,7 +1534,7 @@
                         tema: TEMAS[salvo.tema] ? salvo.tema : 'crimson',
                         estiloVisual: ESTILOS_VALIDOS.has(salvo.estiloVisual) ? salvo.estiloVisual : 'fluido',
                         skin: SKINS[salvo.skin] ? salvo.skin : 'crimson',
-                        posBotoes: { ...padrao.posBotoes, ...(salvo.posBotoes || {}) },
+                        posBotoes: normalizarPosBotoes(salvo.posBotoes),
                         posJoystick: { ...padrao.posJoystick, ...(salvo.posJoystick || {}) }
                     };
                 }
@@ -1511,7 +1562,7 @@
             const skinRgb = cfg.skin === 'rgb';
             if (!temaRgb && !skinRgb) return;
 
-            rgbHue = (agora * 0.045) % 360;
+            rgbHue = (agora * 0.042) % 360;
             const hue2 = (rgbHue + 135) % 360;
 
             const [r1, g1, b1] = hslToRgb(rgbHue, 96, 58);
@@ -1524,7 +1575,8 @@
             rgbAccent2Hex = `rgb(${r2}, ${g2}, ${b2})`;
             rgbAuraStr = `rgba(${r1}, ${g1}, ${b1}, 0.25)`;
 
-            if (temaRgb && agora - ultimoRgbCssMs >= 65) {
+            // Atualiza CSS a cada 220ms e pausa enquanto o modal estiver aberto (evita glitch e queda de FPS)
+            if (temaRgb && !modalBackdrop.classList.contains('visivel') && agora - ultimoRgbCssMs >= 220) {
                 ultimoRgbCssMs = agora;
                 const root = document.documentElement.style;
                 root.setProperty('--accent', rgbAccentHex);
@@ -1548,10 +1600,11 @@
                 ultimoRgbCssMs = 0;
                 atualizarCoresRgb(performance.now());
             }
-            if (canvas.width > 0 && canvasCssSize > 0) {
+            if (canvasPronto && canvasCssSize > 0) {
                 const dpr = canvas.width / canvasCssSize;
                 renderizarFundoCache(bgNormalCanvas, false, canvasCssSize, dpr);
                 renderizarFundoCache(bgGeloCanvas, true, canvasCssSize, dpr);
+                desenhar(1, performance.now());
             }
         }
 
@@ -1701,6 +1754,7 @@
         const GRADE = 20;
         let TAM = 20;
         let canvasCssSize = 384;
+        let canvasPronto = false;
         const bgNormalCanvas = document.createElement('canvas');
         const bgGeloCanvas = document.createElement('canvas');
 
@@ -1744,6 +1798,7 @@
             canvas.height = Math.round(rect.height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             TAM = canvasCssSize / GRADE;
+            canvasPronto = true;
 
             renderizarFundoCache(bgNormalCanvas, false, canvasCssSize, dpr);
             renderizarFundoCache(bgGeloCanvas, true, canvasCssSize, dpr);
@@ -2063,7 +2118,7 @@
 
             gerarComida(true);
             atualizarPlacar(agora);
-            desenhar(1, agora);
+            if (canvasPronto) desenhar(1, agora);
         }
 
         function enfileirarDirecao(nova) {
@@ -2263,26 +2318,24 @@
         }
 
         function desenhar(alpha, agora) {
+            if (!cobra || cobra.length === 0) return;
             const t = Math.max(0, Math.min(1, alpha));
             const tema = obterTema();
             const skin = SKINS[cfg.skin] || SKINS.crimson;
             const estilo = cfg.estiloVisual || 'fluido';
             const congelado = agora < geloAte;
 
-            // 1. Fundo em cache
             const bg = congelado ? bgGeloCanvas : bgNormalCanvas;
             if (bg.width > 0) {
                 ctx.drawImage(bg, 0, 0, canvasCssSize, canvasCssSize);
             }
 
-            // Borda RGB viva interna no tema RGB Neon
             if (tema.dinamico) {
                 ctx.strokeStyle = rgbAccentHex;
                 ctx.lineWidth = 2;
                 ctx.strokeRect(1, 1, canvasCssSize - 2, canvasCssSize - 2);
             }
 
-            // 2. Obstáculos (avisos + muros)
             const corMuroBorda = tema.dinamico ? rgbAccentHex : tema.obsStroke;
             for (let i = 0; i < obstaculosAviso.length; i++) {
                 const av = obstaculosAviso[i];
@@ -2320,7 +2373,6 @@
                 ctx.stroke();
             }
 
-            // 3. Portais
             for (let i = 0; i < portais.length; i++) {
                 const p = portais[i];
                 const px = (p.x + 0.5) * TAM;
@@ -2349,7 +2401,6 @@
                 ctx.restore();
             }
 
-            // 4. Power-Up
             if (powerUp) {
                 const ux = (powerUp.x + 0.5) * TAM;
                 const uy = (powerUp.y + 0.5) * TAM;
@@ -2378,7 +2429,6 @@
                 ctx.fillText(symPu, ux, uy + 0.5);
             }
 
-            // 5. Maçãs / Orbes
             const senoPulso = Math.sin(agora * 0.008);
             const pulso = 1 + senoPulso * 0.1;
             const corMacaNormal = tema.dinamico ? rgbAccent2Hex : tema.foodColor;
@@ -2410,7 +2460,6 @@
                 }
             }
 
-            // 6. Cobra interpolada (60 FPS) nos 4 estilos visuais
             const nSeg = cobra.length;
             const pontosCobra = new Array(nSeg);
             for (let i = 0; i < nSeg; i++) {
@@ -2430,7 +2479,6 @@
             const auraCabeca = skin.dinamico ? rgbAuraStr : skin.aura;
 
             if (estilo === 'pixel') {
-                // Blocos quadrados estilo retrô 8-bit
                 for (let i = nSeg - 1; i >= 1; i--) {
                     const p = pontosCobra[i];
                     const frac = i / Math.max(1, nSeg);
@@ -2441,7 +2489,6 @@
                     ctx.fillRect(p.x - s / 2, p.y - s / 2, s, Math.max(2, s * 0.2));
                 }
             } else if (estilo === 'orbes') {
-                // Gomos cristalinos com reflexo
                 for (let i = nSeg - 1; i >= 1; i--) {
                     const p = pontosCobra[i];
                     const frac = i / Math.max(1, nSeg);
@@ -2461,7 +2508,6 @@
                     ctx.fill();
                 }
             } else if (estilo === 'neon') {
-                // Contorno neon vazado com núcleo escuro
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 for (let i = nSeg - 1; i >= 1; i--) {
@@ -2487,7 +2533,6 @@
                     ctx.stroke();
                 }
             } else {
-                // Fluido 3D contínuo padrão
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 for (let i = nSeg - 1; i >= 1; i--) {
@@ -2574,7 +2619,6 @@
                 }
             }
 
-            // 7. Partículas e Textos
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx;
@@ -2672,7 +2716,7 @@
 
                 const alpha = rodando ? (agora - ultimoTick) / intervaloMs : 1;
                 desenhar(alpha, agora);
-            } else {
+            } else if (!modalBackdrop.classList.contains('visivel')) {
                 desenhar(1, agora);
             }
             requestAnimationFrame(loop);
@@ -2699,11 +2743,12 @@
                 ovTitulo.textContent = 'Pausa';
                 ovResumo.classList.remove('visivel');
                 seletorModos.classList.add('oculto');
-                btnIniciar.style.display = 'none';
+                btnIniciar.textContent = 'Continuar Partida';
+                btnIniciar.style.display = 'block';
                 btnCopiarPlacar.style.display = 'none';
                 overlay.classList.remove('oculto');
             } else {
-                btnIniciar.style.display = 'block';
+                btnIniciar.textContent = 'Iniciar Partida';
                 seletorModos.classList.remove('oculto');
                 overlay.classList.add('oculto');
                 ultimoTick = performance.now();
@@ -2711,7 +2756,10 @@
             }
         }
 
-        btnIniciar.addEventListener('click', iniciarPartida);
+        btnIniciar.addEventListener('click', () => {
+            if (rodando && pausado) return alternarPausa(false);
+            iniciarPartida();
+        });
         btnPausa.addEventListener('click', () => alternarPausa());
 
         document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
@@ -2766,9 +2814,9 @@
         function confirmarSalvarConfig() {
             cfgSnapshot = null;
             salvarConfig();
+            modalBackdrop.classList.remove('visivel');
             atualizarPlacar();
             aplicarHud();
-            modalBackdrop.classList.remove('visivel');
             tocarSom('salvar');
             mostrarToast('✅ Alterações salvas!');
         }
@@ -3043,8 +3091,8 @@
             if (e.key === 'Escape' && modalBackdrop.classList.contains('visivel')) cancelarConfig();
         });
 
-        aplicarHud();
         reiniciarEstado();
+        aplicarHud();
         ajustarResolucaoCanvas();
         requestAnimationFrame(loop);
     </script>
