@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Arcade • Tetris</title>
+    <style>
+        :root {
+            --bg-deep: #07060a;
+            --bg-panel: rgba(18, 13, 22, 0.92);
+            --crimson: #ff2557;
+            --crimson-dark: #9f1239;
+            --crimson-glow: rgba(255, 37, 87, 0.38);
+            --gold: #f5b942;
+            --cyan: #22d3ee;
+            --ink: #fff5f7;
+            --muted: #a194a8;
+            --border: rgba(255, 255, 255, 0.11);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(255, 37, 87, 0.22), transparent 55%),
+                radial-gradient(circle at 85% 95%, rgba(245, 185, 66, 0.10), transparent 45%),
+                var(--bg-deep);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 37, 87, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 37, 87, 0.03) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 460px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px 10px;
+            gap: 7px;
+        }
+
+        .topo {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .barra-marca {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-panel);
+            border: 1px solid rgba(255, 37, 87, 0.25);
+            border-left: 3px solid var(--crimson);
+            padding: 6px 10px;
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .marca-esq {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .emblema {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, var(--crimson), #7f1d1d);
+            border: 1px solid rgba(245, 185, 66, 0.55);
+            clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px var(--crimson-glow);
+        }
+
+        .emblema svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--gold);
+        }
+
+        .titulo-wrap {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .titulo-linha {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .titulo {
+            font-size: 0.92rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .tag-modo {
+            font-size: 0.55rem;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            color: #14090d;
+            background: linear-gradient(135deg, var(--gold), #fde047);
+            padding: 2px 6px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .subtitulo {
+            font-size: 0.66rem;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+
+        .subtitulo strong { color: #ff8aa5; }
+
+        .acoes-topo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-icone {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btn-icone svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .btn-icone:active {
+            transform: scale(0.92);
+            border-color: var(--crimson);
+            background: rgba(255, 37, 87, 0.2);
+        }
+
+        .hud-placar {
+            display: grid;
+            grid-template-columns: 1.2fr 1.1fr 0.85fr 0.85fr;
+            gap: 6px;
+        }
+
+        .stat-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 6px 5px;
+            text-align: center;
+        }
+
+        .stat-box.destaque {
+            border-color: rgba(255, 37, 87, 0.35);
+            background: linear-gradient(180deg, rgba(255, 37, 87, 0.12), rgba(18, 13, 22, 0.92));
+        }
+
+        .stat-box.alerta {
+            border-color: rgba(255, 37, 87, 0.85);
+            animation: piscarBox 0.7s infinite alternate;
+        }
+
+        @keyframes piscarBox {
+            from { background: rgba(255, 37, 87, 0.12); }
+            to { background: rgba(255, 37, 87, 0.34); }
+        }
+
+        .stat-label {
+            font-size: 0.54rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-size: 0.98rem;
+            font-weight: 900;
+            margin-top: 1px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-val.crimson { color: #ff4d79; }
+        .stat-val.gold { color: var(--gold); }
+        .stat-val.cyan { color: #38bdf8; }
+
+        /* ARENA TETRIS (TABULEIRO + PAINEL HOLD/NEXT INTEGRADO) */
+        .arena-shell {
+            position: relative;
+            height: min(55dvh, 456px);
+            width: min(92vw, calc(min(55dvh, 456px) * 0.785));
+            padding: 6px;
+            background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
+            border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+            touch-action: none;
+            z-index: 4;
+            transition: height 0.22s ease, width 0.22s ease;
+        }
+
+        .arena-shell.modo-gestos {
+            height: min(74dvh, 560px);
+            width: min(94vw, calc(min(74dvh, 560px) * 0.785));
+        }
+
+        .canto {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            pointer-events: none;
+            z-index: 8;
+        }
+        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--crimson); border-left: 2.5px solid var(--crimson); border-top-left-radius: 6px; }
+        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--gold); border-right: 2.5px solid var(--gold); border-top-right-radius: 6px; }
+        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--gold); border-left: 2.5px solid var(--gold); border-bottom-left-radius: 6px; }
+        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
+
+        .arena-shell.treme {
+            animation: tremer 0.24s ease;
+        }
+
+        @keyframes tremer {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-4px, 3px); }
+            55% { transform: translate(4px, -2px); }
+            80% { transform: translate(-2px, -2px); }
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 9px;
+            background: #09080f;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            touch-action: none;
+            will-change: transform;
+        }
+
+        /* OVERLAY SEGURO CONTRA CORTES */
+        .overlay {
+            position: absolute;
+            inset: 6px;
+            border-radius: 9px;
+            background: rgba(8, 6, 12, 0.94);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            padding: 10px 10px;
+            gap: 6px;
+            transition: opacity 0.18s ease;
+            z-index: 7;
+            overflow-y: auto;
+        }
+
+        .overlay > :first-child { margin-top: auto; }
+        .overlay > :last-child { margin-bottom: auto; }
+
+        .overlay.oculto {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ov-badge {
+            font-size: 0.56rem;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: rgba(245, 185, 66, 0.12);
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .overlay h2 {
+            font-size: 1.12rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            line-height: 1.1;
+            flex-shrink: 0;
+        }
+
+        .ov-resumo {
+            display: none;
+            width: 100%;
+            max-width: 260px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .ov-resumo.visivel { display: grid; }
+
+        .ov-mini {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 4px 3px;
+        }
+
+        .ov-mini span {
+            display: block;
+            font-size: 0.5rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ov-mini strong {
+            font-size: 0.84rem;
+            font-weight: 900;
+            color: var(--gold);
+        }
+
+        .seletor-modos {
+            width: 100%;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .seletor-modos.oculto { display: none; }
+
+        .modos-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-modo {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 0.63rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-modo.ativo {
+            background: rgba(255, 37, 87, 0.22);
+            border-color: var(--crimson);
+            color: #fff;
+        }
+
+        .modo-desc {
+            font-size: 0.65rem;
+            color: #cbd5e1;
+            line-height: 1.25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 5px 7px;
+        }
+
+        .ov-botoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .btn-principal {
+            width: 100%;
+            max-width: 224px;
+            background: linear-gradient(135deg, var(--crimson), #b91c48);
+            border: 1px solid rgba(255, 150, 175, 0.45);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 9px 14px;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            cursor: pointer;
+        }
+
+        .btn-principal:active { transform: scale(0.96); }
+
+        .ov-linha-sec {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            width: 100%;
+            max-width: 236px;
+        }
+
+        .btn-sec {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 6px 6px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .btn-sec.gold {
+            border-color: rgba(245, 185, 66, 0.45);
+            color: #fde047;
+            background: rgba(245, 185, 66, 0.1);
+        }
+
+        /* CAMADA DE CONTROLES FLUTUANTES */
+        .hud-layer {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 460px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .hud-layer.oculto { display: none; }
+
+        .btn-ctrl {
+            position: absolute;
+            width: calc(56px * var(--hud-scale, 1));
+            height: calc(56px * var(--hud-scale, 1));
+            transform: translate(-50%, -50%);
+            background: linear-gradient(160deg, rgba(30, 22, 36, 0.94), rgba(13, 10, 18, 0.96));
+            border: 1.5px solid rgba(255, 37, 87, 0.36);
+            color: var(--ink);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            pointer-events: auto;
+            touch-action: none;
+            opacity: var(--hud-opacity, 0.92);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.52);
+        }
+
+        .btn-ctrl.destaque-rot {
+            width: calc(64px * var(--hud-scale, 1));
+            height: calc(64px * var(--hud-scale, 1));
+            border-radius: 50%;
+            border-color: rgba(245, 185, 66, 0.58);
+        }
+
+        .btn-ctrl.drop-btn {
+            border-color: rgba(34, 211, 238, 0.45);
+        }
+
+        .btn-ctrl svg {
+            width: calc(22px * var(--hud-scale, 1));
+            height: calc(22px * var(--hud-scale, 1));
+            stroke: #fff1f2;
+            fill: none;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .btn-ctrl span {
+            font-size: calc(0.54rem * var(--hud-scale, 1));
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #d6ccdc;
+            pointer-events: none;
+        }
+
+        .btn-ctrl.ativo {
+            background: linear-gradient(160deg, var(--crimson), #9f1239);
+            border-color: var(--gold);
+            transform: translate(-50%, -50%) scale(0.91);
+        }
+
+        /* EDITOR DE HUD */
+        .editando-hud .btn-ctrl {
+            border: 2px dashed var(--gold) !important;
+            background: rgba(245, 185, 66, 0.16) !important;
+            cursor: grab;
+        }
+
+        .editando-hud .arrastando {
+            border-color: #4ade80 !important;
+            background: rgba(74, 222, 128, 0.24) !important;
+            z-index: 30;
+        }
+
+        .barra-editor {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(94vw, 436px);
+            background: rgba(14, 10, 18, 0.97);
+            border: 1.5px solid var(--gold);
+            border-radius: 12px;
+            padding: 10px 12px;
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .barra-editor.visivel { display: flex; }
+
+        .barra-editor-titulo {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-transform: uppercase;
+        }
+
+        .barra-editor-acoes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-ed {
+            flex: 1;
+            padding: 8px 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-ed.ativo {
+            background: rgba(245, 185, 66, 0.2);
+            border-color: var(--gold);
+            color: #fde047;
+        }
+
+        .btn-ed.salvar {
+            background: linear-gradient(135deg, var(--crimson), #b91c48);
+            border-color: rgba(255, 160, 185, 0.5);
+        }
+
+        /* MODAL CONFIG */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 3, 8, 0.85);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-backdrop.visivel { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 400px;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: #120d16;
+            border: 1px solid rgba(255, 37, 87, 0.35);
+            border-top: 3px solid var(--crimson);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .btn-fechar {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .grupo-cfg {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .grupo-cfg-label {
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            font-weight: 900;
+        }
+
+        .grid-opcoes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid var(--border);
+            color: #e2d9e8;
+            border-radius: 9px;
+            padding: 8px 7px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .chip.selecionado {
+            background: rgba(255, 37, 87, 0.2);
+            border-color: var(--crimson);
+            color: #fff;
+        }
+
+        .dot-skin {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .slider-linha {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-topo {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            color: #d6ccdc;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--crimson);
+            height: 6px;
+        }
+
+        .toggle-linha {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .switch {
+            width: 42px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            position: relative;
+            transition: background 0.2s ease;
+        }
+
+        .switch.on { background: var(--crimson); }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s ease;
+        }
+
+        .switch.on::after { transform: translateX(20px); }
+
+        .btn-destaque-hud {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(255, 37, 87, 0.28));
+            border: 1.5px solid var(--gold);
+            color: #fef08a;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 10px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .dica-rodape {
+            position: fixed;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.62rem;
+            letter-spacing: 0.35px;
+            color: rgba(161, 148, 168, 0.72);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="topo">
+            <div class="barra-marca">
+                <div class="marca-esq">
+                    <div class="emblema" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z"/>
+                        </svg>
+                    </div>
+                    <div class="titulo-wrap">
+                        <div class="titulo-linha">
+                            <span class="titulo">TETRIS</span>
+                            <span class="tag-modo" id="tagModoTopo">CLÁSSICO</span>
+                        </div>
+                        <div class="subtitulo" id="subtituloBot">LUCY'S BOT • GAMES</div>
+                    </div>
+                </div>
+
+                <div class="acoes-topo">
+                    <button class="btn-icone" id="btnConfig" aria-label="Configurações">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </button>
+                    <button class="btn-icone" id="btnPausa" aria-label="Pausar">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="6" y="4" width="4" height="16" rx="1"/>
+                            <rect x="14" y="4" width="4" height="16" rx="1"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="hud-placar">
+                <div class="stat-box destaque">
+                    <div class="stat-label">Pontos</div>
+                    <div class="stat-val crimson" id="elPontos">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Recorde</div>
+                    <div class="stat-val gold" id="elRecorde">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Linhas</div>
+                    <div class="stat-val cyan" id="elLinhas">0</div>
+                </div>
+                <div class="stat-box" id="boxQuartoStat">
+                    <div class="stat-label" id="lblQuartoStat">Nível</div>
+                    <div class="stat-val" id="elNivel">1</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arena-shell" id="arenaWrap">
+            <span class="canto tl"></span>
+            <span class="canto tr"></span>
+            <span class="canto bl"></span>
+            <span class="canto br"></span>
+
+            <canvas id="canvas"></canvas>
+
+            <div class="overlay" id="overlay">
+                <div class="ov-badge" id="ovBadge">LUCY'S ARCADE EDITION</div>
+                <h2 id="ovTitulo">Escolha o Modo</h2>
+
+                <div class="ov-resumo" id="ovResumo">
+                    <div class="ov-mini"><span>Pontos</span><strong id="resPontos">0</strong></div>
+                    <div class="ov-mini"><span>Recorde</span><strong id="resRecorde">0</strong></div>
+                    <div class="ov-mini"><span>Linhas</span><strong id="resLinhas">0</strong></div>
+                </div>
+
+                <div class="seletor-modos" id="seletorModos">
+                    <div class="modos-grid" id="modosGrid">
+                        <button class="btn-modo" data-modo="classico">🧱 Clássico</button>
+                        <button class="btn-modo" data-modo="turbo">⚡ Turbo x2</button>
+                        <button class="btn-modo" data-modo="ultra">⏱️ 2 Min</button>
+                        <button class="btn-modo" data-modo="terremoto">🌋 Terremoto</button>
+                        <button class="btn-modo" data-modo="fantasma">👻 Sem Mira</button>
+                    </div>
+                    <div class="modo-desc" id="modoDesc">
+                        Regras oficiais com Hold, sombra de queda, combos e bônus Tetris!
+                    </div>
+                </div>
+
+                <div class="ov-botoes">
+                    <button class="btn-principal" id="btnIniciar">Iniciar Partida</button>
+                    <div class="ov-linha-sec">
+                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
+                        <button class="btn-sec" id="btnAbrirConfigOverlay">Skins & HUD</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTROLES FLUTUANTES -->
+    <div class="hud-layer" id="hudLayer">
+        <button class="btn-ctrl" id="btnLEFT" data-acao="LEFT" aria-label="Esquerda">
+            <svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>
+        </button>
+        <button class="btn-ctrl" id="btnDOWN" data-acao="DOWN" aria-label="Descer">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="btn-ctrl" id="btnRIGHT" data-acao="RIGHT" aria-label="Direita">
+            <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+        </button>
+
+        <button class="btn-ctrl" id="btnHOLD" data-acao="HOLD" aria-label="Guardar peça">
+            <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>Hold</span>
+        </button>
+        <button class="btn-ctrl drop-btn" id="btnDROP" data-acao="DROP" aria-label="Queda rápida">
+            <svg viewBox="0 0 24 24"><polyline points="7 7 12 12 17 7"/><polyline points="7 13 12 18 17 13"/><line x1="6" y1="21" x2="18" y2="21"/></svg>
+            <span>Cair</span>
+        </button>
+        <button class="btn-ctrl destaque-rot" id="btnROT" data-acao="ROT" aria-label="Girar peça">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span>Girar</span>
+        </button>
+    </div>
+
+    <!-- EDITOR DE POSIÇÕES -->
+    <div class="barra-editor" id="barraEditor">
+        <div class="barra-editor-titulo">
+            <span>Arraste os botões na tela</span>
+            <span id="txtModoMover" style="font-size:0.68rem; color:#d6ccdc;">Separados</span>
+        </div>
+        <div class="barra-editor-acoes">
+            <button class="btn-ed" id="btnMoverModo">Separados</button>
+            <button class="btn-ed" id="btnResetPos">Resetar</button>
+            <button class="btn-ed salvar" id="btnSalvarHud">Salvar HUD</button>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIG & SKINS -->
+    <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Lucy's Arcade • Tetris</h3>
+                <button class="btn-fechar" id="btnFecharModal">✕</button>
+            </div>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Tema dos Blocos</div>
+                <div class="grid-opcoes" id="gridSkins">
+                    <button class="chip" data-skin="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
+                    <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
+                    <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
+                    <button class="chip" data-skin="retro"><span class="dot-skin" style="background:#4ade80;"></span>Retrô Portátil</button>
+                </div>
+            </div>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Layout dos Controles</div>
+                <div class="grid-opcoes" id="gridLayouts">
+                    <button class="chip" data-layout="padrao">Padrão (Dir/Ação)</button>
+                    <button class="chip" data-layout="invertido">Invertido (Canhoto)</button>
+                    <button class="chip" data-layout="console">Estilo Console</button>
+                    <button class="chip" data-layout="gestos">Só Gestos (Maior)</button>
+                </div>
+            </div>
+
+            <button class="btn-destaque-hud" id="btnEntrarEditor">Mover Botões Livremente na Tela</button>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Aparência do HUD</div>
+                <div class="slider-linha">
+                    <div class="slider-topo">
+                        <span>Tamanho dos Botões</span>
+                        <span id="lblTamanho">100%</span>
+                    </div>
+                    <input type="range" id="rngTamanho" min="72" max="130" step="4" value="100" />
+                </div>
+                <div class="slider-linha">
+                    <div class="slider-topo">
+                        <span>Opacidade</span>
+                        <span id="lblOpacidade">92%</span>
+                    </div>
+                    <input type="range" id="rngOpacidade" min="35" max="100" step="5" value="92" />
+                </div>
+            </div>
+
+            <div class="grupo-cfg">
+                <div class="grupo-cfg-label">Áudio & Desempenho</div>
+                <div class="toggle-linha" id="rowSom">
+                    <span>Efeitos sonoros arcade</span>
+                    <div class="switch" id="swSom"></div>
+                </div>
+                <div class="toggle-linha" id="rowDesempenho">
+                    <span>Modo Ultra Liso (menos partículas)</span>
+                    <div class="switch" id="swDesempenho"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dica-rodape" id="dicaRodape">LUCY'S ARCADE • Toque para girar • Arraste na tela ou use os botões</div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const nomeJogador = (params.get('player') || '').trim();
+        const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
+
+        document.getElementById('subtituloBot').innerHTML = nomeJogador
+            ? `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`
+            : `${nomeBot.toUpperCase()} • ARCADE`;
+
+        // --- MODOS DE JOGO ---
+        const MODOS = {
+            classico: {
+                id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
+                desc: 'Regras oficiais com Hold, sombra de queda, combos e bônus Tetris!',
+                nivelInicial: 1, multPontos: 1, ghost: true
+            },
+            turbo: {
+                id: 'turbo', nome: 'Turbo x2', tag: 'TURBO x2',
+                desc: 'Já começa acelerado no Nível 6 com pontuação em DOBRO!',
+                nivelInicial: 6, multPontos: 2, ghost: true
+            },
+            ultra: {
+                id: 'ultra', nome: '2 Minutos', tag: '2 MIN',
+                desc: 'Corrida de 120 segundos! Faça o máximo de pontos antes do tempo acabar.',
+                nivelInicial: 2, multPontos: 1, ghost: true
+            },
+            terremoto: {
+                id: 'terremoto', nome: 'Terremoto', tag: 'TERREMOTO',
+                desc: 'Linhas de blocos sobem do fundo a cada 14s! Limpe rápido para sobreviver.',
+                nivelInicial: 2, multPontos: 1.25, ghost: true
+            },
+            fantasma: {
+                id: 'fantasma', nome: 'Sem Mira', tag: 'SEM MIRA',
+                desc: 'Sombra de queda desligada — confie no olho e ganhe pontos x1.5!',
+                nivelInicial: 1, multPontos: 1.5, ghost: false
+            }
+        };
+
+        // --- SKINS DOS BLOCOS ---
+        const SKINS = {
+            arcade: {
+                I: '#22d3ee', O: '#f5b942', T: '#c084fc',
+                S: '#4ade80', Z: '#ff2557', J: '#3b82f6', L: '#fb923c', G: '#4b5563'
+            },
+            crimson: {
+                I: '#f5b942', O: '#fde047', T: '#ff2557',
+                S: '#fb7185', Z: '#be123c', J: '#e11d48', L: '#f97316', G: '#45343f'
+            },
+            cyber: {
+                I: '#06b6d4', O: '#e879f9', T: '#a855f7',
+                S: '#2dd4bf', Z: '#f43f5e', J: '#6366f1', L: '#38bdf8', G: '#3b3754'
+            },
+            retro: {
+                I: '#86efac', O: '#bbf7d0', T: '#4ade80',
+                S: '#22c55e', Z: '#16a34a', J: '#34d399', L: '#a3e635', G: '#1e3a2f'
+            }
+        };
+
+        // --- PEÇAS ---
+        const FORMAS = {
+            I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+            O: [[1,1],[1,1]],
+            T: [[0,1,0],[1,1,1],[0,0,0]],
+            S: [[0,1,1],[1,1,0],[0,0,0]],
+            Z: [[1,1,0],[0,1,1],[0,0,0]],
+            J: [[1,0,0],[1,1,1],[0,0,0]],
+            L: [[0,0,1],[1,1,1],[0,0,0]]
+        };
+        const TIPOS_PECA = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+
+        // --- PRESETS DE LAYOUT DOS BOTÕES ---
+        const PRESETS = {
+            padrao: {
+                LEFT:  { x: 13, y: 84 },
+                DOWN:  { x: 29, y: 89 },
+                RIGHT: { x: 45, y: 84 },
+                HOLD:  { x: 68, y: 76 },
+                DROP:  { x: 68, y: 89 },
+                ROT:   { x: 86, y: 82 }
+            },
+            invertido: {
+                LEFT:  { x: 55, y: 84 },
+                DOWN:  { x: 71, y: 89 },
+                RIGHT: { x: 87, y: 84 },
+                HOLD:  { x: 32, y: 76 },
+                DROP:  { x: 32, y: 89 },
+                ROT:   { x: 14, y: 82 }
+            },
+            console: {
+                LEFT:  { x: 12, y: 83 },
+                RIGHT: { x: 40, y: 83 },
+                DOWN:  { x: 26, y: 90 },
+                DROP:  { x: 26, y: 75 },
+                HOLD:  { x: 67, y: 87 },
+                ROT:   { x: 86, y: 81 }
+            }
+        };
+
+        const CHAVE_CFG = 'lucys_tetris_cfg_v1';
+        const CHAVE_RECORDES = 'lucys_tetris_recordes_v1';
+        const clonar = (o) => JSON.parse(JSON.stringify(o));
+
+        function carregarRecordes() {
+            const padrao = { classico: 0, turbo: 0, ultra: 0, terremoto: 0, fantasma: 0 };
+            try {
+                const s = JSON.parse(localStorage.getItem(CHAVE_RECORDES) || 'null');
+                if (s && typeof s === 'object') return { ...padrao, ...s };
+            } catch {}
+            return padrao;
+        }
+
+        function carregarConfig() {
+            const padrao = {
+                modo: 'classico', skin: 'arcade', layout: 'padrao',
+                pos: clonar(PRESETS.padrao), tamanho: 100, opacidade: 92,
+                som: true, desempenho: false
+            };
+            try {
+                const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+                if (s && typeof s === 'object') {
+                    return {
+                        ...padrao, ...s,
+                        modo: MODOS[s.modo] ? s.modo : 'classico',
+                        pos: { ...padrao.pos, ...(s.pos || {}) }
+                    };
+                }
+            } catch {}
+            return padrao;
+        }
+
+        let recordes = carregarRecordes();
+        let cfg = carregarConfig();
+        let recordeAlterado = false;
+
+        function salvarRecordesAgora() {
+            if (!recordeAlterado) return;
+            recordeAlterado = false;
+            try { localStorage.setItem(CHAVE_RECORDES, JSON.stringify(recordes)); } catch {}
+        }
+        function salvarConfig() {
+            try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {}
+        }
+
+        window.addEventListener('pagehide', salvarRecordesAgora);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) salvarRecordesAgora();
+        });
+
+        // --- ELEMENTOS ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const arenaWrap = document.getElementById('arenaWrap');
+        const overlay = document.getElementById('overlay');
+        const ovBadge = document.getElementById('ovBadge');
+        const ovTitulo = document.getElementById('ovTitulo');
+        const ovResumo = document.getElementById('ovResumo');
+        const resPontos = document.getElementById('resPontos');
+        const resRecorde = document.getElementById('resRecorde');
+        const resLinhas = document.getElementById('resLinhas');
+        const seletorModos = document.getElementById('seletorModos');
+        const modoDesc = document.getElementById('modoDesc');
+        const tagModoTopo = document.getElementById('tagModoTopo');
+        const btnIniciar = document.getElementById('btnIniciar');
+        const btnCopiarPlacar = document.getElementById('btnCopiarPlacar');
+        const btnAbrirConfigOverlay = document.getElementById('btnAbrirConfigOverlay');
+        const btnPausa = document.getElementById('btnPausa');
+        const btnConfig = document.getElementById('btnConfig');
+        const elPontos = document.getElementById('elPontos');
+        const elRecorde = document.getElementById('elRecorde');
+        const elLinhas = document.getElementById('elLinhas');
+        const elNivel = document.getElementById('elNivel');
+        const lblQuartoStat = document.getElementById('lblQuartoStat');
+        const boxQuartoStat = document.getElementById('boxQuartoStat');
+        const hudLayer = document.getElementById('hudLayer');
+        const dicaRodape = document.getElementById('dicaRodape');
+
+        const botoesCtrl = {
+            LEFT:  document.getElementById('btnLEFT'),
+            DOWN:  document.getElementById('btnDOWN'),
+            RIGHT: document.getElementById('btnRIGHT'),
+            HOLD:  document.getElementById('btnHOLD'),
+            DROP:  document.getElementById('btnDROP'),
+            ROT:   document.getElementById('btnROT')
+        };
+
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const btnFecharModal = document.getElementById('btnFecharModal');
+        const btnEntrarEditor = document.getElementById('btnEntrarEditor');
+        const barraEditor = document.getElementById('barraEditor');
+        const btnMoverModo = document.getElementById('btnMoverModo');
+        const txtModoMover = document.getElementById('txtModoMover');
+        const btnResetPos = document.getElementById('btnResetPos');
+        const btnSalvarHud = document.getElementById('btnSalvarHud');
+
+        const rngTamanho = document.getElementById('rngTamanho');
+        const lblTamanho = document.getElementById('lblTamanho');
+        const rngOpacidade = document.getElementById('rngOpacidade');
+        const lblOpacidade = document.getElementById('lblOpacidade');
+        const swSom = document.getElementById('swSom');
+        const swDesempenho = document.getElementById('swDesempenho');
+
+        const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+        const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
+
+        // --- SOM SINTÉTICO ---
+        let audioCtx = null;
+        function tocarSom(tipo) {
+            if (!cfg.som) return;
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const agora = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (tipo === 'mover') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(280, agora);
+                    gain.gain.setValueAtTime(0.035, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.035);
+                    osc.start(agora); osc.stop(agora + 0.035);
+                } else if (tipo === 'girar') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, agora);
+                    osc.frequency.exponentialRampToValueAtTime(640, agora + 0.055);
+                    gain.gain.setValueAtTime(0.065, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.06);
+                    osc.start(agora); osc.stop(agora + 0.06);
+                } else if (tipo === 'cair') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(160, agora);
+                    osc.frequency.exponentialRampToValueAtTime(65, agora + 0.07);
+                    gain.gain.setValueAtTime(0.08, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.08);
+                    osc.start(agora); osc.stop(agora + 0.08);
+                } else if (tipo === 'hold') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(360, agora);
+                    osc.frequency.setValueAtTime(520, agora + 0.04);
+                    gain.gain.setValueAtTime(0.06, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.09);
+                    osc.start(agora); osc.stop(agora + 0.09);
+                } else if (tipo === 'linha') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, agora);
+                    osc.frequency.setValueAtTime(720, agora + 0.06);
+                    gain.gain.setValueAtTime(0.11, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.16);
+                    osc.start(agora); osc.stop(agora + 0.16);
+                } else if (tipo === 'tetris') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587, agora);
+                    osc.frequency.setValueAtTime(784, agora + 0.06);
+                    osc.frequency.setValueAtTime(1046, agora + 0.12);
+                    osc.frequency.setValueAtTime(1318, agora + 0.18);
+                    gain.gain.setValueAtTime(0.13, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.32);
+                    osc.start(agora); osc.stop(agora + 0.32);
+                } else if (tipo === 'terremoto') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(110, agora);
+                    osc.frequency.exponentialRampToValueAtTime(55, agora + 0.18);
+                    gain.gain.setValueAtTime(0.08, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.2);
+                    osc.start(agora); osc.stop(agora + 0.2);
+                } else if (tipo === 'gameover') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, agora);
+                    osc.frequency.exponentialRampToValueAtTime(70, agora + 0.3);
+                    gain.gain.setValueAtTime(0.09, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.32);
+                    osc.start(agora); osc.stop(agora + 0.32);
+                }
+            } catch {}
+        }
+
+        // --- GEOMETRIA LÓGICA + CACHE DO FUNDO ---
+        const COLS = 10;
+        const ROWS = 20;
+        const W = 376;
+        const H = 480;
+        const CELL = 22.8;
+        const BX = 12;
+        const BY = 12;
+        const BW = COLS * CELL;
+        const BH = ROWS * CELL;
+        const SX = 252;
+        const SW = 112;
+
+        const bgCache = document.createElement('canvas');
+
+        function renderizarFundoCache(dpr) {
+            const sx = (canvas.width / W);
+            const sy = (canvas.height / H);
+            bgCache.width = canvas.width;
+            bgCache.height = canvas.height;
+            const bctx = bgCache.getContext('2d', { alpha: false });
+            bctx.setTransform(sx, 0, 0, sy, 0, 0);
+
+            bctx.fillStyle = '#09080f';
+            bctx.fillRect(0, 0, W, H);
+
+            // Fundo do tabuleiro
+            bctx.fillStyle = '#0d0a16';
+            bctx.fillRect(BX, BY, BW, BH);
+
+            // Grade discreta
+            bctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+            bctx.lineWidth = 1;
+            bctx.beginPath();
+            for (let c = 1; c < COLS; c++) {
+                const x = BX + c * CELL;
+                bctx.moveTo(x, BY);
+                bctx.lineTo(x, BY + BH);
+            }
+            for (let r = 1; r < ROWS; r++) {
+                const y = BY + r * CELL;
+                bctx.moveTo(BX, y);
+                bctx.lineTo(BX + BW, y);
+            }
+            bctx.stroke();
+
+            // Marca d'água central
+            bctx.fillStyle = 'rgba(255, 37, 87, 0.045)';
+            bctx.font = '900 32px sans-serif';
+            bctx.textAlign = 'center';
+            bctx.textBaseline = 'middle';
+            bctx.fillText("LUCY'S", BX + BW / 2, BY + BH / 2);
+
+            // Borda do tabuleiro
+            bctx.strokeStyle = 'rgba(255, 37, 87, 0.35)';
+            bctx.lineWidth = 1.5;
+            bctx.strokeRect(BX, BY, BW, BH);
+
+            // Painel lateral: PRÓXIMAS
+            bctx.fillStyle = '#120d1c';
+            bctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            bctx.lineWidth = 1;
+            bctx.beginPath();
+            bctx.roundRect(SX, BY, SW, 214, 8);
+            bctx.fill();
+            bctx.stroke();
+
+            bctx.fillStyle = '#f5b942';
+            bctx.font = '900 10px sans-serif';
+            bctx.textAlign = 'center';
+            bctx.fillText('PRÓXIMAS', SX + SW / 2, BY + 16);
+
+            // Painel lateral: HOLD
+            bctx.fillStyle = '#120d1c';
+            bctx.beginPath();
+            bctx.roundRect(SX, BY + 226, SW, 102, 8);
+            bctx.fill();
+            bctx.stroke();
+
+            bctx.fillStyle = '#ff8aa5';
+            bctx.fillText('HOLD', SX + SW / 2, BY + 242);
+
+            // Painel lateral: STATUS EXTRA
+            bctx.fillStyle = '#120d1c';
+            bctx.beginPath();
+            bctx.roundRect(SX, BY + 340, SW, 116, 8);
+            bctx.fill();
+            bctx.stroke();
+        }
+
+        function ajustarCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width) return;
+            const limiteDpr = cfg.desempenho ? 1.25 : 1.75;
+            const dpr = Math.min(window.devicePixelRatio || 1, limiteDpr);
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+            renderizarFundoCache(dpr);
+            desenhar(performance.now());
+        }
+        window.addEventListener('resize', ajustarCanvas);
+
+        // --- ESTADO DO JOGO ---
+        const domCache = { pts: '', rec: '', linhas: '', quarto: '', alerta: false };
+
+        let board = [];
+        let sacola = [];
+        let proximas = [];
+        let pecaAtual = null;
+        let holdTipo = null;
+        let usouHold = false;
+
+        let linhasLimpando = [];
+        let timerFlashLinhas = 0;
+
+        let pontos = 0;
+        let linhasTotal = 0;
+        let nivel = 1;
+        let combo = -1;
+        let melhorCombo = 0;
+        let b2b = false;
+
+        let dropTimer = 0;
+        let lockTimer = 0;
+        let lockResets = 0;
+        let tempoUltraMs = 120000;
+        let timerTerremoto = 14;
+        let intervaloTerremoto = 14;
+
+        let particulas = [];
+        let textos = [];
+
+        let rodando = false;
+        let pausado = false;
+        let editandoHud = false;
+        let ultimoFrame = 0;
+
+        function criarBoardVazio() {
+            return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        }
+
+        function reabastecerSacola() {
+            const nova = [...TIPOS_PECA];
+            for (let i = nova.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [nova[i], nova[j]] = [nova[j], nova[i]];
+            }
+            sacola.push(...nova);
+        }
+
+        function puxarTipoFila() {
+            while (proximas.length < 4) {
+                if (sacola.length === 0) reabastecerSacola();
+                proximas.push(sacola.shift());
+            }
+            const tipo = proximas.shift();
+            if (sacola.length === 0) reabastecerSacola();
+            proximas.push(sacola.shift());
+            return tipo;
+        }
+
+        function criarPeca(tipo) {
+            const mat = FORMAS[tipo].map(r => [...r]);
+            return {
+                tipo,
+                mat,
+                x: Math.floor((COLS - mat[0].length) / 2),
+                y: tipo === 'I' ? -1 : 0
+            };
+        }
+
+        function colide(mat, px, py) {
+            for (let r = 0; r < mat.length; r++) {
+                for (let c = 0; c < mat[r].length; c++) {
+                    if (!mat[r][c]) continue;
+                    const nx = px + c;
+                    const ny = py + r;
+                    if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+                    if (ny >= 0 && board[ny][nx]) return true;
+                }
+            }
+            return false;
+        }
+
+        function rotacionarMatrizCW(mat) {
+            const n = mat.length;
+            const res = Array.from({ length: n }, () => Array(n).fill(0));
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    res[c][n - 1 - r] = mat[r][c];
+                }
+            }
+            return res;
+        }
+
+        function obterDropIntervaloSeg() {
+            // Curva suave estilo guideline Tetris
+            return Math.max(0.065, Math.pow(0.8 - ((nivel - 1) * 0.007), nivel - 1));
+        }
+
+        function criarParticulasLinha(rowIdx, cor) {
+            if (cfg.desempenho) return;
+            const maxPart = 32;
+            const py = BY + (rowIdx + 0.5) * CELL;
+            for (let c = 0; c < COLS; c += 2) {
+                if (particulas.length >= maxPart) break;
+                const px = BX + (c + 0.5) * CELL;
+                particulas.push({
+                    x: px, y: py,
+                    vx: (Math.random() - 0.5) * 180,
+                    vy: -(Math.random() * 140 + 40),
+                    r: 3 + Math.random() * 2,
+                    vida: 1,
+                    cor
+                });
+            }
+        }
+
+        function criarTexto(txt, cor = '#fde047', yOff = 0) {
+            if (textos.length > 5) textos.shift();
+            textos.push({
+                x: BX + BW / 2,
+                y: BY + BH * 0.42 + yOff,
+                txt, cor, vida: 1
+            });
+        }
+
+        function atualizarUiModo() {
+            const m = MODOS[cfg.modo] || MODOS.classico;
+            tagModoTopo.textContent = m.tag;
+            modoDesc.textContent = m.desc;
+            domCache.rec = String(recordes[cfg.modo] || 0);
+            elRecorde.textContent = domCache.rec;
+
+            document.querySelectorAll('#modosGrid .btn-modo').forEach((b) => {
+                b.classList.toggle('ativo', b.dataset.modo === cfg.modo);
+            });
+
+            if (cfg.modo === 'ultra') {
+                lblQuartoStat.textContent = 'Tempo';
+                domCache.quarto = '2:00';
+                elNivel.textContent = '2:00';
+            } else {
+                lblQuartoStat.textContent = 'Nível';
+                domCache.quarto = String(m.nivelInicial);
+                elNivel.textContent = domCache.quarto;
+                domCache.alerta = false;
+                boxQuartoStat.classList.remove('alerta');
+            }
+        }
+
+        function atualizarPlacar() {
+            const txtPts = String(pontos);
+            if (txtPts !== domCache.pts) {
+                domCache.pts = txtPts;
+                elPontos.textContent = txtPts;
+            }
+
+            if (pontos > (recordes[cfg.modo] || 0)) {
+                recordes[cfg.modo] = pontos;
+                recordeAlterado = true;
+            }
+            const txtRec = String(recordes[cfg.modo] || 0);
+            if (txtRec !== domCache.rec) {
+                domCache.rec = txtRec;
+                elRecorde.textContent = txtRec;
+            }
+
+            const txtLin = String(linhasTotal);
+            if (txtLin !== domCache.linhas) {
+                domCache.linhas = txtLin;
+                elLinhas.textContent = txtLin;
+            }
+
+            if (cfg.modo === 'ultra') {
+                const totalSeg = Math.max(0, Math.ceil(tempoUltraMs / 1000));
+                const min = Math.floor(totalSeg / 60);
+                const seg = String(totalSeg % 60).padStart(2, '0');
+                const txtT = `${min}:${seg}`;
+                if (txtT !== domCache.quarto) {
+                    domCache.quarto = txtT;
+                    elNivel.textContent = txtT;
+                }
+                const alerta = rodando && totalSeg <= 15;
+                if (alerta !== domCache.alerta) {
+                    domCache.alerta = alerta;
+                    boxQuartoStat.classList.toggle('alerta', alerta);
+                }
+            } else {
+                const txtN = String(nivel);
+                if (txtN !== domCache.quarto) {
+                    domCache.quarto = txtN;
+                    elNivel.textContent = txtN;
+                }
+                if (domCache.alerta) {
+                    domCache.alerta = false;
+                    boxQuartoStat.classList.remove('alerta');
+                }
+            }
+        }
+
+        function spawnProximaPeca() {
+            const tipo = puxarTipoFila();
+            pecaAtual = criarPeca(tipo);
+            usouHold = false;
+            dropTimer = 0;
+            lockTimer = 0;
+            lockResets = 0;
+
+            if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) {
+                pecaAtual.y -= 1;
+                if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) {
+                    finalizarJogo('gameover');
+                }
+            }
+        }
+
+        function reiniciarEstado() {
+            const m = MODOS[cfg.modo] || MODOS.classico;
+            board = criarBoardVazio();
+            sacola = [];
+            proximas = [];
+            holdTipo = null;
+            usouHold = false;
+            linhasLimpando = [];
+            timerFlashLinhas = 0;
+
+            pontos = 0;
+            linhasTotal = 0;
+            nivel = m.nivelInicial;
+            combo = -1;
+            melhorCombo = 0;
+            b2b = false;
+
+            dropTimer = 0;
+            lockTimer = 0;
+            lockResets = 0;
+            tempoUltraMs = 120000;
+            intervaloTerremoto = 14;
+            timerTerremoto = intervaloTerremoto;
+
+            particulas.length = 0;
+            textos.length = 0;
+
+            pausado = false;
+            btnPausa.innerHTML = SVG_PAUSE;
+            pararTodasRepeticoes();
+
+            spawnProximaPeca();
+            atualizarPlacar();
+            desenhar(performance.now());
+        }
+
+        function moverHorizontal(dx) {
+            if (!rodando || pausado || editandoHud || timerFlashLinhas > 0 || !pecaAtual) return false;
+            if (!colide(pecaAtual.mat, pecaAtual.x + dx, pecaAtual.y)) {
+                pecaAtual.x += dx;
+                if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1) && lockResets < 12) {
+                    lockTimer = 0;
+                    lockResets++;
+                }
+                tocarSom('mover');
+                return true;
+            }
+            return false;
+        }
+
+        function moverBaixo(porJogador = false) {
+            if (!rodando || pausado || editandoHud || timerFlashLinhas > 0 || !pecaAtual) return false;
+            if (!colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1)) {
+                pecaAtual.y += 1;
+                dropTimer = 0;
+                lockTimer = 0;
+                if (porJogador) {
+                    const mult = MODOS[cfg.modo]?.multPontos || 1;
+                    pontos += Math.round(1 * mult);
+                    atualizarPlacar();
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function girarPeca() {
+            if (!rodando || pausado || editandoHud || timerFlashLinhas > 0 || !pecaAtual) return;
+            if (pecaAtual.tipo === 'O') return;
+
+            const rot = rotacionarMatrizCW(pecaAtual.mat);
+            const kicks = [
+                [0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0],
+                [0, -1], [-1, -1], [1, -1], [0, -2]
+            ];
+
+            for (let i = 0; i < kicks.length; i++) {
+                const [kx, ky] = kicks[i];
+                if (!colide(rot, pecaAtual.x + kx, pecaAtual.y + ky)) {
+                    pecaAtual.mat = rot;
+                    pecaAtual.x += kx;
+                    pecaAtual.y += ky;
+                    if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1) && lockResets < 12) {
+                        lockTimer = 0;
+                        lockResets++;
+                    }
+                    tocarSom('girar');
+                    return;
+                }
+            }
+        }
+
+        function hardDrop() {
+            if (!rodando || pausado || editandoHud || timerFlashLinhas > 0 || !pecaAtual) return;
+            let caiu = 0;
+            while (!colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1)) {
+                pecaAtual.y++;
+                caiu++;
+            }
+            const mult = MODOS[cfg.modo]?.multPontos || 1;
+            pontos += Math.round(caiu * 2 * mult);
+            tocarSom('cair');
+            navigator.vibrate?.(12);
+            travarPeca();
+        }
+
+        function acionarHold() {
+            if (!rodando || pausado || editandoHud || timerFlashLinhas > 0 || !pecaAtual || usouHold) return;
+            const tipoAtual = pecaAtual.tipo;
+            if (holdTipo === null) {
+                holdTipo = tipoAtual;
+                spawnProximaPeca();
+            } else {
+                const troca = holdTipo;
+                holdTipo = tipoAtual;
+                pecaAtual = criarPeca(troca);
+                dropTimer = 0;
+                lockTimer = 0;
+                lockResets = 0;
+            }
+            usouHold = true;
+            tocarSom('hold');
+        }
+
+        function travarPeca() {
+            if (!pecaAtual) return;
+            let foraDoTopo = false;
+            for (let r = 0; r < pecaAtual.mat.length; r++) {
+                for (let c = 0; c < pecaAtual.mat[r].length; c++) {
+                    if (!pecaAtual.mat[r][c]) continue;
+                    const by = pecaAtual.y + r;
+                    const bx = pecaAtual.x + c;
+                    if (by < 0) {
+                        foraDoTopo = true;
+                    } else if (by < ROWS && bx >= 0 && bx < COLS) {
+                        board[by][bx] = pecaAtual.tipo;
+                    }
+                }
+            }
+
+            if (foraDoTopo) {
+                return finalizarJogo('gameover');
+            }
+
+            // Verifica linhas completas
+            linhasLimpando = [];
+            for (let r = 0; r < ROWS; r++) {
+                if (board[r].every(cell => cell !== null)) {
+                    linhasLimpando.push(r);
+                }
+            }
+
+            if (linhasLimpando.length > 0) {
+                pecaAtual = null;
+                timerFlashLinhas = 0.14;
+                const qtd = linhasLimpando.length;
+                tocarSom(qtd === 4 ? 'tetris' : 'linha');
+                if (qtd === 4) {
+                    navigator.vibrate?.([18, 22, 26]);
+                    arenaWrap.classList.remove('treme');
+                    void arenaWrap.offsetWidth;
+                    arenaWrap.classList.add('treme');
+                }
+                for (let i = 0; i < linhasLimpando.length; i++) {
+                    criarParticulasLinha(linhasLimpando[i], qtd === 4 ? '#f5b942' : '#ff2557');
+                }
+            } else {
+                combo = -1;
+                atualizarPlacar();
+                spawnProximaPeca();
+            }
+        }
+
+        function concluirLimpezaLinhas() {
+            const qtd = linhasLimpando.length;
+            const removerSet = new Set(linhasLimpando);
+            const novoBoard = [];
+            for (let r = 0; r < ROWS; r++) {
+                if (!removerSet.has(r)) novoBoard.push(board[r]);
+            }
+            while (novoBoard.length < ROWS) {
+                novoBoard.unshift(Array(COLS).fill(null));
+            }
+            board = novoBoard;
+            linhasLimpando = [];
+
+            const modoInfo = MODOS[cfg.modo] || MODOS.classico;
+            const tabela = [0, 100, 300, 500, 800];
+            let ganho = tabela[qtd] * nivel;
+
+            if (qtd === 4) {
+                if (b2b) {
+                    ganho = Math.round(ganho * 1.5);
+                    criarTexto('B2B TETRIS!!', '#fde047', -14);
+                } else {
+                    criarTexto('TETRIS! +4', '#fde047', -14);
+                }
+                b2b = true;
+            } else {
+                b2b = false;
+                if (qtd === 3) criarTexto('TRIPLO!', '#67e8f9', -10);
+                else if (qtd === 2) criarTexto('DUPLO!', '#ff8aa5', -10);
+            }
+
+            combo++;
+            if (combo > melhorCombo) melhorCombo = combo;
+            if (combo >= 1) {
+                ganho += 50 * combo * nivel;
+                criarTexto(`COMBO x${combo + 1}`, '#22d3ee', 16);
+            }
+
+            pontos += Math.round(ganho * modoInfo.multPontos);
+            linhasTotal += qtd;
+            nivel = Math.min(18, modoInfo.nivelInicial + Math.floor(linhasTotal / 10));
+
+            atualizarPlacar();
+            spawnProximaPeca();
+        }
+
+        function subirLinhaTerremoto() {
+            // Se a linha 0 já tem bloco, empilhou até o teto -> Game Over
+            if (board[0].some(c => c !== null)) {
+                return finalizarJogo('gameover');
+            }
+            board.shift();
+            const buraco = Math.floor(Math.random() * COLS);
+            const linhaLixo = Array(COLS).fill('G');
+            linhaLixo[buraco] = null;
+            board.push(linhaLixo);
+
+            if (pecaAtual && colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) {
+                pecaAtual.y -= 1;
+                if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) {
+                    return finalizarJogo('gameover');
+                }
+            }
+
+            tocarSom('terremoto');
+            criarTexto('TERREMOTO!', '#ff4d79');
+            arenaWrap.classList.remove('treme');
+            void arenaWrap.offsetWidth;
+            arenaWrap.classList.add('treme');
+        }
+
+        function finalizarJogo(motivo = 'gameover') {
+            rodando = false;
+            pararTodasRepeticoes();
+            salvarRecordesAgora();
+            domCache.alerta = false;
+            boxQuartoStat.classList.remove('alerta');
+            tocarSom('gameover');
+            navigator.vibrate?.([30, 20, 45]);
+            arenaWrap.classList.remove('treme');
+            void arenaWrap.offsetWidth;
+            arenaWrap.classList.add('treme');
+
+            const modoInfo = MODOS[cfg.modo] || MODOS.classico;
+            const rec = recordes[cfg.modo] || 0;
+
+            if (motivo === 'tempo') {
+                ovBadge.textContent = pontos >= rec && pontos > 0 ? 'TEMPO ESGOTADO • NOVO RECORDE!' : 'FIM DOS 2 MINUTOS!';
+                ovTitulo.textContent = 'Tempo Esgotado';
+            } else {
+                ovBadge.textContent = pontos >= rec && pontos > 0
+                    ? `NOVO RECORDE • ${modoInfo.tag}`
+                    : `FIM DE PARTIDA • ${modoInfo.tag}`;
+                ovTitulo.textContent = 'Game Over';
+            }
+
+            resPontos.textContent = pontos;
+            resRecorde.textContent = rec;
+            resLinhas.textContent = linhasTotal;
+            ovResumo.classList.add('visivel');
+            seletorModos.classList.remove('oculto');
+
+            btnIniciar.textContent = 'Jogar Novamente';
+            btnIniciar.style.display = 'block';
+            btnCopiarPlacar.style.display = 'inline-block';
+            btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
+            overlay.classList.remove('oculto');
+        }
+
+        function atualizar(dt) {
+            // Partículas e textos continuam animados mesmo no flash
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                const p = particulas[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 420 * dt;
+                p.vida -= dt * 2.2;
+                if (p.vida <= 0) particulas.splice(i, 1);
+            }
+            for (let i = textos.length - 1; i >= 0; i--) {
+                const t = textos[i];
+                t.y -= 36 * dt;
+                t.vida -= dt * 1.15;
+                if (t.vida <= 0) textos.splice(i, 1);
+            }
+
+            if (cfg.modo === 'ultra') {
+                tempoUltraMs -= dt * 1000;
+                atualizarPlacar();
+                if (tempoUltraMs <= 0) {
+                    tempoUltraMs = 0;
+                    atualizarPlacar();
+                    return finalizarJogo('tempo');
+                }
+            }
+
+            if (timerFlashLinhas > 0) {
+                timerFlashLinhas -= dt;
+                if (timerFlashLinhas <= 0) {
+                    concluirLimpezaLinhas();
+                }
+                return;
+            }
+
+            if (cfg.modo === 'terremoto') {
+                intervaloTerremoto = Math.max(7, 14 - (nivel - 2) * 0.8);
+                timerTerremoto -= dt;
+                if (timerTerremoto <= 0) {
+                    timerTerremoto = intervaloTerremoto;
+                    subirLinhaTerremoto();
+                    if (!rodando) return;
+                }
+            }
+
+            if (!pecaAtual) return;
+
+            const noChao = colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1);
+            if (noChao) {
+                lockTimer += dt;
+                if (lockTimer >= 0.48) {
+                    travarPeca();
+                }
+            } else {
+                dropTimer += dt;
+                const grav = obterDropIntervaloSeg();
+                while (dropTimer >= grav && pecaAtual) {
+                    dropTimer -= grav;
+                    if (!colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1)) {
+                        pecaAtual.y++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // --- DESENHO DOS BLOCOS (SEM SHADOWBLUR) ---
+        function desenharBloco(px, py, size, cor, alpha = 1) {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = cor;
+            ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
+
+            // Chanfro superior/esquerdo luminoso
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+            ctx.fillRect(px + 1, py + 1, size - 2, 3);
+            ctx.fillRect(px + 1, py + 1, 3, size - 2);
+
+            // Sombra inferior/direita
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+            ctx.fillRect(px + 1, py + size - 4, size - 2, 3);
+            ctx.fillRect(px + size - 4, py + 1, 3, size - 2);
+
+            // Núcleo interno discreto
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.fillRect(px + 5, py + 5, size - 10, size - 10);
+            ctx.globalAlpha = 1;
+        }
+
+        function desenharMiniPeca(tipo, cx, cy, tamCell, alpha = 1) {
+            if (!tipo) return;
+            const mat = FORMAS[tipo];
+            const paleta = SKINS[cfg.skin] || SKINS.arcade;
+            const cor = paleta[tipo];
+
+            let minC = 99, maxC = -1, minR = 99, maxR = -1;
+            for (let r = 0; r < mat.length; r++) {
+                for (let c = 0; c < mat[r].length; c++) {
+                    if (mat[r][c]) {
+                        if (c < minC) minC = c;
+                        if (c > maxC) maxC = c;
+                        if (r < minR) minR = r;
+                        if (r > maxR) maxR = r;
+                    }
+                }
+            }
+            const wReal = (maxC - minC + 1) * tamCell;
+            const hReal = (maxR - minR + 1) * tamCell;
+            const startX = cx - wReal / 2;
+            const startY = cy - hReal / 2;
+
+            for (let r = minR; r <= maxR; r++) {
+                for (let c = minC; c <= maxC; c++) {
+                    if (mat[r][c]) {
+                        desenharBloco(startX + (c - minC) * tamCell, startY + (r - minR) * tamCell, tamCell, cor, alpha);
+                    }
+                }
+            }
+        }
+
+        function desenhar(agora) {
+            if (bgCache.width > 0) {
+                ctx.drawImage(bgCache, 0, 0, W, H);
+            }
+
+            const paleta = SKINS[cfg.skin] || SKINS.arcade;
+
+            // 1. Blocos fixos no tabuleiro
+            for (let r = 0; r < ROWS; r++) {
+                const emFlash = timerFlashLinhas > 0 && linhasLimpando.includes(r);
+                for (let c = 0; c < COLS; c++) {
+                    const tipo = board[r][c];
+                    if (!tipo) continue;
+                    const px = BX + c * CELL;
+                    const py = BY + r * CELL;
+                    if (emFlash) {
+                        ctx.fillStyle = Math.floor(agora / 35) % 2 === 0 ? '#ffffff' : '#f5b942';
+                        ctx.fillRect(px + 1, py + 1, CELL - 2, CELL - 2);
+                    } else {
+                        desenharBloco(px, py, CELL, paleta[tipo] || '#94a3b8');
+                    }
+                }
+            }
+
+            // 2. Peça fantasma + peça atual
+            if (pecaAtual) {
+                const cor = paleta[pecaAtual.tipo];
+                const mostrarGhost = MODOS[cfg.modo]?.ghost !== false;
+
+                if (mostrarGhost) {
+                    let gy = pecaAtual.y;
+                    while (!colide(pecaAtual.mat, pecaAtual.x, gy + 1)) gy++;
+
+                    if (gy > pecaAtual.y) {
+                        ctx.strokeStyle = cor;
+                        ctx.lineWidth = 1.5;
+                        for (let r = 0; r < pecaAtual.mat.length; r++) {
+                            for (let c = 0; c < pecaAtual.mat[r].length; c++) {
+                                if (!pecaAtual.mat[r][c]) continue;
+                                const by = gy + r;
+                                if (by < 0) continue;
+                                const px = BX + (pecaAtual.x + c) * CELL;
+                                const py = BY + by * CELL;
+                                ctx.globalAlpha = 0.22;
+                                ctx.fillStyle = cor;
+                                ctx.fillRect(px + 2, py + 2, CELL - 4, CELL - 4);
+                                ctx.globalAlpha = 0.55;
+                                ctx.strokeRect(px + 2, py + 2, CELL - 4, CELL - 4);
+                            }
+                        }
+                        ctx.globalAlpha = 1;
+                    }
+                }
+
+                for (let r = 0; r < pecaAtual.mat.length; r++) {
+                    for (let c = 0; c < pecaAtual.mat[r].length; c++) {
+                        if (!pecaAtual.mat[r][c]) continue;
+                        const by = pecaAtual.y + r;
+                        if (by < 0) continue;
+                        desenharBloco(BX + (pecaAtual.x + c) * CELL, BY + by * CELL, CELL, cor);
+                    }
+                }
+            }
+
+            // 3. Painel lateral: PRÓXIMAS 3 PEÇAS
+            for (let i = 0; i < 3; i++) {
+                if (proximas[i]) {
+                    desenharMiniPeca(proximas[i], SX + SW / 2, BY + 56 + i * 58, i === 0 ? 17 : 14, i === 0 ? 1 : 0.72);
+                }
+            }
+
+            // 4. Painel lateral: HOLD
+            if (holdTipo) {
+                desenharMiniPeca(holdTipo, SX + SW / 2, BY + 286, 16, usouHold ? 0.35 : 1);
+            } else {
+                ctx.fillStyle = 'rgba(161, 148, 168, 0.35)';
+                ctx.font = '700 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('VAZIO', SX + SW / 2, BY + 286);
+            }
+
+            // 5. Painel lateral: STATUS EXTRA (Combo / B2B / Terremoto)
+            const stY = BY + 356;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+
+            if (cfg.modo === 'terremoto') {
+                ctx.fillStyle = '#ff4d79';
+                ctx.font = '900 10px sans-serif';
+                ctx.fillText('TERREMOTO', SX + SW / 2, stY + 4);
+
+                ctx.fillStyle = '#fff5f7';
+                ctx.font = '900 20px sans-serif';
+                ctx.fillText(`${Math.max(0, timerTerremoto).toFixed(1)}s`, SX + SW / 2, stY + 32);
+
+                const pct = Math.max(0, Math.min(1, 1 - timerTerremoto / intervaloTerremoto));
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                ctx.fillRect(SX + 12, stY + 44, SW - 24, 6);
+                ctx.fillStyle = pct > 0.75 ? '#ff2557' : '#f5b942';
+                ctx.fillRect(SX + 12, stY + 44, (SW - 24) * pct, 6);
+            } else {
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '900 10px sans-serif';
+                ctx.fillText('COMBO', SX + SW / 2, stY + 4);
+
+                ctx.fillStyle = combo >= 1 ? '#fde047' : '#a194a8';
+                ctx.font = '900 22px sans-serif';
+                ctx.fillText(combo >= 1 ? `x${combo + 1}` : 'x1', SX + SW / 2, stY + 34);
+
+                const mult = MODOS[cfg.modo]?.multPontos || 1;
+                ctx.fillStyle = b2b ? '#f5b942' : '#a194a8';
+                ctx.font = '800 10px sans-serif';
+                ctx.fillText(b2b ? 'B2B ATIVO!' : `MULT ${mult}x`, SX + SW / 2, stY + 58);
+            }
+
+            ctx.fillStyle = 'rgba(161, 148, 168, 0.75)';
+            ctx.font = '700 9.5px sans-serif';
+            ctx.fillText(`MELHOR: x${melhorCombo + 1}`, SX + SW / 2, stY + 86);
+
+            // 6. Partículas e Textos
+            for (let i = 0; i < particulas.length; i++) {
+                const p = particulas[i];
+                ctx.globalAlpha = Math.max(0, p.vida);
+                ctx.fillStyle = p.cor;
+                const s = p.r * p.vida * 2;
+                ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+            }
+            if (textos.length > 0) {
+                ctx.font = '900 20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (let i = 0; i < textos.length; i++) {
+                    const t = textos[i];
+                    ctx.globalAlpha = Math.max(0, t.vida);
+                    ctx.fillStyle = t.cor;
+                    ctx.fillText(t.txt, t.x, t.y);
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function loop(agora) {
+            const dt = ultimoFrame ? Math.min(0.05, (agora - ultimoFrame) / 1000) : 0.016;
+            ultimoFrame = agora;
+
+            if (rodando && !pausado && !editandoHud) {
+                atualizar(dt);
+            }
+            desenhar(agora);
+            requestAnimationFrame(loop);
+        }
+
+        // --- APLICAR HUD & CONFIG ---
+        function aplicarHud() {
+            hudLayer.style.setProperty('--hud-scale', (cfg.tamanho / 100).toFixed(2));
+            hudLayer.style.setProperty('--hud-opacity', (cfg.opacidade / 100).toFixed(2));
+
+            const ehGestos = cfg.layout === 'gestos';
+            arenaWrap.classList.toggle('modo-gestos', ehGestos);
+            hudLayer.classList.toggle('oculto', ehGestos);
+            btnEntrarEditor.style.display = ehGestos ? 'none' : 'block';
+
+            Object.entries(botoesCtrl).forEach(([k, el]) => {
+                const pos = cfg.pos[k] || PRESETS.padrao[k];
+                el.style.left = `${pos.x}%`;
+                el.style.top = `${pos.y}%`;
+            });
+
+            dicaRodape.textContent = ehGestos
+                ? "LUCY'S ARCADE • Toque: Girar • Arraste: Mover • Cima: Hold • Baixo rápido: Cair"
+                : "LUCY'S ARCADE • Segure ◀ ▶ ▼ para mover rápido • ⚙️ para editar HUD";
+
+            document.querySelectorAll('#gridSkins .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
+            });
+            document.querySelectorAll('#gridLayouts .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.layout === cfg.layout);
+            });
+
+            rngTamanho.value = cfg.tamanho;
+            lblTamanho.textContent = `${cfg.tamanho}%`;
+            rngOpacidade.value = cfg.opacidade;
+            lblOpacidade.textContent = `${cfg.opacidade}%`;
+            swSom.classList.toggle('on', cfg.som);
+            swDesempenho.classList.toggle('on', cfg.desempenho);
+
+            atualizarUiModo();
+            setTimeout(ajustarCanvas, 40);
+        }
+
+        // --- AÇÕES PRINCIPAIS ---
+        function iniciarPartida() {
+            reiniciarEstado();
+            rodando = true;
+            ovResumo.classList.remove('visivel');
+            btnCopiarPlacar.style.display = 'none';
+            overlay.classList.add('oculto');
+            ultimoFrame = performance.now();
+        }
+
+        function alternarPausa(forcar = null) {
+            if (!rodando) return;
+            pausado = forcar !== null ? forcar : !pausado;
+            btnPausa.innerHTML = pausado ? SVG_PLAY : SVG_PAUSE;
+
+            if (pausado) {
+                pararTodasRepeticoes();
+                salvarRecordesAgora();
+                ovBadge.textContent = `PAUSADO • ${MODOS[cfg.modo].tag}`;
+                ovTitulo.textContent = 'Pausa';
+                ovResumo.classList.remove('visivel');
+                seletorModos.classList.add('oculto');
+                btnIniciar.style.display = 'none';
+                btnCopiarPlacar.style.display = 'none';
+                overlay.classList.remove('oculto');
+            } else {
+                btnIniciar.style.display = 'block';
+                seletorModos.classList.remove('oculto');
+                overlay.classList.add('oculto');
+                ultimoFrame = performance.now();
+            }
+        }
+
+        btnIniciar.addEventListener('click', iniciarPartida);
+        btnPausa.addEventListener('click', () => alternarPausa());
+
+        document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!MODOS[btn.dataset.modo]) return;
+                cfg.modo = btn.dataset.modo;
+                salvarConfig();
+                atualizarUiModo();
+                reiniciarEstado();
+            });
+        });
+
+        btnCopiarPlacar.addEventListener('click', async () => {
+            const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
+            const recModo = recordes[cfg.modo] || 0;
+            let copiou = false;
+
+            if (window.LucyRank && typeof window.LucyRank.copiarPlacar === 'function') {
+                copiou = await window.LucyRank.copiarPlacar({
+                    jogo: 'tetris',
+                    tituloJogo: '𝐓𝐄𝐓𝐑𝐈𝐒',
+                    icone: '🧱',
+                    modoId: cfg.modo,
+                    modoNome,
+                    pontos,
+                    recorde: recModo,
+                    linhaExtra: `┃│🧩 » *Linhas:* ${linhasTotal} | *Nível:* ${nivel}`
+                });
+            }
+
+            btnCopiarPlacar.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
+            setTimeout(() => { btnCopiarPlacar.textContent = '🏆 Salvar no Rank'; }, 2200);
+        });
+
+        // --- MODAL CONFIG ---
+        function abrirConfig() {
+            if (rodando && !pausado) alternarPausa(true);
+            modalBackdrop.classList.add('visivel');
+        }
+        function fecharConfig() {
+            modalBackdrop.classList.remove('visivel');
+        }
+
+        btnConfig.addEventListener('click', abrirConfig);
+        btnAbrirConfigOverlay.addEventListener('click', abrirConfig);
+        btnFecharModal.addEventListener('click', fecharConfig);
+        modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) fecharConfig();
+        });
+
+        document.querySelectorAll('#gridSkins .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                cfg.skin = c.dataset.skin;
+                salvarConfig();
+                aplicarHud();
+            });
+        });
+
+        document.querySelectorAll('#gridLayouts .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                cfg.layout = c.dataset.layout;
+                if (PRESETS[cfg.layout]) cfg.pos = clonar(PRESETS[cfg.layout]);
+                salvarConfig();
+                aplicarHud();
+            });
+        });
+
+        rngTamanho.addEventListener('input', () => {
+            cfg.tamanho = Number(rngTamanho.value);
+            salvarConfig();
+            aplicarHud();
+        });
+
+        rngOpacidade.addEventListener('input', () => {
+            cfg.opacidade = Number(rngOpacidade.value);
+            salvarConfig();
+            aplicarHud();
+        });
+
+        document.getElementById('rowSom').addEventListener('click', () => {
+            cfg.som = !cfg.som;
+            salvarConfig();
+            aplicarHud();
+            if (cfg.som) tocarSom('girar');
+        });
+
+        document.getElementById('rowDesempenho').addEventListener('click', () => {
+            cfg.desempenho = !cfg.desempenho;
+            salvarConfig();
+            aplicarHud();
+        });
+
+        // --- EDITOR DE POSIÇÕES DO HUD ---
+        let moverJuntos = false;
+
+        function atualizarModoMover() {
+            btnMoverModo.textContent = moverJuntos ? 'Mover Juntos' : 'Separados';
+            btnMoverModo.classList.toggle('ativo', moverJuntos);
+            txtModoMover.textContent = moverJuntos ? 'Bloco inteiro' : 'Botão por botão';
+        }
+
+        btnEntrarEditor.addEventListener('click', () => {
+            fecharConfig();
+            editandoHud = true;
+            hudLayer.classList.add('editando-hud');
+            barraEditor.classList.add('visivel');
+            overlay.classList.add('oculto');
+            atualizarModoMover();
+        });
+
+        btnMoverModo.addEventListener('click', () => {
+            moverJuntos = !moverJuntos;
+            atualizarModoMover();
+        });
+
+        btnResetPos.addEventListener('click', () => {
+            cfg.pos = clonar(PRESETS[cfg.layout] || PRESETS.padrao);
+            salvarConfig();
+            aplicarHud();
+        });
+
+        btnSalvarHud.addEventListener('click', () => {
+            editandoHud = false;
+            hudLayer.classList.remove('editando-hud');
+            barraEditor.classList.remove('visivel');
+            salvarConfig();
+            if (!rodando || pausado) overlay.classList.remove('oculto');
+        });
+
+        function configurarArraste(el, chave) {
+            let arrastando = false, sx = 0, sy = 0, snap = null;
+
+            const iniciar = (e) => {
+                if (!editandoHud) return;
+                e.preventDefault();
+                arrastando = true;
+                el.classList.add('arrastando');
+                const pt = e.touches ? e.touches[0] : e;
+                sx = pt.clientX;
+                sy = pt.clientY;
+                snap = clonar(cfg.pos);
+            };
+
+            const mover = (e) => {
+                if (!arrastando) return;
+                e.preventDefault();
+                const pt = e.touches ? e.touches[0] : e;
+                const rect = hudLayer.getBoundingClientRect();
+                const dx = ((pt.clientX - sx) / rect.width) * 100;
+                const dy = ((pt.clientY - sy) / rect.height) * 100;
+                const clampX = (v) => Math.max(8, Math.min(92, v));
+                const clampY = (v) => Math.max(16, Math.min(94, v));
+
+                if (moverJuntos) {
+                    let minX = 100, maxX = 0, minY = 100, maxY = 0;
+                    Object.values(snap).forEach((p) => {
+                        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+                        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+                    });
+                    const dxLim = Math.max(8 - minX, Math.min(92 - maxX, dx));
+                    const dyLim = Math.max(16 - minY, Math.min(94 - maxY, dy));
+                    Object.keys(cfg.pos).forEach((k) => {
+                        cfg.pos[k].x = Math.round(snap[k].x + dxLim);
+                        cfg.pos[k].y = Math.round(snap[k].y + dyLim);
+                    });
+                } else {
+                    cfg.pos[chave].x = Math.round(clampX(snap[chave].x + dx));
+                    cfg.pos[chave].y = Math.round(clampY(snap[chave].y + dy));
+                }
+                aplicarHud();
+            };
+
+            const finalizar = () => {
+                if (!arrastando) return;
+                arrastando = false;
+                el.classList.remove('arrastando');
+                salvarConfig();
+            };
+
+            el.addEventListener('touchstart', iniciar, { passive: false });
+            el.addEventListener('mousedown', iniciar);
+            window.addEventListener('touchmove', mover, { passive: false });
+            window.addEventListener('mousemove', mover);
+            window.addEventListener('touchend', finalizar);
+            window.addEventListener('mouseup', finalizar);
+        }
+
+        // --- AUTO-REPETIÇÃO (DAS/ARR) NOS BOTÕES DIRECIONAIS ---
+        const timersRepeat = new Map();
+
+        function pararRepeticao(chave) {
+            const ref = timersRepeat.get(chave);
+            if (!ref) return;
+            clearTimeout(ref.t1);
+            clearInterval(ref.t2);
+            timersRepeat.delete(chave);
+        }
+
+        function pararTodasRepeticoes() {
+            for (const k of Array.from(timersRepeat.keys())) {
+                pararRepeticao(k);
+            }
+            Object.values(botoesCtrl).forEach(el => el.classList.remove('ativo'));
+        }
+
+        window.addEventListener('blur', pararTodasRepeticoes);
+
+        function executarAcaoBotao(acao) {
+            if (acao === 'LEFT') moverHorizontal(-1);
+            else if (acao === 'RIGHT') moverHorizontal(1);
+            else if (acao === 'DOWN') moverBaixo(true);
+            else if (acao === 'ROT') girarPeca();
+            else if (acao === 'DROP') hardDrop();
+            else if (acao === 'HOLD') acionarHold();
+        }
+
+        Object.entries(botoesCtrl).forEach(([acao, el]) => {
+            configurarArraste(el, acao);
+            const repete = acao === 'LEFT' || acao === 'RIGHT' || acao === 'DOWN';
+
+            const pressionar = (e) => {
+                if (editandoHud) return;
+                e.preventDefault();
+                el.classList.add('ativo');
+                executarAcaoBotao(acao);
+
+                if (repete) {
+                    pararRepeticao(acao);
+                    const atraso = acao === 'DOWN' ? 95 : 145;
+                    const freq = acao === 'DOWN' ? 42 : 58;
+                    const t1 = setTimeout(() => {
+                        const t2 = setInterval(() => executarAcaoBotao(acao), freq);
+                        timersRepeat.set(acao, { t1, t2 });
+                    }, atraso);
+                    timersRepeat.set(acao, { t1, t2: null });
+                }
+            };
+
+            const soltar = () => {
+                el.classList.remove('ativo');
+                if (repete) pararRepeticao(acao);
+            };
+
+            el.addEventListener('touchstart', pressionar, { passive: false });
+            el.addEventListener('mousedown', pressionar);
+            el.addEventListener('touchend', soltar);
+            el.addEventListener('touchcancel', soltar);
+            el.addEventListener('mouseup', soltar);
+            el.addEventListener('mouseleave', soltar);
+        });
+
+        // --- GESTOS NA ARENA (TOQUE = GIRAR | ARRASTE = MOVER | CIMA = HOLD | BAIXO RÁPIDO = CAIR) ---
+        let tStartX = 0, tStartY = 0, tLastX = 0, tLastY = 0, tStartTime = 0, tMoveu = false;
+
+        arenaWrap.addEventListener('touchstart', (e) => {
+            if (editandoHud || !rodando || pausado) return;
+            const t = e.touches[0];
+            tStartX = tLastX = t.clientX;
+            tStartY = tLastY = t.clientY;
+            tStartTime = performance.now();
+            tMoveu = false;
+        }, { passive: true });
+
+        arenaWrap.addEventListener('touchmove', (e) => {
+            if (editandoHud || !rodando || pausado) return;
+            const t = e.touches[0];
+            const dx = t.clientX - tLastX;
+            const dy = t.clientY - tLastY;
+
+            if (Math.abs(dx) >= 24) {
+                moverHorizontal(dx > 0 ? 1 : -1);
+                tLastX = t.clientX;
+                tMoveu = true;
+            }
+            if (dy >= 26) {
+                moverBaixo(true);
+                tLastY = t.clientY;
+                tMoveu = true;
+            }
+        }, { passive: true });
+
+        arenaWrap.addEventListener('touchend', (e) => {
+            if (editandoHud || !rodando || pausado) return;
+            const t = e.changedTouches[0];
+            const totalDx = t.clientX - tStartX;
+            const totalDy = t.clientY - tStartY;
+            const duracao = performance.now() - tStartTime;
+
+            if (!tMoveu && Math.hypot(totalDx, totalDy) < 16 && duracao < 260) {
+                girarPeca();
+            } else if (totalDy < -48 && Math.abs(totalDy) > Math.abs(totalDx) * 1.3 && duracao < 300) {
+                acionarHold();
+            } else if (totalDy > 72 && Math.abs(totalDy) > Math.abs(totalDx) * 1.5 && duracao < 220) {
+                hardDrop();
+            }
+        }, { passive: true });
+
+        // --- TECLADO ---
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); moverHorizontal(-1); }
+            else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); moverHorizontal(1); }
+            else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); moverBaixo(true); }
+            else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'x') { e.preventDefault(); girarPeca(); }
+            else if (e.code === 'Space') { e.preventDefault(); hardDrop(); }
+            else if (e.key === 'c' || e.key === 'Shift') { e.preventDefault(); acionarHold(); }
+            else if (e.key === 'p' || e.key === 'Escape') { e.preventDefault(); alternarPausa(); }
+        });
+
+        // Inicialização
+        aplicarHud();
+        reiniciarEstado();
+        ajustarCanvas();
+        requestAnimationFrame(loop);
+    </script>
+    <script src="rank.js?v=1"></script>
+    <script src="fps.js?v=1"></script>
+</body>
+</html>
