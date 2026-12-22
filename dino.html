@@ -7,7 +7,7 @@
     <style>
         :root {
             --bg-deep: #07060a;
-            --bg-panel: rgba(18, 13, 22, 0.9);
+            --bg-panel: rgba(18, 13, 22, 0.92);
             --crimson: #ff2557;
             --crimson-dark: #9f1239;
             --crimson-glow: rgba(255, 37, 87, 0.38);
@@ -68,7 +68,6 @@
             gap: 8px;
         }
 
-        /* CABEÇALHO */
         .topo {
             width: 100%;
             display: flex;
@@ -196,7 +195,6 @@
             background: rgba(255, 37, 87, 0.2);
         }
 
-        /* PLACAR */
         .hud-placar {
             display: grid;
             grid-template-columns: 1.2fr 1.1fr 0.9fr 0.85fr;
@@ -235,19 +233,16 @@
         .stat-val.gold { color: var(--gold); }
         .stat-val.cyan { color: #38bdf8; }
 
-        /* ARENA DO DINO */
         .arena-shell {
             position: relative;
             width: 100%;
             max-width: 456px;
-            aspect-ratio: 16 / 11;
-            max-height: 49dvh;
+            aspect-ratio: 16 / 11.8;
+            max-height: 52dvh;
             padding: 6px;
             background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
             border-radius: 14px;
-            box-shadow:
-                0 16px 38px rgba(0, 0, 0, 0.65),
-                0 0 28px rgba(255, 37, 87, 0.14);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
             touch-action: none;
             z-index: 4;
             transition: max-height 0.25s ease;
@@ -271,7 +266,7 @@
         .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
 
         .arena-shell.treme {
-            animation: tremer 0.28s ease;
+            animation: tremer 0.26s ease;
         }
 
         @keyframes tremer {
@@ -289,6 +284,7 @@
             background: #0a0812;
             border: 1px solid rgba(255, 255, 255, 0.08);
             touch-action: none;
+            will-change: transform;
         }
 
         .buffs-barra {
@@ -303,7 +299,7 @@
         }
 
         .buff-pill {
-            background: rgba(14, 22, 38, 0.9);
+            background: rgba(14, 22, 38, 0.94);
             border: 1px solid var(--cyan);
             color: #a5f3fc;
             font-size: 0.64rem;
@@ -313,38 +309,38 @@
             padding: 3px 9px;
             border-radius: 999px;
             display: none;
-            box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
         }
 
         .buff-pill.escudo {
             border-color: var(--gold);
             color: #fef08a;
-            background: rgba(34, 24, 10, 0.9);
-            box-shadow: 0 0 12px rgba(245, 185, 66, 0.35);
+            background: rgba(34, 24, 10, 0.94);
         }
 
         .buff-pill.visivel {
             display: block;
         }
 
-        /* OVERLAY */
+        /* OVERLAY AJUSTADO SEM CORTAR TOPO OU BOTÕES */
         .overlay {
             position: absolute;
             inset: 6px;
             border-radius: 9px;
-            background: rgba(8, 6, 12, 0.93);
-            backdrop-filter: blur(6px);
+            background: rgba(8, 6, 12, 0.94);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             text-align: center;
-            padding: 10px 12px;
-            gap: 6px;
-            transition: opacity 0.2s ease;
+            padding: 8px 10px;
+            gap: 4px;
+            transition: opacity 0.18s ease;
             z-index: 7;
             overflow-y: auto;
         }
+
+        .overlay > :first-child { margin-top: auto; }
+        .overlay > :last-child { margin-bottom: auto; }
 
         .overlay.oculto {
             opacity: 0;
@@ -352,22 +348,25 @@
         }
 
         .ov-badge {
-            font-size: 0.58rem;
+            font-size: 0.56rem;
             font-weight: 900;
-            letter-spacing: 1.3px;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
             color: var(--gold);
             background: rgba(245, 185, 66, 0.12);
             border: 1px solid rgba(245, 185, 66, 0.35);
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 4px;
+            flex-shrink: 0;
         }
 
         .overlay h2 {
-            font-size: 1.16rem;
+            font-size: 1.06rem;
             font-weight: 900;
             letter-spacing: 0.4px;
             text-transform: uppercase;
+            line-height: 1.1;
+            flex-shrink: 0;
         }
 
         .ov-resumo {
@@ -376,6 +375,7 @@
             max-width: 270px;
             grid-template-columns: repeat(3, 1fr);
             gap: 5px;
+            flex-shrink: 0;
         }
 
         .ov-resumo.visivel {
@@ -386,29 +386,30 @@
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             border-radius: 7px;
-            padding: 4px;
+            padding: 3px 4px;
         }
 
         .ov-mini span {
             display: block;
-            font-size: 0.52rem;
+            font-size: 0.5rem;
             color: var(--muted);
             text-transform: uppercase;
             font-weight: 700;
         }
 
         .ov-mini strong {
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             font-weight: 900;
             color: var(--gold);
         }
 
         .seletor-modos {
             width: 100%;
-            max-width: 310px;
+            max-width: 316px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
+            flex-shrink: 0;
         }
 
         .seletor-modos.oculto {
@@ -427,8 +428,8 @@
             border: 1px solid var(--border);
             color: #d6ccdc;
             border-radius: 6px;
-            padding: 4px 7px;
-            font-size: 0.66rem;
+            padding: 3px 6px;
+            font-size: 0.63rem;
             font-weight: 800;
             cursor: pointer;
         }
@@ -437,14 +438,13 @@
             background: rgba(255, 37, 87, 0.22);
             border-color: var(--crimson);
             color: #fff;
-            box-shadow: 0 0 10px rgba(255, 37, 87, 0.25);
         }
 
         .modo-desc {
-            font-size: 0.69rem;
+            font-size: 0.64rem;
             color: #cbd5e1;
-            line-height: 1.28;
-            min-height: 2.3em;
+            line-height: 1.24;
+            min-height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -458,23 +458,23 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             width: 100%;
+            flex-shrink: 0;
         }
 
         .btn-principal {
             width: 100%;
-            max-width: 230px;
+            max-width: 226px;
             background: linear-gradient(135deg, var(--crimson), #b91c48);
             border: 1px solid rgba(255, 150, 175, 0.45);
             color: #fff;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 900;
             letter-spacing: 0.8px;
             text-transform: uppercase;
-            padding: 9px 16px;
+            padding: 8px 14px;
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-            box-shadow: 0 8px 22px var(--crimson-glow);
             cursor: pointer;
         }
 
@@ -487,7 +487,7 @@
             gap: 6px;
             justify-content: center;
             width: 100%;
-            max-width: 245px;
+            max-width: 240px;
         }
 
         .btn-sec {
@@ -495,7 +495,7 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--ink);
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 800;
             padding: 6px 8px;
             border-radius: 7px;
@@ -508,7 +508,6 @@
             background: rgba(245, 185, 66, 0.1);
         }
 
-        /* CONTROLES FLUTUANTES (PULAR & AGACHAR) */
         .hud-layer {
             position: fixed;
             top: 0;
@@ -530,7 +529,7 @@
             width: calc(114px * var(--hud-scale, 1));
             height: calc(74px * var(--hud-scale, 1));
             transform: translate(-50%, -50%);
-            background: linear-gradient(160deg, rgba(30, 22, 36, 0.92), rgba(13, 10, 18, 0.95));
+            background: linear-gradient(160deg, rgba(30, 22, 36, 0.94), rgba(13, 10, 18, 0.96));
             border: 1.5px solid rgba(255, 37, 87, 0.38);
             color: var(--ink);
             border-radius: 16px;
@@ -542,10 +541,7 @@
             pointer-events: auto;
             touch-action: none;
             opacity: var(--hud-opacity, 0.92);
-            box-shadow:
-                0 8px 22px rgba(0, 0, 0, 0.55),
-                inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            transition: background 0.06s ease, border-color 0.06s ease;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
         }
 
         .btn-acao.pular {
@@ -575,11 +571,9 @@
         .btn-acao.ativo {
             background: linear-gradient(160deg, var(--crimson), #9f1239);
             border-color: var(--gold);
-            box-shadow: 0 0 22px var(--crimson-glow);
             transform: translate(-50%, -50%) scale(0.93);
         }
 
-        /* EDITOR DE HUD */
         .editando-hud .btn-acao {
             border: 2px dashed var(--gold) !important;
             background: rgba(245, 185, 66, 0.16) !important;
@@ -606,7 +600,6 @@
             display: none;
             flex-direction: column;
             gap: 8px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
         }
 
         .barra-editor.visivel {
@@ -651,12 +644,10 @@
             border-color: rgba(255, 160, 185, 0.5);
         }
 
-        /* MODAL CONFIG */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.82);
-            backdrop-filter: blur(6px);
+            background: rgba(4, 3, 8, 0.85);
             z-index: 60;
             display: none;
             align-items: center;
@@ -681,7 +672,6 @@
             display: flex;
             flex-direction: column;
             gap: 13px;
-            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
         }
 
         .modal-header {
@@ -749,7 +739,6 @@
             background: rgba(255, 37, 87, 0.2);
             border-color: var(--crimson);
             color: #fff;
-            box-shadow: 0 0 12px rgba(255, 37, 87, 0.2);
         }
 
         .dot-skin {
@@ -951,7 +940,6 @@
         </div>
     </div>
 
-    <!-- CONTROLES FLUTUANTES -->
     <div class="hud-layer" id="hudLayer">
         <button class="btn-acao agachar" id="btnDuck" aria-label="Agachar">
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
@@ -963,7 +951,6 @@
         </button>
     </div>
 
-    <!-- BARRA EDITOR DE POSIÇÕES -->
     <div class="barra-editor" id="barraEditor">
         <div class="barra-editor-titulo">
             <span>Arraste os botões na tela</span>
@@ -976,7 +963,6 @@
         </div>
     </div>
 
-    <!-- MODAL CONFIG & SKINS -->
     <div class="modal-backdrop" id="modalBackdrop">
         <div class="modal">
             <div class="modal-header">
@@ -1026,10 +1012,14 @@
             </div>
 
             <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Áudio</div>
+                <div class="grupo-cfg-label">Áudio & Desempenho</div>
                 <div class="toggle-linha" id="rowSom">
                     <span>Efeitos sonoros arcade</span>
                     <div class="switch" id="swSom"></div>
+                </div>
+                <div class="toggle-linha" id="rowDesempenho">
+                    <span>Modo Ultra Liso (menos partículas)</span>
+                    <div class="switch" id="swDesempenho"></div>
                 </div>
             </div>
         </div>
@@ -1046,64 +1036,41 @@
             ? `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`
             : `${nomeBot.toUpperCase()} • ARCADE`;
 
-        // --- MODOS DE JOGO ---
         const MODOS = {
             classico: {
-                id: 'classico',
-                nome: 'Clássico',
-                tag: 'CLÁSSICO',
+                id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
                 desc: 'Cactos e pterodáctilos com velocidade crescente e Lua de Sangue a cada 500 pts.',
-                maxPulos: 1,
-                velBase: 375,
-                multPontos: 1
+                maxPulos: 1, velBase: 375, multPontos: 1
             },
             duplo: {
-                id: 'duplo',
-                nome: 'Pulo Duplo',
-                tag: 'PULO DUPLO',
+                id: 'duplo', nome: 'Pulo Duplo', tag: 'PULO DUPLO',
                 desc: 'Pule até 2 vezes no ar para superar obstáculos duplos e pássaros altos!',
-                maxPulos: 2,
-                velBase: 410,
-                multPontos: 1
+                maxPulos: 2, velBase: 410, multPontos: 1
             },
             turbo: {
-                id: 'turbo',
-                nome: 'Turbo x2',
-                tag: 'TURBO x2',
+                id: 'turbo', nome: 'Turbo x2', tag: 'TURBO x2',
                 desc: 'Corrida em alta velocidade desde o início com pontuação em DOBRO!',
-                maxPulos: 1,
-                velBase: 515,
-                multPontos: 2
+                maxPulos: 1, velBase: 515, multPontos: 2
             },
             meteoros: {
-                id: 'meteoros',
-                nome: 'Meteoros',
-                tag: 'METEOROS',
+                id: 'meteoros', nome: 'Meteoros', tag: 'METEOROS',
                 desc: 'Meteoros flamejantes caem do céu com linha de mira avisando onde vão atingir!',
-                maxPulos: 2,
-                velBase: 395,
-                multPontos: 1.25
+                maxPulos: 2, velBase: 395, multPontos: 1.25
             },
             caos: {
-                id: 'caos',
-                nome: 'Caos',
-                tag: 'CAOS',
+                id: 'caos', nome: 'Caos', tag: 'CAOS',
                 desc: 'Power-Ups na pista: Escudo (absorve 1 batida), Gelo (lento) e Moeda (+150 pts)!',
-                maxPulos: 2,
-                velBase: 415,
-                multPontos: 1
+                maxPulos: 2, velBase: 415, multPontos: 1
             }
         };
 
-        // --- SKINS ---
         const SKINS = {
-            crimson: { body: '#ff2557', belly: '#fda4af', outline: '#881337', eye: '#fef08a', glow: 'rgba(255,37,87,0.45)', coroa: true },
-            royal:   { body: '#f5b942', belly: '#fef08a', outline: '#92400e', eye: '#be123c', glow: 'rgba(245,185,66,0.45)', coroa: true },
-            cyber:   { body: '#22d3ee', belly: '#cffafe', outline: '#155e75', eye: '#ffffff', glow: 'rgba(34,211,238,0.45)', coroa: false },
-            neon:    { body: '#4ade80', belly: '#dcfce7', outline: '#166534', eye: '#ffffff', glow: 'rgba(74,222,128,0.45)', coroa: false }
+            crimson: { body: '#ff2557', belly: '#fda4af', outline: '#881337', eye: '#fef08a', aura: 'rgba(255,37,87,0.18)', coroa: true },
+            royal:   { body: '#f5b942', belly: '#fef08a', outline: '#92400e', eye: '#be123c', aura: 'rgba(245,185,66,0.18)', coroa: true },
+            cyber:   { body: '#22d3ee', belly: '#cffafe', outline: '#155e75', eye: '#ffffff', aura: 'rgba(34,211,238,0.18)', coroa: false },
+            neon:    { body: '#4ade80', belly: '#dcfce7', outline: '#166534', eye: '#ffffff', aura: 'rgba(74,222,128,0.18)', coroa: false }
         };
 
-        // --- PRESETS DE POSIÇÃO DOS BOTÕES ---
         const PRESETS = {
             padrao:    { duck: { x: 24, y: 82 }, jump: { x: 76, y: 82 } },
             invertido: { duck: { x: 76, y: 82 }, jump: { x: 24, y: 82 } },
@@ -1113,7 +1080,6 @@
 
         const CHAVE_CFG = 'lucys_dino_cfg_v1';
         const CHAVE_RECORDES = 'lucys_dino_recordes_v1';
-
         const clonar = (o) => JSON.parse(JSON.stringify(o));
 
         function carregarRecordes() {
@@ -1127,20 +1093,15 @@
 
         function carregarConfig() {
             const padrao = {
-                modo: 'classico',
-                skin: 'crimson',
-                layout: 'padrao',
-                pos: clonar(PRESETS.padrao),
-                tamanho: 100,
-                opacidade: 92,
-                som: true
+                modo: 'classico', skin: 'crimson', layout: 'padrao',
+                pos: clonar(PRESETS.padrao), tamanho: 100, opacidade: 92,
+                som: true, desempenho: false
             };
             try {
                 const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
                 if (s && typeof s === 'object') {
                     return {
-                        ...padrao,
-                        ...s,
+                        ...padrao, ...s,
                         modo: MODOS[s.modo] ? s.modo : 'classico',
                         pos: { ...padrao.pos, ...(s.pos || {}) }
                     };
@@ -1151,17 +1112,24 @@
 
         let recordes = carregarRecordes();
         let cfg = carregarConfig();
+        let recordeAlterado = false;
 
-        function salvarRecordes() {
+        function salvarRecordesAgora() {
+            if (!recordeAlterado) return;
+            recordeAlterado = false;
             try { localStorage.setItem(CHAVE_RECORDES, JSON.stringify(recordes)); } catch {}
         }
         function salvarConfig() {
             try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {}
         }
 
-        // --- ELEMENTOS ---
+        window.addEventListener('pagehide', salvarRecordesAgora);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) salvarRecordesAgora();
+        });
+
         const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         const arenaWrap = document.getElementById('arenaWrap');
         const pillEscudo = document.getElementById('pillEscudo');
         const pillGelo = document.getElementById('pillGelo');
@@ -1203,11 +1171,11 @@
         const rngOpacidade = document.getElementById('rngOpacidade');
         const lblOpacidade = document.getElementById('lblOpacidade');
         const swSom = document.getElementById('swSom');
+        const swDesempenho = document.getElementById('swDesempenho');
 
         const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
         const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
 
-        // --- SOM SINTÉTICO ARCADE ---
         let audioCtx = null;
         function tocarSom(tipo) {
             if (!cfg.som) return;
@@ -1227,48 +1195,47 @@
                 if (tipo === 'pulo') {
                     osc.type = 'square';
                     osc.frequency.setValueAtTime(340, agora);
-                    osc.frequency.exponentialRampToValueAtTime(680, agora + 0.09);
+                    osc.frequency.exponentialRampToValueAtTime(680, agora + 0.08);
                     gain.gain.setValueAtTime(0.08, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.09);
                     osc.start(agora);
-                    osc.stop(agora + 0.1);
+                    osc.stop(agora + 0.09);
                 } else if (tipo === 'pulo2') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(520, agora);
-                    osc.frequency.exponentialRampToValueAtTime(980, agora + 0.11);
-                    gain.gain.setValueAtTime(0.11, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.12);
+                    osc.frequency.exponentialRampToValueAtTime(980, agora + 0.1);
+                    gain.gain.setValueAtTime(0.1, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.11);
                     osc.start(agora);
-                    osc.stop(agora + 0.12);
+                    osc.stop(agora + 0.11);
                 } else if (tipo === 'marco' || tipo === 'powerup') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(660, agora);
                     osc.frequency.setValueAtTime(990, agora + 0.07);
                     gain.gain.setValueAtTime(0.11, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.2);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.19);
                     osc.start(agora);
-                    osc.stop(agora + 0.2);
+                    osc.stop(agora + 0.19);
                 } else if (tipo === 'escudo_quebra') {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(420, agora);
-                    osc.frequency.exponentialRampToValueAtTime(160, agora + 0.2);
+                    osc.frequency.exponentialRampToValueAtTime(160, agora + 0.18);
                     gain.gain.setValueAtTime(0.1, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.22);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.2);
                     osc.start(agora);
-                    osc.stop(agora + 0.22);
+                    osc.stop(agora + 0.2);
                 } else if (tipo === 'gameover') {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(220, agora);
-                    osc.frequency.exponentialRampToValueAtTime(65, agora + 0.3);
+                    osc.frequency.exponentialRampToValueAtTime(65, agora + 0.28);
                     gain.gain.setValueAtTime(0.1, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.32);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.3);
                     osc.start(agora);
-                    osc.stop(agora + 0.32);
+                    osc.stop(agora + 0.3);
                 }
             } catch {}
         }
 
-        // --- COORDENADAS LÓGICAS DO JOGO ---
         const W = 640;
         const H = 440;
         const CHAO_Y = 368;
@@ -1276,34 +1243,45 @@
         const FORCA_PULO = -785;
         const FORCA_PULO2 = -700;
 
+        let gradNormal, gradEclipse, gradGelo;
+        function criarGradientesCache() {
+            gradNormal = ctx.createLinearGradient(0, 0, 0, CHAO_Y);
+            gradNormal.addColorStop(0, '#090711');
+            gradNormal.addColorStop(1, '#171024');
+
+            gradEclipse = ctx.createLinearGradient(0, 0, 0, CHAO_Y);
+            gradEclipse.addColorStop(0, '#1e0610');
+            gradEclipse.addColorStop(1, '#360b1d');
+
+            gradGelo = ctx.createLinearGradient(0, 0, 0, CHAO_Y);
+            gradGelo.addColorStop(0, '#071422');
+            gradGelo.addColorStop(1, '#10253a');
+        }
+
         function ajustarCanvas() {
             const rect = canvas.getBoundingClientRect();
             if (!rect.width) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            const limiteDpr = cfg.desempenho ? 1.25 : 1.75;
+            const dpr = Math.min(window.devicePixelRatio || 1, limiteDpr);
             canvas.width = Math.round(rect.width * dpr);
             canvas.height = Math.round(rect.height * dpr);
             ctx.setTransform((rect.width * dpr) / W, 0, 0, (rect.height * dpr) / H, 0, 0);
+            criarGradientesCache();
             desenhar(performance.now());
         }
         window.addEventListener('resize', ajustarCanvas);
 
-        // --- ESTADO DO JOGO ---
         const dino = {
-            x: 86,
-            y: CHAO_Y,
-            vy: 0,
-            wPe: 44,
-            hPe: 52,
-            wAg: 60,
-            hAg: 30,
-            noChao: true,
-            agachado: false,
-            pulosUsados: 0,
-            bufferPuloAte: 0,
-            invulnAte: 0,
-            temEscudo: false,
-            passoAnim: 0
+            x: 86, y: CHAO_Y, vy: 0,
+            wPe: 44, hPe: 52, wAg: 60, hAg: 30,
+            noChao: true, agachado: false,
+            pulosUsados: 0, bufferPuloAte: 0,
+            invulnAte: 0, temEscudo: false, passoAnim: 0
         };
+
+        const hbDinoCache = { x: 0, y: 0, w: 0, h: 0 };
+        const hbTemp = { x: 0, y: 0, w: 0, h: 0 };
+        const domCache = { pts: '', rec: '', vel: '', fase: '', gelo: '', geloVis: false };
 
         let obstaculos = [];
         let meteoros = [];
@@ -1330,13 +1308,12 @@
 
         function iniciarCenario() {
             estrelas = [];
-            for (let i = 0; i < 38; i++) {
+            for (let i = 0; i < 28; i++) {
                 estrelas.push({
                     x: Math.random() * W,
                     y: 24 + Math.random() * 210,
-                    r: 0.8 + Math.random() * 1.6,
-                    fase: Math.random() * Math.PI * 2,
-                    vel: 12 + Math.random() * 22
+                    r: 1 + Math.random() * 1.4,
+                    vel: 12 + Math.random() * 20
                 });
             }
             montanhas = [];
@@ -1357,7 +1334,8 @@
             const m = MODOS[cfg.modo] || MODOS.classico;
             tagModoTopo.textContent = m.tag;
             modoDesc.textContent = m.desc;
-            elRecorde.textContent = formatarScore(recordes[cfg.modo] || 0);
+            domCache.rec = formatarScore(recordes[cfg.modo] || 0);
+            elRecorde.textContent = domCache.rec;
             document.querySelectorAll('#modosGrid .btn-modo').forEach((b) => {
                 b.classList.toggle('ativo', b.dataset.modo === cfg.modo);
             });
@@ -1393,19 +1371,22 @@
             rngOpacidade.value = cfg.opacidade;
             lblOpacidade.textContent = `${cfg.opacidade}%`;
             swSom.classList.toggle('on', cfg.som);
+            swDesempenho.classList.toggle('on', cfg.desempenho);
 
             atualizarUiModo();
-            setTimeout(ajustarCanvas, 50);
+            setTimeout(ajustarCanvas, 40);
         }
 
-        function criarParticulas(x, y, cor, qtd = 10, dirX = -1) {
+        function criarParticulas(x, y, cor, qtd = 8, dirX = -1) {
+            if (cfg.desempenho) return;
+            const maxPart = 28;
             for (let i = 0; i < qtd; i++) {
+                if (particulas.length >= maxPart) break;
                 particulas.push({
-                    x,
-                    y,
+                    x, y,
                     vx: (Math.random() * 140 + 40) * dirX + (Math.random() - 0.5) * 90,
-                    vy: -(Math.random() * 170 + 30),
-                    r: 2 + Math.random() * 3,
+                    vy: -(Math.random() * 165 + 30),
+                    r: 2 + Math.random() * 2.5,
                     vida: 1,
                     cor
                 });
@@ -1413,7 +1394,43 @@
         }
 
         function criarTexto(x, y, txt, cor) {
+            if (textos.length > 6) textos.shift();
             textos.push({ x, y, txt, cor, vida: 1 });
+        }
+
+        function atualizarPlacar() {
+            const txtPts = formatarScore(pontos);
+            if (txtPts !== domCache.pts) {
+                domCache.pts = txtPts;
+                elPontos.textContent = txtPts;
+            }
+
+            if (pontos > (recordes[cfg.modo] || 0)) {
+                recordes[cfg.modo] = pontos;
+                recordeAlterado = true;
+            }
+            const txtRec = formatarScore(recordes[cfg.modo] || 0);
+            if (txtRec !== domCache.rec) {
+                domCache.rec = txtRec;
+                elRecorde.textContent = txtRec;
+            }
+
+            const base = MODOS[cfg.modo]?.velBase || 375;
+            const fator = Math.max(1, velocidade / base);
+            if (fator > velMaxFator) velMaxFator = fator;
+            const txtVel = `${fator.toFixed(1)}x`;
+            if (txtVel !== domCache.vel) {
+                domCache.vel = txtVel;
+                elVel.textContent = txtVel;
+            }
+
+            const eclipse = Math.floor(pontos / 500) % 2 === 1;
+            const txtFase = eclipse ? 'ECLIPSE' : 'LUA';
+            if (txtFase !== domCache.fase) {
+                domCache.fase = txtFase;
+                elFase.textContent = txtFase;
+                elFase.style.color = eclipse ? '#ff4d79' : '#e2e8f0';
+            }
         }
 
         function reiniciarEstado() {
@@ -1428,11 +1445,11 @@
             dino.temEscudo = false;
             dino.passoAnim = 0;
 
-            obstaculos = [];
-            meteoros = [];
-            powerUps = [];
-            particulas = [];
-            textos = [];
+            obstaculos.length = 0;
+            meteoros.length = 0;
+            powerUps.length = 0;
+            particulas.length = 0;
+            textos.length = 0;
             chaoOffset = 0;
 
             pontosFloat = 0;
@@ -1449,25 +1466,9 @@
             btnPausa.innerHTML = SVG_PAUSE;
             pillEscudo.classList.remove('visivel');
             pillGelo.classList.remove('visivel');
+            domCache.geloVis = false;
             atualizarPlacar();
             desenhar(performance.now());
-        }
-
-        function atualizarPlacar() {
-            elPontos.textContent = formatarScore(pontos);
-            if (pontos > (recordes[cfg.modo] || 0)) {
-                recordes[cfg.modo] = pontos;
-                salvarRecordes();
-            }
-            elRecorde.textContent = formatarScore(recordes[cfg.modo] || 0);
-            const base = MODOS[cfg.modo]?.velBase || 375;
-            const fator = Math.max(1, velocidade / base);
-            velMaxFator = Math.max(velMaxFator, fator);
-            elVel.textContent = `${fator.toFixed(1)}x`;
-
-            const eclipse = Math.floor(pontos / 500) % 2 === 1;
-            elFase.textContent = eclipse ? 'ECLIPSE' : 'LUA';
-            elFase.style.color = eclipse ? '#ff4d79' : '#e2e8f0';
         }
 
         function executarPulo(agora) {
@@ -1480,17 +1481,14 @@
                 dino.pulosUsados = 1;
                 dino.bufferPuloAte = 0;
                 tocarSom('pulo');
-                criarParticulas(dino.x + 18, CHAO_Y, '#f5b942', 8, -1);
-                navigator.vibrate?.(10);
+                criarParticulas(dino.x + 18, CHAO_Y, '#f5b942', 6, -1);
             } else if (dino.pulosUsados < maxPulos) {
                 dino.vy = FORCA_PULO2;
                 dino.pulosUsados++;
                 dino.bufferPuloAte = 0;
                 tocarSom('pulo2');
-                criarParticulas(dino.x + 20, dino.y, '#22d3ee', 12, -0.5);
-                navigator.vibrate?.(12);
+                criarParticulas(dino.x + 20, dino.y, '#22d3ee', 8, -0.5);
             } else {
-                // Buffer de pulo (130ms) para resposta imediata ao tocar o chão
                 dino.bufferPuloAte = agora + 130;
             }
         }
@@ -1502,7 +1500,7 @@
             }
             dino.agachado = ativo;
             if (ativo && !dino.noChao && dino.vy < 760) {
-                dino.vy = 820; // Queda rápida no ar!
+                dino.vy = 820;
             }
         }
 
@@ -1511,15 +1509,11 @@
             const chancePtero = podePtero ? 0.32 : 0;
 
             if (Math.random() < chancePtero) {
-                // 3 alturas: baixo (pular), médio (agachar ou pular), alto (correr/agachar)
                 const alturas = [CHAO_Y - 30, CHAO_Y - 56, CHAO_Y - 90];
                 const yAlvo = alturas[Math.floor(Math.random() * alturas.length)];
                 obstaculos.push({
                     tipo: 'ptero',
-                    x: W + 40,
-                    y: yAlvo,
-                    w: 48,
-                    h: 30,
+                    x: W + 40, y: yAlvo, w: 48, h: 30,
                     asaFase: Math.random() * Math.PI * 2
                 });
             } else {
@@ -1533,27 +1527,17 @@
                 const esc = tiposCacto[Math.floor(Math.random() * limiteTipo)];
                 obstaculos.push({
                     tipo: 'cacto',
-                    x: W + 35,
-                    y: CHAO_Y,
-                    w: esc.w,
-                    h: esc.h,
-                    qtd: esc.qtd
+                    x: W + 35, y: CHAO_Y, w: esc.w, h: esc.h, qtd: esc.qtd
                 });
             }
         }
 
         function spawnMeteoro() {
-            // Mira à frente do dino e avisa antes de cair
             const alvoX = Math.max(95, Math.min(W - 90, dino.x + 140 + Math.random() * 250));
             meteoros.push({
-                alvoX,
-                x: alvoX + 190,
-                y: -45,
-                vx: -230,
-                vy: 390,
-                r: 17,
-                aviso: 0.72,
-                caindo: false
+                alvoX, x: alvoX + 190, y: -45,
+                vx: -230, vy: 390, r: 17,
+                aviso: 0.72, caindo: false
             });
         }
 
@@ -1562,25 +1546,22 @@
             const tipo = tipos[Math.floor(Math.random() * tipos.length)];
             const alturas = [CHAO_Y - 36, CHAO_Y - 96, CHAO_Y - 130];
             powerUps.push({
-                tipo,
-                x: W + 40,
+                tipo, x: W + 40,
                 y: alturas[Math.floor(Math.random() * alturas.length)],
-                r: 17,
-                fase: Math.random() * Math.PI * 2
+                r: 17, fase: Math.random() * Math.PI * 2
             });
         }
 
-        function getDinoHitbox() {
+        function atualizarDinoHitbox() {
             const w = dino.agachado && dino.noChao ? dino.wAg : dino.wPe;
             const h = dino.agachado && dino.noChao ? dino.hAg : dino.hPe;
             const padX = w * 0.18;
             const padY = h * 0.14;
-            return {
-                x: dino.x + padX,
-                y: dino.y - h + padY,
-                w: w - padX * 2,
-                h: h - padY * 1.5
-            };
+            hbDinoCache.x = dino.x + padX;
+            hbDinoCache.y = dino.y - h + padY;
+            hbDinoCache.w = w - padX * 2;
+            hbDinoCache.h = h - padY * 1.5;
+            return hbDinoCache;
         }
 
         function retangulosColidem(a, b) {
@@ -1595,8 +1576,7 @@
                 dino.invulnAte = agora + 1100;
                 pillEscudo.classList.remove('visivel');
                 tocarSom('escudo_quebra');
-                navigator.vibrate?.([20, 20, 20]);
-                criarParticulas(impactX, impactY, '#f5b942', 20, 0);
+                criarParticulas(impactX, impactY, '#f5b942', 14, 0);
                 criarTexto(dino.x + 24, dino.y - 62, 'ESCUDO SALVOU!', '#fde047');
                 arenaWrap.classList.remove('treme');
                 void arenaWrap.offsetWidth;
@@ -1610,10 +1590,12 @@
         function finalizarJogo() {
             rodando = false;
             dino.agachado = false;
+            salvarRecordesAgora();
             pillEscudo.classList.remove('visivel');
             pillGelo.classList.remove('visivel');
+            domCache.geloVis = false;
             tocarSom('gameover');
-            navigator.vibrate?.([35, 25, 60]);
+            navigator.vibrate?.([30, 20, 45]);
             arenaWrap.classList.remove('treme');
             void arenaWrap.offsetWidth;
             arenaWrap.classList.add('treme');
@@ -1643,18 +1625,24 @@
             const congelado = agora < geloAte;
 
             if (congelado) {
-                pillGelo.textContent = `❄ GELO ${((geloAte - agora) / 1000).toFixed(1)}s`;
-                pillGelo.classList.add('visivel');
-            } else {
+                const txtGelo = `❄ GELO ${((geloAte - agora) / 1000).toFixed(1)}s`;
+                if (txtGelo !== domCache.gelo) {
+                    domCache.gelo = txtGelo;
+                    pillGelo.textContent = txtGelo;
+                }
+                if (!domCache.geloVis) {
+                    domCache.geloVis = true;
+                    pillGelo.classList.add('visivel');
+                }
+            } else if (domCache.geloVis) {
+                domCache.geloVis = false;
                 pillGelo.classList.remove('visivel');
             }
 
-            // Aceleração progressiva
             const velMax = cfg.modo === 'turbo' ? 920 : 820;
             velocidade = Math.min(velMax, velocidade + dt * (cfg.modo === 'turbo' ? 16 : 12));
             const velEfetiva = congelado ? velocidade * 0.56 : velocidade;
 
-            // Pontuação
             pontosFloat += (velEfetiva * dt * 0.042) * modoInfo.multPontos;
             pontos = Math.floor(pontosFloat);
             if (pontos >= proximoMarco) {
@@ -1664,13 +1652,14 @@
             }
             atualizarPlacar();
 
-            // Fundo parallax
             chaoOffset = (chaoOffset + velEfetiva * dt) % 48;
-            for (const est of estrelas) {
+            for (let i = 0; i < estrelas.length; i++) {
+                const est = estrelas[i];
                 est.x -= est.vel * dt;
                 if (est.x < -5) est.x = W + 5;
             }
-            for (const m of montanhas) {
+            for (let i = 0; i < montanhas.length; i++) {
+                const m = montanhas[i];
                 m.x -= velEfetiva * 0.14 * dt;
                 if (m.x + m.larg < -20) {
                     m.x = W + Math.random() * 60;
@@ -1678,7 +1667,6 @@
                 }
             }
 
-            // Física do Dino
             dino.passoAnim += dt * (velEfetiva * 0.038);
             if (!dino.noChao) {
                 dino.vy += GRAVIDADE * dt;
@@ -1688,14 +1676,11 @@
                     dino.vy = 0;
                     dino.noChao = true;
                     dino.pulosUsados = 0;
-                    criarParticulas(dino.x + 18, CHAO_Y, 'rgba(255,255,255,0.45)', 5, -1);
-                    if (agora < dino.bufferPuloAte) {
-                        executarPulo(agora);
-                    }
+                    criarParticulas(dino.x + 18, CHAO_Y, 'rgba(255,255,255,0.45)', 4, -1);
+                    if (agora < dino.bufferPuloAte) executarPulo(agora);
                 }
             }
 
-            // Spawns de obstáculos
             timerSpawnObs -= dt;
             if (timerSpawnObs <= 0) {
                 spawnObstaculo();
@@ -1703,7 +1688,6 @@
                 timerSpawnObs = minGap + Math.random() * 0.58;
             }
 
-            // Meteoros (modo Meteoros)
             if (cfg.modo === 'meteoros') {
                 timerSpawnMeteoro -= dt;
                 if (timerSpawnMeteoro <= 0) {
@@ -1712,7 +1696,6 @@
                 }
             }
 
-            // Power-Ups (modo Caos)
             if (cfg.modo === 'caos') {
                 timerSpawnPu -= dt;
                 if (timerSpawnPu <= 0) {
@@ -1721,13 +1704,11 @@
                 }
             }
 
-            const hbDino = getDinoHitbox();
+            const hbDino = atualizarDinoHitbox();
 
-            // Atualiza obstáculos
             for (let i = obstaculos.length - 1; i >= 0; i--) {
                 const o = obstaculos[i];
-                const extraVel = o.tipo === 'ptero' ? 1.1 : 1;
-                o.x -= velEfetiva * extraVel * dt;
+                o.x -= velEfetiva * (o.tipo === 'ptero' ? 1.1 : 1) * dt;
                 if (o.tipo === 'ptero') o.asaFase += dt * 13;
 
                 if (o.x + o.w < -40) {
@@ -1735,18 +1716,19 @@
                     continue;
                 }
 
-                const hbObs = o.tipo === 'cacto'
-                    ? { x: o.x + 5, y: o.y - o.h + 6, w: o.w - 10, h: o.h - 6 }
-                    : { x: o.x + 7, y: o.y - o.h + 6, w: o.w - 14, h: o.h - 12 };
+                if (o.tipo === 'cacto') {
+                    hbTemp.x = o.x + 5; hbTemp.y = o.y - o.h + 6; hbTemp.w = o.w - 10; hbTemp.h = o.h - 6;
+                } else {
+                    hbTemp.x = o.x + 7; hbTemp.y = o.y - o.h + 6; hbTemp.w = o.w - 14; hbTemp.h = o.h - 12;
+                }
 
-                if (retangulosColidem(hbDino, hbObs)) {
+                if (retangulosColidem(hbDino, hbTemp)) {
                     sofrerDano(agora, o.x, o.y - o.h / 2);
                     if (!rodando) return;
                     obstaculos.splice(i, 1);
                 }
             }
 
-            // Atualiza Meteoros
             for (let i = meteoros.length - 1; i >= 0; i--) {
                 const m = meteoros[i];
                 if (!m.caindo) {
@@ -1762,33 +1744,29 @@
 
                 m.x += m.vx * dt;
                 m.y += m.vy * dt;
-                if (Math.random() < 0.6) {
+                if (!cfg.desempenho && particulas.length < 24 && Math.random() < 0.35) {
                     particulas.push({
-                        x: m.x + 8,
-                        y: m.y - 8,
-                        vx: 40 + Math.random() * 40,
-                        vy: -40 - Math.random() * 40,
-                        r: 2.5 + Math.random() * 2.5,
-                        vida: 0.7,
-                        cor: Math.random() < 0.5 ? '#ff2557' : '#f5b942'
+                        x: m.x + 8, y: m.y - 8,
+                        vx: 40 + Math.random() * 40, vy: -40 - Math.random() * 40,
+                        r: 2.5, vida: 0.65, cor: Math.random() < 0.5 ? '#ff2557' : '#f5b942'
                     });
                 }
 
                 if (m.y >= CHAO_Y - 6) {
-                    criarParticulas(m.x, CHAO_Y, '#ff2557', 16, 0);
+                    criarParticulas(m.x, CHAO_Y, '#ff2557', 10, 0);
                     meteoros.splice(i, 1);
                     continue;
                 }
 
-                const hbMet = { x: m.x - m.r * 0.75, y: m.y - m.r * 0.75, w: m.r * 1.5, h: m.r * 1.5 };
-                if (retangulosColidem(hbDino, hbMet)) {
+                hbTemp.x = m.x - m.r * 0.75; hbTemp.y = m.y - m.r * 0.75;
+                hbTemp.w = m.r * 1.5; hbTemp.h = m.r * 1.5;
+                if (retangulosColidem(hbDino, hbTemp)) {
                     sofrerDano(agora, m.x, m.y);
                     if (!rodando) return;
                     meteoros.splice(i, 1);
                 }
             }
 
-            // Atualiza Power-Ups
             for (let i = powerUps.length - 1; i >= 0; i--) {
                 const pu = powerUps[i];
                 pu.x -= velEfetiva * dt;
@@ -1799,104 +1777,93 @@
                 }
 
                 const py = pu.y + Math.sin(pu.fase) * 6;
-                const hbPu = { x: pu.x - pu.r, y: py - pu.r, w: pu.r * 2, h: pu.r * 2 };
-                if (retangulosColidem(hbDino, hbPu)) {
+                hbTemp.x = pu.x - pu.r; hbTemp.y = py - pu.r; hbTemp.w = pu.r * 2; hbTemp.h = pu.r * 2;
+                if (retangulosColidem(hbDino, hbTemp)) {
                     powerUps.splice(i, 1);
                     tocarSom('powerup');
-                    navigator.vibrate?.([14, 18, 18]);
 
                     if (pu.tipo === 'escudo') {
                         dino.temEscudo = true;
                         pillEscudo.classList.add('visivel');
-                        criarParticulas(pu.x, py, '#f5b942', 16, 0);
+                        criarParticulas(pu.x, py, '#f5b942', 10, 0);
                         criarTexto(pu.x, py - 14, 'ESCUDO!', '#fde047');
                     } else if (pu.tipo === 'gelo') {
                         geloAte = agora + 5000;
-                        criarParticulas(pu.x, py, '#22d3ee', 16, 0);
+                        criarParticulas(pu.x, py, '#22d3ee', 10, 0);
                         criarTexto(pu.x, py - 14, 'CÂMERA LENTA!', '#67e8f9');
                     } else if (pu.tipo === 'moeda') {
                         pontosFloat += 150;
                         pontos = Math.floor(pontosFloat);
                         atualizarPlacar();
-                        criarParticulas(pu.x, py, '#f5b942', 18, 0);
+                        criarParticulas(pu.x, py, '#f5b942', 12, 0);
                         criarTexto(pu.x, py - 14, '+150 PTS!', '#fde047');
                     }
                 }
             }
 
-            // Partículas e Textos
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
                 p.vy += 420 * dt;
-                p.vida -= dt * 1.9;
+                p.vida -= dt * 2.1;
                 if (p.vida <= 0) particulas.splice(i, 1);
             }
 
             for (let i = textos.length - 1; i >= 0; i--) {
                 const t = textos[i];
                 t.y -= 48 * dt;
-                t.vida -= dt * 1.15;
+                t.vida -= dt * 1.2;
                 if (t.vida <= 0) textos.splice(i, 1);
             }
         }
 
         function desenharCoroaDino(x, y) {
-            ctx.save();
-            ctx.translate(x, y);
             ctx.fillStyle = '#f5b942';
             ctx.strokeStyle = '#78350f';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
-            ctx.moveTo(-9, 0);
-            ctx.lineTo(-7, -10);
-            ctx.lineTo(-2.5, -5);
-            ctx.lineTo(0, -12);
-            ctx.lineTo(2.5, -5);
-            ctx.lineTo(7, -10);
-            ctx.lineTo(9, 0);
+            ctx.moveTo(x - 9, y);
+            ctx.lineTo(x - 7, y - 10);
+            ctx.lineTo(x - 2.5, y - 5);
+            ctx.lineTo(x, y - 12);
+            ctx.lineTo(x + 2.5, y - 5);
+            ctx.lineTo(x + 7, y - 10);
+            ctx.lineTo(x + 9, y);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            ctx.restore();
         }
 
         function desenharDino(agora) {
             const skin = SKINS[cfg.skin] || SKINS.crimson;
-            const piscandoInvuln = agora < dino.invulnAte && Math.floor(agora / 70) % 2 === 0;
-            if (piscandoInvuln) return;
+            if (agora < dino.invulnAte && Math.floor(agora / 70) % 2 === 0) return;
 
             const agachado = dino.agachado && dino.noChao;
             const x = dino.x;
             const y = dino.y;
+            const passo = Math.sin(dino.passoAnim);
 
-            ctx.save();
-            ctx.shadowBlur = 14;
-            ctx.shadowColor = skin.glow;
+            ctx.fillStyle = skin.aura;
+            ctx.beginPath();
+            ctx.ellipse(x + 24, y - (agachado ? 15 : 26), agachado ? 36 : 27, agachado ? 19 : 30, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-            // Aura do Escudo
             if (dino.temEscudo) {
-                ctx.save();
                 ctx.strokeStyle = '#f5b942';
-                ctx.fillStyle = 'rgba(245, 185, 66, 0.12)';
+                ctx.fillStyle = 'rgba(245, 185, 66, 0.14)';
                 ctx.lineWidth = 2.2;
                 ctx.beginPath();
-                ctx.ellipse(x + 26, y - (agachado ? 16 : 27), agachado ? 37 : 31, agachado ? 22 : 33, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + 26, y - (agachado ? 16 : 27), agachado ? 38 : 32, agachado ? 22 : 34, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
-                ctx.restore();
             }
 
             ctx.fillStyle = skin.body;
             ctx.strokeStyle = skin.outline;
             ctx.lineWidth = 1.8;
 
-            const passo = Math.sin(dino.passoAnim);
-
             if (agachado) {
-                // Dino agachado (horizontal, rápido)
-                // Cauda
                 ctx.beginPath();
                 ctx.moveTo(x - 10, y - 18);
                 ctx.lineTo(x + 6, y - 24);
@@ -1904,32 +1871,24 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Corpo alongado + Cabeça baixa
                 ctx.beginPath();
                 ctx.roundRect(x + 4, y - 28, 34, 20, 6);
                 ctx.roundRect(x + 32, y - 30, 26, 18, 6);
                 ctx.fill();
                 ctx.stroke();
 
-                // Barriga
                 ctx.fillStyle = skin.belly;
                 ctx.fillRect(x + 12, y - 14, 20, 5);
 
-                // Olho
                 ctx.fillStyle = skin.eye;
                 ctx.fillRect(x + 45, y - 25, 5, 5);
 
-                // Perninhas correndo
                 ctx.fillStyle = skin.body;
-                const p1 = passo > 0 ? 0 : -4;
-                const p2 = passo > 0 ? -4 : 0;
-                ctx.fillRect(x + 12, y - 9 + p1, 7, 9);
-                ctx.fillRect(x + 24, y - 9 + p2, 7, 9);
+                ctx.fillRect(x + 12, y - 9 + (passo > 0 ? 0 : -4), 7, 9);
+                ctx.fillRect(x + 24, y - 9 + (passo > 0 ? -4 : 0), 7, 9);
 
                 if (skin.coroa) desenharCoroaDino(x + 44, y - 31);
             } else {
-                // Dino em pé (estilizado Lucy's Arcade)
-                // Cauda
                 ctx.beginPath();
                 ctx.moveTo(x - 8, y - 26);
                 ctx.lineTo(x + 9, y - 30);
@@ -1937,33 +1896,27 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Corpo
                 ctx.beginPath();
                 ctx.roundRect(x + 6, y - 38, 24, 26, 7);
                 ctx.fill();
                 ctx.stroke();
 
-                // Barriga destaque
                 ctx.fillStyle = skin.belly;
                 ctx.beginPath();
                 ctx.roundRect(x + 20, y - 32, 8, 16, 4);
                 ctx.fill();
 
-                // Cabeça
                 ctx.fillStyle = skin.body;
                 ctx.beginPath();
                 ctx.roundRect(x + 16, y - 54, 28, 21, 6);
                 ctx.fill();
                 ctx.stroke();
 
-                // Bracinho
                 ctx.fillRect(x + 28, y - 27, 8, 4);
 
-                // Olho
                 ctx.fillStyle = skin.eye;
                 ctx.fillRect(x + 31, y - 49, 5.5, 5.5);
 
-                // Pernas animadas
                 ctx.fillStyle = skin.body;
                 const p1 = dino.noChao ? (passo > 0 ? 0 : -5) : -3;
                 const p2 = dino.noChao ? (passo > 0 ? -5 : 0) : -3;
@@ -1972,44 +1925,32 @@
 
                 if (skin.coroa) desenharCoroaDino(x + 29, y - 55);
             }
-
-            ctx.restore();
         }
 
         function desenharCacto(o) {
-            ctx.save();
             const n = o.qtd || 1;
             const largUnit = o.w / n;
+            ctx.fillStyle = '#241122';
+            ctx.strokeStyle = '#ff2557';
+            ctx.lineWidth = 2;
 
             for (let i = 0; i < n; i++) {
                 const cx = o.x + i * largUnit + largUnit * 0.5;
                 const alt = i === 1 && n === 3 ? o.h : o.h * (i % 2 === 0 ? 0.96 : 0.82);
 
-                ctx.fillStyle = '#241122';
-                ctx.strokeStyle = '#ff2557';
-                ctx.lineWidth = 2;
-
-                // Tronco principal
                 ctx.beginPath();
                 ctx.roundRect(cx - 6, o.y - alt, 12, alt, 5);
                 ctx.fill();
                 ctx.stroke();
 
-                // Braço esquerdo
-                ctx.beginPath();
-                ctx.roundRect(cx - 14, o.y - alt * 0.65, 9, 6, 3);
-                ctx.roundRect(cx - 14, o.y - alt * 0.82, 5, alt * 0.22, 3);
-                ctx.fill();
-                ctx.stroke();
+                ctx.fillRect(cx - 14, o.y - alt * 0.65, 9, 6);
+                ctx.fillRect(cx - 14, o.y - alt * 0.82, 5, alt * 0.22);
+                ctx.strokeRect(cx - 14, o.y - alt * 0.82, 5, alt * 0.22);
 
-                // Braço direito
-                ctx.beginPath();
-                ctx.roundRect(cx + 5, o.y - alt * 0.52, 9, 6, 3);
-                ctx.roundRect(cx + 9, o.y - alt * 0.72, 5, alt * 0.24, 3);
-                ctx.fill();
-                ctx.stroke();
+                ctx.fillRect(cx + 5, o.y - alt * 0.52, 9, 6);
+                ctx.fillRect(cx + 9, o.y - alt * 0.72, 5, alt * 0.24);
+                ctx.strokeRect(cx + 9, o.y - alt * 0.72, 5, alt * 0.24);
             }
-            ctx.restore();
         }
 
         function desenharPtero(o) {
@@ -2017,14 +1958,10 @@
             const x = o.x;
             const y = o.y - o.h / 2;
 
-            ctx.save();
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = 'rgba(245, 185, 66, 0.45)';
             ctx.fillStyle = '#f5b942';
             ctx.strokeStyle = '#78350f';
             ctx.lineWidth = 1.6;
 
-            // Bico e corpo
             ctx.beginPath();
             ctx.moveTo(x, y);
             ctx.lineTo(x + 16, y - 6);
@@ -2035,7 +1972,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Asa batendo
             ctx.fillStyle = '#ff2557';
             ctx.beginPath();
             if (asaUp) {
@@ -2050,60 +1986,43 @@
             ctx.closePath();
             ctx.fill();
 
-            // Olhinho
             ctx.fillStyle = '#09080f';
             ctx.fillRect(x + 12, y - 3, 3.5, 3.5);
-            ctx.restore();
         }
 
         function desenhar(agora) {
             const eclipse = Math.floor(pontos / 500) % 2 === 1;
             const congelado = agora < geloAte;
 
-            // 1. Céu com gradiente (Lua Normal / Lua de Sangue / Gelo)
-            const grad = ctx.createLinearGradient(0, 0, 0, CHAO_Y);
-            if (congelado) {
-                grad.addColorStop(0, '#071422');
-                grad.addColorStop(1, '#10253a');
-            } else if (eclipse) {
-                grad.addColorStop(0, '#1e0610');
-                grad.addColorStop(1, '#360b1d');
-            } else {
-                grad.addColorStop(0, '#090711');
-                grad.addColorStop(1, '#171024');
-            }
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = congelado ? gradGelo : (eclipse ? gradEclipse : gradNormal);
+            ctx.fillRect(0, 0, W, CHAO_Y);
 
-            // Estrelas
-            for (const est of estrelas) {
-                const alpha = 0.35 + Math.abs(Math.sin(agora * 0.002 + est.fase)) * 0.65;
-                ctx.fillStyle = `rgba(255, 245, 247, ${alpha})`;
-                ctx.beginPath();
-                ctx.arc(est.x, est.y, est.r, 0, Math.PI * 2);
-                ctx.fill();
+            ctx.fillStyle = 'rgba(255, 245, 247, 0.72)';
+            for (let i = 0; i < estrelas.length; i++) {
+                const est = estrelas[i];
+                ctx.fillRect(est.x, est.y, est.r * 1.6, est.r * 1.6);
             }
 
-            // Lua / Lua de Sangue
-            ctx.save();
             const corLua = eclipse ? '#ff2557' : '#f5b942';
-            ctx.shadowBlur = 26;
-            ctx.shadowColor = corLua;
+            ctx.fillStyle = eclipse ? 'rgba(255, 37, 87, 0.16)' : 'rgba(245, 185, 66, 0.14)';
+            ctx.beginPath();
+            ctx.arc(W - 88, 76, 40, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.fillStyle = corLua;
             ctx.beginPath();
             ctx.arc(W - 88, 76, 26, 0, Math.PI * 2);
             ctx.fill();
             if (!eclipse) {
-                ctx.fillStyle = congelado ? '#0a192a' : '#0c0916';
+                ctx.fillStyle = congelado ? '#0a192a' : '#0d0917';
                 ctx.beginPath();
                 ctx.arc(W - 78, 71, 21, 0, Math.PI * 2);
                 ctx.fill();
             }
-            ctx.restore();
 
-            // Montanhas parallax
-            ctx.fillStyle = eclipse ? 'rgba(65, 14, 34, 0.55)' : 'rgba(28, 19, 42, 0.65)';
-            for (const m of montanhas) {
+            ctx.fillStyle = eclipse ? 'rgba(65, 14, 34, 0.58)' : 'rgba(28, 19, 42, 0.68)';
+            for (let i = 0; i < montanhas.length; i++) {
+                const m = montanhas[i];
                 ctx.beginPath();
                 ctx.moveTo(m.x, CHAO_Y);
                 ctx.lineTo(m.x + m.larg * 0.5, CHAO_Y - m.alt);
@@ -2112,41 +2031,30 @@
                 ctx.fill();
             }
 
-            // Marca d'água discreta
-            ctx.save();
             ctx.fillStyle = 'rgba(255, 37, 87, 0.05)';
             ctx.font = '900 44px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText("LUCY'S ARCADE", W / 2, 185);
-            ctx.restore();
 
-            // 2. Pista / Chão neon
             ctx.fillStyle = '#0e0a15';
             ctx.fillRect(0, CHAO_Y, W, H - CHAO_Y);
 
-            ctx.save();
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = congelado ? '#22d3ee' : '#ff2557';
-            ctx.strokeStyle = congelado ? '#22d3ee' : '#ff2557';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(0, CHAO_Y);
-            ctx.lineTo(W, CHAO_Y);
-            ctx.stroke();
-            ctx.restore();
+            ctx.fillStyle = congelado ? 'rgba(34, 211, 238, 0.22)' : 'rgba(255, 37, 87, 0.22)';
+            ctx.fillRect(0, CHAO_Y - 3, W, 6);
 
-            // Traços de velocidade no chão
+            ctx.fillStyle = congelado ? '#22d3ee' : '#ff2557';
+            ctx.fillRect(0, CHAO_Y - 1, W, 2.5);
+
             ctx.fillStyle = 'rgba(245, 185, 66, 0.25)';
             for (let gx = -chaoOffset; gx < W + 48; gx += 48) {
                 ctx.fillRect(gx, CHAO_Y + 12, 18, 3);
                 ctx.fillRect(gx + 26, CHAO_Y + 26, 9, 2.5);
             }
 
-            // 3. Meteoros (mira + queda)
-            for (const m of meteoros) {
+            for (let i = 0; i < meteoros.length; i++) {
+                const m = meteoros[i];
                 if (!m.caindo) {
                     const pisca = 0.4 + Math.abs(Math.sin(agora * 0.02)) * 0.6;
-                    ctx.save();
                     ctx.strokeStyle = `rgba(255, 37, 87, ${pisca})`;
                     ctx.lineWidth = 2;
                     ctx.setLineDash([6, 5]);
@@ -2154,16 +2062,18 @@
                     ctx.moveTo(m.alvoX + 150, 0);
                     ctx.lineTo(m.alvoX, CHAO_Y);
                     ctx.stroke();
+                    ctx.setLineDash([]);
 
                     ctx.fillStyle = `rgba(255, 37, 87, ${pisca})`;
                     ctx.beginPath();
                     ctx.arc(m.alvoX, CHAO_Y - 5, 9, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.restore();
                 } else {
-                    ctx.save();
-                    ctx.shadowBlur = 18;
-                    ctx.shadowColor = '#ff2557';
+                    ctx.fillStyle = 'rgba(255, 37, 87, 0.25)';
+                    ctx.beginPath();
+                    ctx.arc(m.x, m.y, m.r + 7, 0, Math.PI * 2);
+                    ctx.fill();
+
                     ctx.fillStyle = '#ff2557';
                     ctx.beginPath();
                     ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
@@ -2173,20 +2083,21 @@
                     ctx.beginPath();
                     ctx.arc(m.x - 3, m.y + 3, m.r * 0.55, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.restore();
                 }
             }
 
-            // 4. Power-Ups (Modo Caos)
-            for (const pu of powerUps) {
+            for (let i = 0; i < powerUps.length; i++) {
+                const pu = powerUps[i];
                 const py = pu.y + Math.sin(pu.fase) * 6;
                 const cor = pu.tipo === 'gelo' ? '#22d3ee' : pu.tipo === 'escudo' ? '#f5b942' : '#fde047';
                 const sym = pu.tipo === 'gelo' ? '❄' : pu.tipo === 'escudo' ? '🛡' : '★';
 
-                ctx.save();
-                ctx.shadowBlur = 16;
-                ctx.shadowColor = cor;
-                ctx.fillStyle = 'rgba(15, 11, 22, 0.92)';
+                ctx.fillStyle = pu.tipo === 'gelo' ? 'rgba(34,211,238,0.2)' : 'rgba(245,185,66,0.2)';
+                ctx.beginPath();
+                ctx.arc(pu.x, py, pu.r + 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(15, 11, 22, 0.94)';
                 ctx.strokeStyle = cor;
                 ctx.lineWidth = 2.4;
                 ctx.beginPath();
@@ -2199,32 +2110,33 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(sym, pu.x, py + 1);
-                ctx.restore();
             }
 
-            // 5. Obstáculos
-            for (const o of obstaculos) {
+            for (let i = 0; i < obstaculos.length; i++) {
+                const o = obstaculos[i];
                 if (o.tipo === 'cacto') desenharCacto(o);
                 else desenharPtero(o);
             }
 
-            // 6. Dino
             desenharDino(agora);
 
-            // 7. Partículas e Textos
-            for (const p of particulas) {
+            for (let i = 0; i < particulas.length; i++) {
+                const p = particulas[i];
                 ctx.globalAlpha = Math.max(0, p.vida);
                 ctx.fillStyle = p.cor;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r * p.vida, 0, Math.PI * 2);
-                ctx.fill();
+                const tam = p.r * p.vida * 2;
+                ctx.fillRect(p.x - tam * 0.5, p.y - tam * 0.5, tam, tam);
             }
-            for (const t of textos) {
-                ctx.globalAlpha = Math.max(0, t.vida);
-                ctx.fillStyle = t.cor;
+            if (textos.length > 0) {
                 ctx.font = '900 18px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(t.txt, t.x, t.y);
+                ctx.textBaseline = 'alphabetic';
+                for (let i = 0; i < textos.length; i++) {
+                    const t = textos[i];
+                    ctx.globalAlpha = Math.max(0, t.vida);
+                    ctx.fillStyle = t.cor;
+                    ctx.fillText(t.txt, t.x, t.y);
+                }
             }
             ctx.globalAlpha = 1;
         }
@@ -2240,7 +2152,6 @@
             requestAnimationFrame(loop);
         }
 
-        // --- AÇÕES PRINCIPAIS ---
         function iniciarPartida() {
             reiniciarEstado();
             rodando = true;
@@ -2257,6 +2168,7 @@
 
             if (pausado) {
                 dino.agachado = false;
+                salvarRecordesAgora();
                 ovBadge.textContent = `PAUSADO • ${MODOS[cfg.modo].tag}`;
                 ovTitulo.textContent = 'Pausa';
                 ovResumo.classList.remove('visivel');
@@ -2275,7 +2187,6 @@
         btnIniciar.addEventListener('click', iniciarPartida);
         btnPausa.addEventListener('click', () => alternarPausa());
 
-        // Seletor de Modos
         document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (!MODOS[btn.dataset.modo]) return;
@@ -2286,7 +2197,6 @@
             });
         });
 
-        // Copiar Placar na moldura da Lucy
         btnCopiarPlacar.addEventListener('click', async () => {
             const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
             const recModo = recordes[cfg.modo] || 0;
@@ -2326,7 +2236,6 @@
             setTimeout(() => { btnCopiarPlacar.textContent = 'Copiar Placar'; }, 2200);
         });
 
-        // --- MODAL CONFIG ---
         function abrirConfig() {
             if (rodando && !pausado) alternarPausa(true);
             modalBackdrop.classList.add('visivel');
@@ -2378,7 +2287,12 @@
             if (cfg.som) tocarSom('pulo');
         });
 
-        // --- EDITOR LIVRE DE POSIÇÕES DOS BOTÕES ---
+        document.getElementById('rowDesempenho').addEventListener('click', () => {
+            cfg.desempenho = !cfg.desempenho;
+            salvarConfig();
+            aplicarHud();
+        });
+
         let moverJuntos = false;
 
         function atualizarModoMover() {
@@ -2475,7 +2389,6 @@
             window.addEventListener('mouseup', finalizar);
         }
 
-        // --- CONTROLES DE PULO & AGACHAR ---
         configurarArraste(btnJump, 'jump');
         configurarArraste(btnDuck, 'duck');
 
@@ -2512,7 +2425,6 @@
         btnDuck.addEventListener('mouseup', soltarDuck);
         btnDuck.addEventListener('mouseleave', soltarDuck);
 
-        // Toque/Swipe direto na arena
         let toqueStartY = 0;
         let deslizandoBaixo = false;
 
@@ -2539,7 +2451,6 @@
             }
         });
 
-        // Teclado (WhatsApp Web)
         window.addEventListener('keydown', (e) => {
             if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w') {
                 e.preventDefault();
@@ -2557,7 +2468,6 @@
             if (e.key === 'ArrowDown' || e.key === 's') definirAgachar(false);
         });
 
-        // Inicialização
         iniciarCenario();
         aplicarHud();
         reiniciarEstado();
