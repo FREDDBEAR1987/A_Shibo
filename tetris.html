@@ -7,12 +7,16 @@
     <style>
         :root {
             --bg-deep: #07060a;
-            --bg-panel: rgba(18, 13, 22, 0.92);
-            --crimson: #ff2557;
-            --crimson-dark: #9f1239;
-            --crimson-glow: rgba(255, 37, 87, 0.38);
-            --gold: #f5b942;
-            --cyan: #22d3ee;
+            --bg-panel: rgba(20, 13, 24, 0.92);
+            --bg-modal: #140d18;
+            --accent: #ff2557;
+            --accent-dark: #9f1239;
+            --accent-soft: #ff8aa5;
+            --accent-rgb: 255, 37, 87;
+            --accent-2: #f5b942;
+            --accent-2-soft: #fde047;
+            --accent-2-rgb: 245, 185, 66;
+            --accent-3: #38bdf8;
             --ink: #fff5f7;
             --muted: #a194a8;
             --border: rgba(255, 255, 255, 0.11);
@@ -34,8 +38,8 @@
             overflow: hidden;
             overscroll-behavior: none;
             background:
-                radial-gradient(circle at 50% -10%, rgba(255, 37, 87, 0.22), transparent 55%),
-                radial-gradient(circle at 85% 95%, rgba(245, 185, 66, 0.10), transparent 45%),
+                radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.26), transparent 56%),
+                radial-gradient(circle at 85% 95%, rgba(var(--accent-2-rgb), 0.14), transparent 48%),
                 var(--bg-deep);
             color: var(--ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -47,11 +51,37 @@
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(rgba(255, 37, 87, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 37, 87, 0.03) 1px, transparent 1px);
+                linear-gradient(rgba(var(--accent-rgb), 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), 0.045) 1px, transparent 1px);
             background-size: 26px 26px;
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* CAMADA DE FUNDO RGB NEON ANIMADA NA GPU */
+        .bg-rgb-layer {
+            position: fixed;
+            inset: -35%;
+            z-index: 0;
+            pointer-events: none;
+            display: none;
+            opacity: 0.42;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255, 37, 87, 0.72), transparent 46%),
+                radial-gradient(circle at 75% 30%, rgba(34, 211, 238, 0.68), transparent 46%),
+                radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.72), transparent 48%);
+            animation: rgbSpin 14s linear infinite;
+            will-change: transform, filter;
+        }
+
+        body.modo-rgb .bg-rgb-layer {
+            display: block;
+        }
+
+        @keyframes rgbSpin {
+            0%   { transform: rotate(0deg) scale(1.05); filter: hue-rotate(0deg); }
+            50%  { transform: rotate(180deg) scale(1.12); filter: hue-rotate(180deg); }
+            100% { transform: rotate(360deg) scale(1.05); filter: hue-rotate(360deg); }
         }
 
         .app {
@@ -81,8 +111,8 @@
             justify-content: space-between;
             gap: 8px;
             background: var(--bg-panel);
-            border: 1px solid rgba(255, 37, 87, 0.25);
-            border-left: 3px solid var(--crimson);
+            border: 1px solid rgba(var(--accent-rgb), 0.32);
+            border-left: 3px solid var(--accent);
             padding: 6px 10px;
             clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -99,19 +129,19 @@
             width: 32px;
             height: 32px;
             flex-shrink: 0;
-            background: linear-gradient(145deg, var(--crimson), #7f1d1d);
-            border: 1px solid rgba(245, 185, 66, 0.55);
+            background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(var(--accent-2-rgb), 0.55);
             clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 14px var(--crimson-glow);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.42);
         }
 
         .emblema svg {
             width: 18px;
             height: 18px;
-            fill: var(--gold);
+            fill: var(--accent-2);
         }
 
         .titulo-wrap {
@@ -138,7 +168,7 @@
             font-weight: 900;
             letter-spacing: 0.7px;
             color: #14090d;
-            background: linear-gradient(135deg, var(--gold), #fde047);
+            background: linear-gradient(135deg, var(--accent-2), var(--accent-2-soft));
             padding: 2px 6px;
             border-radius: 3px;
             text-transform: uppercase;
@@ -155,7 +185,7 @@
             margin-top: 1px;
         }
 
-        .subtitulo strong { color: #ff8aa5; }
+        .subtitulo strong { color: var(--accent-soft); }
 
         .acoes-topo {
             display: flex;
@@ -189,8 +219,8 @@
 
         .btn-icone:active {
             transform: scale(0.92);
-            border-color: var(--crimson);
-            background: rgba(255, 37, 87, 0.2);
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.2);
         }
 
         .hud-placar {
@@ -208,18 +238,18 @@
         }
 
         .stat-box.destaque {
-            border-color: rgba(255, 37, 87, 0.35);
-            background: linear-gradient(180deg, rgba(255, 37, 87, 0.12), rgba(18, 13, 22, 0.92));
+            border-color: rgba(var(--accent-rgb), 0.42);
+            background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.16), var(--bg-panel));
         }
 
         .stat-box.alerta {
-            border-color: rgba(255, 37, 87, 0.85);
+            border-color: rgba(var(--accent-rgb), 0.9);
             animation: piscarBox 0.7s infinite alternate;
         }
 
         @keyframes piscarBox {
-            from { background: rgba(255, 37, 87, 0.12); }
-            to { background: rgba(255, 37, 87, 0.34); }
+            from { background: rgba(var(--accent-rgb), 0.12); }
+            to { background: rgba(var(--accent-rgb), 0.36); }
         }
 
         .stat-label {
@@ -237,17 +267,17 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .stat-val.crimson { color: #ff4d79; }
-        .stat-val.gold { color: var(--gold); }
-        .stat-val.cyan { color: #38bdf8; }
+        .stat-val.prim { color: var(--accent-soft); }
+        .stat-val.sec { color: var(--accent-2); }
+        .stat-val.terc { color: var(--accent-3); }
 
-        /* ARENA TETRIS (TABULEIRO + PAINEL HOLD/NEXT INTEGRADO) */
+        /* ARENA TETRIS */
         .arena-shell {
             position: relative;
             height: min(55dvh, 456px);
             width: min(92vw, calc(min(55dvh, 456px) * 0.785));
             padding: 6px;
-            background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.32), rgba(10, 9, 16, 0.96) 38%, rgba(var(--accent-2-rgb), 0.24));
             border-radius: 14px;
             box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
             touch-action: none;
@@ -267,14 +297,12 @@
             pointer-events: none;
             z-index: 8;
         }
-        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--crimson); border-left: 2.5px solid var(--crimson); border-top-left-radius: 6px; }
-        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--gold); border-right: 2.5px solid var(--gold); border-top-right-radius: 6px; }
-        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--gold); border-left: 2.5px solid var(--gold); border-bottom-left-radius: 6px; }
-        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
+        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--accent); border-left: 2.5px solid var(--accent); border-top-left-radius: 6px; }
+        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--accent-2); border-right: 2.5px solid var(--accent-2); border-top-right-radius: 6px; }
+        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--accent-2); border-left: 2.5px solid var(--accent-2); border-bottom-left-radius: 6px; }
+        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--accent); border-right: 2.5px solid var(--accent); border-bottom-right-radius: 6px; }
 
-        .arena-shell.treme {
-            animation: tremer 0.24s ease;
-        }
+        .arena-shell.treme { animation: tremer 0.24s ease; }
 
         @keyframes tremer {
             0%, 100% { transform: translate(0, 0); }
@@ -288,7 +316,7 @@
             height: 100%;
             display: block;
             border-radius: 9px;
-            background: #09080f;
+            background: var(--bg-deep);
             border: 1px solid rgba(255, 255, 255, 0.08);
             touch-action: none;
             will-change: transform;
@@ -325,9 +353,9 @@
             font-weight: 900;
             letter-spacing: 1.2px;
             text-transform: uppercase;
-            color: var(--gold);
-            background: rgba(245, 185, 66, 0.12);
-            border: 1px solid rgba(245, 185, 66, 0.35);
+            color: var(--accent-2);
+            background: rgba(var(--accent-2-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-2-rgb), 0.35);
             padding: 2px 7px;
             border-radius: 4px;
             flex-shrink: 0;
@@ -371,7 +399,7 @@
         .ov-mini strong {
             font-size: 0.84rem;
             font-weight: 900;
-            color: var(--gold);
+            color: var(--accent-2);
         }
 
         .seletor-modos {
@@ -404,8 +432,8 @@
         }
 
         .btn-modo.ativo {
-            background: rgba(255, 37, 87, 0.22);
-            border-color: var(--crimson);
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
             color: #fff;
         }
 
@@ -434,8 +462,8 @@
         .btn-principal {
             width: 100%;
             max-width: 224px;
-            background: linear-gradient(135deg, var(--crimson), #b91c48);
-            border: 1px solid rgba(255, 150, 175, 0.45);
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
             color: #fff;
             font-size: 0.78rem;
             font-weight: 900;
@@ -469,9 +497,9 @@
         }
 
         .btn-sec.gold {
-            border-color: rgba(245, 185, 66, 0.45);
-            color: #fde047;
-            background: rgba(245, 185, 66, 0.1);
+            border-color: rgba(var(--accent-2-rgb), 0.45);
+            color: var(--accent-2-soft);
+            background: rgba(var(--accent-2-rgb), 0.12);
         }
 
         /* CAMADA DE CONTROLES FLUTUANTES */
@@ -494,8 +522,8 @@
             width: calc(56px * var(--hud-scale, 1));
             height: calc(56px * var(--hud-scale, 1));
             transform: translate(-50%, -50%);
-            background: linear-gradient(160deg, rgba(30, 22, 36, 0.94), rgba(13, 10, 18, 0.96));
-            border: 1.5px solid rgba(255, 37, 87, 0.36);
+            background: linear-gradient(160deg, var(--bg-panel), rgba(10, 9, 16, 0.96));
+            border: 1.5px solid rgba(var(--accent-rgb), 0.44);
             color: var(--ink);
             border-radius: 14px;
             display: flex;
@@ -513,11 +541,11 @@
             width: calc(64px * var(--hud-scale, 1));
             height: calc(64px * var(--hud-scale, 1));
             border-radius: 50%;
-            border-color: rgba(245, 185, 66, 0.58);
+            border-color: rgba(var(--accent-2-rgb), 0.6);
         }
 
         .btn-ctrl.drop-btn {
-            border-color: rgba(34, 211, 238, 0.45);
+            border-color: rgba(56, 189, 248, 0.5);
         }
 
         .btn-ctrl svg {
@@ -541,15 +569,15 @@
         }
 
         .btn-ctrl.ativo {
-            background: linear-gradient(160deg, var(--crimson), #9f1239);
-            border-color: var(--gold);
+            background: linear-gradient(160deg, var(--accent), var(--accent-dark));
+            border-color: var(--accent-2);
             transform: translate(-50%, -50%) scale(0.91);
         }
 
         /* EDITOR DE HUD */
         .editando-hud .btn-ctrl {
-            border: 2px dashed var(--gold) !important;
-            background: rgba(245, 185, 66, 0.16) !important;
+            border: 2px dashed var(--accent-2) !important;
+            background: rgba(var(--accent-2-rgb), 0.18) !important;
             cursor: grab;
         }
 
@@ -566,7 +594,7 @@
             transform: translateX(-50%);
             width: min(94vw, 436px);
             background: rgba(14, 10, 18, 0.97);
-            border: 1.5px solid var(--gold);
+            border: 1.5px solid var(--accent-2);
             border-radius: 12px;
             padding: 10px 12px;
             z-index: 50;
@@ -580,7 +608,7 @@
         .barra-editor-titulo {
             font-size: 0.78rem;
             font-weight: 800;
-            color: var(--gold);
+            color: var(--accent-2);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -605,43 +633,42 @@
         }
 
         .btn-ed.ativo {
-            background: rgba(245, 185, 66, 0.2);
-            border-color: var(--gold);
-            color: #fde047;
+            background: rgba(var(--accent-2-rgb), 0.22);
+            border-color: var(--accent-2);
+            color: var(--accent-2-soft);
         }
 
         .btn-ed.salvar {
-            background: linear-gradient(135deg, var(--crimson), #b91c48);
-            border-color: rgba(255, 160, 185, 0.5);
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border-color: rgba(255, 255, 255, 0.3);
         }
 
-        /* MODAL CONFIG */
+        /* MODAL CONFIG COM RODAPÉ FIXO "SALVAR ALTERAÇÕES" */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.85);
+            background: rgba(4, 3, 8, 0.82);
             z-index: 60;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 14px;
+            padding: 12px;
         }
 
         .modal-backdrop.visivel { display: flex; }
 
         .modal {
             width: 100%;
-            max-width: 400px;
+            max-width: 406px;
             max-height: 88dvh;
-            overflow-y: auto;
-            background: #120d16;
-            border: 1px solid rgba(255, 37, 87, 0.35);
-            border-top: 3px solid var(--crimson);
+            background: var(--bg-modal);
+            border: 1px solid rgba(var(--accent-rgb), 0.42);
+            border-top: 3px solid var(--accent);
             border-radius: 14px;
-            padding: 15px;
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78);
         }
 
         .modal-header {
@@ -649,11 +676,12 @@
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
+            padding: 12px 14px;
+            flex-shrink: 0;
         }
 
         .modal-header h3 {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 900;
             letter-spacing: 0.7px;
             text-transform: uppercase;
@@ -669,6 +697,57 @@
             cursor: pointer;
         }
 
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            touch-action: pan-y;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            padding: 11px 14px;
+            border-top: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+
+        .btn-cancelar-cfg {
+            flex: 0.8;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 10px 8px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .btn-salvar-cfg {
+            flex: 1.5;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 10px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.35);
+        }
+
+        .btn-salvar-cfg:active,
+        .btn-cancelar-cfg:active {
+            transform: scale(0.96);
+        }
+
         .grupo-cfg {
             display: flex;
             flex-direction: column;
@@ -676,10 +755,10 @@
         }
 
         .grupo-cfg-label {
-            font-size: 0.66rem;
+            font-size: 0.65rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: var(--gold);
+            color: var(--accent-2);
             font-weight: 900;
         }
 
@@ -695,27 +774,49 @@
             color: #e2d9e8;
             border-radius: 9px;
             padding: 8px 7px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-align: center;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .chip.selecionado {
-            background: rgba(255, 37, 87, 0.2);
-            border-color: var(--crimson);
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
             color: #fff;
         }
 
+        .chip.rgb-destaque {
+            grid-column: span 2;
+            background: linear-gradient(90deg, rgba(255, 37, 87, 0.18), rgba(34, 211, 238, 0.18), rgba(192, 132, 252, 0.18));
+            border-color: rgba(255, 255, 255, 0.24);
+            font-weight: 900;
+        }
+
+        .chip.rgb-destaque.selecionado {
+            border-color: var(--accent);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+        }
+
         .dot-skin {
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .dot-rgb {
+            background: conic-gradient(#ff2557, #f5b942, #4ade80, #22d3ee, #c084fc, #ff2557);
+            animation: spinDot 3s linear infinite;
+        }
+
+        @keyframes spinDot {
+            to { transform: rotate(360deg); }
         }
 
         .slider-linha {
@@ -734,7 +835,7 @@
 
         input[type="range"] {
             width: 100%;
-            accent-color: var(--crimson);
+            accent-color: var(--accent);
             height: 6px;
         }
 
@@ -746,7 +847,7 @@
             border: 1px solid var(--border);
             border-radius: 9px;
             padding: 9px 11px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -760,7 +861,7 @@
             transition: background 0.2s ease;
         }
 
-        .switch.on { background: var(--crimson); }
+        .switch.on { background: var(--accent); }
 
         .switch::after {
             content: '';
@@ -778,16 +879,41 @@
 
         .btn-destaque-hud {
             width: 100%;
-            background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(255, 37, 87, 0.28));
-            border: 1.5px solid var(--gold);
-            color: #fef08a;
-            font-size: 0.8rem;
+            background: linear-gradient(135deg, rgba(var(--accent-2-rgb), 0.22), rgba(var(--accent-rgb), 0.28));
+            border: 1.5px solid var(--accent-2);
+            color: var(--accent-2-soft);
+            font-size: 0.78rem;
             font-weight: 900;
             letter-spacing: 0.5px;
             text-transform: uppercase;
             padding: 10px;
             border-radius: 9px;
             cursor: pointer;
+        }
+
+        .toast-salvo {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -24px);
+            background: rgba(14, 18, 28, 0.96);
+            border: 1.5px solid #4ade80;
+            color: #bbf7d0;
+            font-size: 0.76rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+        }
+
+        .toast-salvo.visivel {
+            opacity: 1;
+            transform: translate(-50%, 0);
         }
 
         .dica-rodape {
@@ -805,6 +931,9 @@
     </style>
 </head>
 <body>
+    <div class="bg-rgb-layer" aria-hidden="true"></div>
+    <div class="toast-salvo" id="toastSalvo">✅ Alterações salvas!</div>
+
     <div class="app">
         <div class="topo">
             <div class="barra-marca">
@@ -842,15 +971,15 @@
             <div class="hud-placar">
                 <div class="stat-box destaque">
                     <div class="stat-label">Pontos</div>
-                    <div class="stat-val crimson" id="elPontos">0</div>
+                    <div class="stat-val prim" id="elPontos">0</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Recorde</div>
-                    <div class="stat-val gold" id="elRecorde">0</div>
+                    <div class="stat-val sec" id="elRecorde">0</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Linhas</div>
-                    <div class="stat-val cyan" id="elLinhas">0</div>
+                    <div class="stat-val terc" id="elLinhas">0</div>
                 </div>
                 <div class="stat-box" id="boxQuartoStat">
                     <div class="stat-label" id="lblQuartoStat">Nível</div>
@@ -894,7 +1023,7 @@
                     <button class="btn-principal" id="btnIniciar">Iniciar Partida</button>
                     <div class="ov-linha-sec">
                         <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
-                        <button class="btn-sec" id="btnAbrirConfigOverlay">Skins & HUD</button>
+                        <button class="btn-sec" id="btnAbrirConfigOverlay">Temas & HUD</button>
                     </div>
                 </div>
             </div>
@@ -940,64 +1069,98 @@
         </div>
     </div>
 
-    <!-- MODAL CONFIG & SKINS -->
+    <!-- MODAL CONFIG COM RODAPÉ FIXO -->
     <div class="modal-backdrop" id="modalBackdrop">
         <div class="modal">
             <div class="modal-header">
-                <h3>Lucy's Arcade • Tetris</h3>
+                <h3>Tetris • Visual & HUD</h3>
                 <button class="btn-fechar" id="btnFecharModal">✕</button>
             </div>
 
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Tema dos Blocos</div>
-                <div class="grid-opcoes" id="gridSkins">
-                    <button class="chip" data-skin="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
-                    <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
-                    <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
-                    <button class="chip" data-skin="retro"><span class="dot-skin" style="background:#4ade80;"></span>Retrô Portátil</button>
-                </div>
-            </div>
-
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Layout dos Controles</div>
-                <div class="grid-opcoes" id="gridLayouts">
-                    <button class="chip" data-layout="padrao">Padrão (Dir/Ação)</button>
-                    <button class="chip" data-layout="invertido">Invertido (Canhoto)</button>
-                    <button class="chip" data-layout="console">Estilo Console</button>
-                    <button class="chip" data-layout="gestos">Só Gestos (Maior)</button>
-                </div>
-            </div>
-
-            <button class="btn-destaque-hud" id="btnEntrarEditor">Mover Botões Livremente na Tela</button>
-
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Aparência do HUD</div>
-                <div class="slider-linha">
-                    <div class="slider-topo">
-                        <span>Tamanho dos Botões</span>
-                        <span id="lblTamanho">100%</span>
+            <div class="modal-body">
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Paleta de Cores (Interface + Tabuleiro)</div>
+                    <div class="grid-opcoes" id="gridTemas">
+                        <button class="chip rgb-destaque" data-tema="rgb_neon"><span class="dot-skin dot-rgb"></span>🌈 RGB Neon Vivo (Muda Sozinho)</button>
+                        <button class="chip" data-tema="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
+                        <button class="chip" data-tema="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
+                        <button class="chip" data-tema="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
+                        <button class="chip" data-tema="retro"><span class="dot-skin" style="background:#4ade80;"></span>Esmeralda</button>
+                        <button class="chip" data-tema="sunset"><span class="dot-skin" style="background:#fb923c;"></span>Pôr do Sol</button>
+                        <button class="chip" data-tema="artico"><span class="dot-skin" style="background:#7dd3fc;"></span>Ártico Gelo</button>
+                        <button class="chip" data-tema="sakura"><span class="dot-skin" style="background:#f472b6;"></span>Sakura Neon</button>
+                        <button class="chip" data-tema="ouro"><span class="dot-skin" style="background:#facc15;"></span>Ouro Imperial</button>
+                        <button class="chip" data-tema="plasma"><span class="dot-skin" style="background:#a3e635;"></span>Plasma Tóxico</button>
                     </div>
-                    <input type="range" id="rngTamanho" min="72" max="130" step="4" value="100" />
                 </div>
-                <div class="slider-linha">
-                    <div class="slider-topo">
-                        <span>Opacidade</span>
-                        <span id="lblOpacidade">92%</span>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Estilo dos Blocos</div>
+                    <div class="grid-opcoes" id="gridEstilos">
+                        <button class="chip" data-estilo="arcade">🧱 Clássico 3D</button>
+                        <button class="chip" data-estilo="neon">⚡ Borda Neon</button>
+                        <button class="chip" data-estilo="cristal">💎 Cristal Vidro</button>
+                        <button class="chip" data-estilo="minimal">◻️ Clean Flat</button>
                     </div>
-                    <input type="range" id="rngOpacidade" min="35" max="100" step="5" value="92" />
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Cores das Peças</div>
+                    <div class="grid-opcoes" id="gridSkins">
+                        <button class="chip rgb-destaque" data-skin="rgb"><span class="dot-skin dot-rgb"></span>🌈 Peças RGB Vivas</button>
+                        <button class="chip" data-skin="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
+                        <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
+                        <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
+                        <button class="chip" data-skin="retro"><span class="dot-skin" style="background:#4ade80;"></span>Retrô Portátil</button>
+                    </div>
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Layout dos Controles</div>
+                    <div class="grid-opcoes" id="gridLayouts">
+                        <button class="chip" data-layout="padrao">Padrão (Dir/Ação)</button>
+                        <button class="chip" data-layout="invertido">Invertido (Canhoto)</button>
+                        <button class="chip" data-layout="console">Estilo Console</button>
+                        <button class="chip" data-layout="gestos">Só Gestos (Maior)</button>
+                    </div>
+                </div>
+
+                <button class="btn-destaque-hud" id="btnEntrarEditor">Mover Botões Livremente na Tela</button>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Aparência do HUD</div>
+                    <div class="slider-linha">
+                        <div class="slider-topo">
+                            <span>Tamanho dos Botões</span>
+                            <span id="lblTamanho">100%</span>
+                        </div>
+                        <input type="range" id="rngTamanho" min="72" max="130" step="4" value="100" />
+                    </div>
+                    <div class="slider-linha">
+                        <div class="slider-topo">
+                            <span>Opacidade</span>
+                            <span id="lblOpacidade">92%</span>
+                        </div>
+                        <input type="range" id="rngOpacidade" min="35" max="100" step="5" value="92" />
+                    </div>
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Áudio & Desempenho</div>
+                    <div class="toggle-linha" id="rowSom">
+                        <span>Efeitos sonoros arcade</span>
+                        <div class="switch" id="swSom"></div>
+                    </div>
+                    <div class="toggle-linha" id="rowDesempenho">
+                        <span>Modo Ultra Liso (menos partículas)</span>
+                        <div class="switch" id="swDesempenho"></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Áudio & Desempenho</div>
-                <div class="toggle-linha" id="rowSom">
-                    <span>Efeitos sonoros arcade</span>
-                    <div class="switch" id="swSom"></div>
-                </div>
-                <div class="toggle-linha" id="rowDesempenho">
-                    <span>Modo Ultra Liso (menos partículas)</span>
-                    <div class="switch" id="swDesempenho"></div>
-                </div>
+            <div class="modal-footer">
+                <button class="btn-cancelar-cfg" id="btnCancelarCfg">Cancelar</button>
+                <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar Alterações</button>
             </div>
         </div>
     </div>
@@ -1042,7 +1205,112 @@
             }
         };
 
-        // --- SKINS DOS BLOCOS ---
+        // --- 10 PALETAS DE CORES (INTERFACE + TABULEIRO + PAINEL LATERAL) ---
+        const TEMAS = {
+            rgb_neon: {
+                dinamico: true,
+                css: {
+                    '--bg-deep': '#06050b', '--bg-panel': 'rgba(13, 11, 22, 0.88)', '--bg-modal': '#100d1b',
+                    '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255, 37, 87',
+                    '--accent-2': '#22d3ee', '--accent-2-soft': '#67e8f9', '--accent-2-rgb': '34, 211, 238', '--accent-3': '#facc15'
+                },
+                canvasBg: '#070610', boardBg: '#0c0a18', panelBg: '#100d1d',
+                gridLine: 'rgba(255, 255, 255, 0.05)', borderBoard: 'rgba(255, 37, 87, 0.45)',
+                watermark: 'rgba(255, 255, 255, 0.055)', label1: '#22d3ee', label2: '#ff8aa5'
+            },
+            crimson: {
+                css: {
+                    '--bg-deep': '#07060a', '--bg-panel': 'rgba(20, 13, 24, 0.92)', '--bg-modal': '#140d18',
+                    '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255, 37, 87',
+                    '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245, 185, 66', '--accent-3': '#38bdf8'
+                },
+                canvasBg: '#09080f', boardBg: '#0d0a16', panelBg: '#120d1c',
+                gridLine: 'rgba(255, 255, 255, 0.045)', borderBoard: 'rgba(255, 37, 87, 0.36)',
+                watermark: 'rgba(255, 37, 87, 0.045)', label1: '#f5b942', label2: '#ff8aa5'
+            },
+            arcade: {
+                css: {
+                    '--bg-deep': '#050814', '--bg-panel': 'rgba(11, 18, 34, 0.92)', '--bg-modal': '#0b1224',
+                    '--accent': '#22d3ee', '--accent-dark': '#0e7490', '--accent-soft': '#67e8f9', '--accent-rgb': '34, 211, 238',
+                    '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245, 185, 66', '--accent-3': '#ff4d79'
+                },
+                canvasBg: '#050916', boardBg: '#091124', panelBg: '#0c162d',
+                gridLine: 'rgba(103, 232, 249, 0.06)', borderBoard: 'rgba(34, 211, 238, 0.4)',
+                watermark: 'rgba(34, 211, 238, 0.055)', label1: '#f5b942', label2: '#67e8f9'
+            },
+            cyber: {
+                css: {
+                    '--bg-deep': '#0a0514', '--bg-panel': 'rgba(22, 12, 36, 0.92)', '--bg-modal': '#150c24',
+                    '--accent': '#c084fc', '--accent-dark': '#7e22ce', '--accent-soft': '#e9d5ff', '--accent-rgb': '192, 132, 252',
+                    '--accent-2': '#f43f5e', '--accent-2-soft': '#fda4af', '--accent-2-rgb': '244, 63, 94', '--accent-3': '#22d3ee'
+                },
+                canvasBg: '#0b0616', boardBg: '#120923', panelBg: '#170d2c',
+                gridLine: 'rgba(192, 132, 252, 0.06)', borderBoard: 'rgba(192, 132, 252, 0.42)',
+                watermark: 'rgba(192, 132, 252, 0.055)', label1: '#f43f5e', label2: '#e9d5ff'
+            },
+            retro: {
+                css: {
+                    '--bg-deep': '#040d0a', '--bg-panel': 'rgba(9, 24, 18, 0.92)', '--bg-modal': '#091812',
+                    '--accent': '#4ade80', '--accent-dark': '#15803d', '--accent-soft': '#86efac', '--accent-rgb': '74, 222, 128',
+                    '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245, 185, 66', '--accent-3': '#2dd4bf'
+                },
+                canvasBg: '#040e0a', boardBg: '#081a12', panelBg: '#0b2117',
+                gridLine: 'rgba(74, 222, 128, 0.06)', borderBoard: 'rgba(74, 222, 128, 0.4)',
+                watermark: 'rgba(74, 222, 128, 0.055)', label1: '#f5b942', label2: '#86efac'
+            },
+            sunset: {
+                css: {
+                    '--bg-deep': '#11060b', '--bg-panel': 'rgba(31, 13, 20, 0.92)', '--bg-modal': '#1c0c13',
+                    '--accent': '#fb923c', '--accent-dark': '#c2410c', '--accent-soft': '#fdba74', '--accent-rgb': '251, 146, 60',
+                    '--accent-2': '#f43f5e', '--accent-2-soft': '#fda4af', '--accent-2-rgb': '244, 63, 94', '--accent-3': '#fde047'
+                },
+                canvasBg: '#12060b', boardBg: '#1d0b12', panelBg: '#240f17',
+                gridLine: 'rgba(251, 146, 60, 0.06)', borderBoard: 'rgba(251, 146, 60, 0.42)',
+                watermark: 'rgba(251, 146, 60, 0.06)', label1: '#fde047', label2: '#fdba74'
+            },
+            artico: {
+                css: {
+                    '--bg-deep': '#040a14', '--bg-panel': 'rgba(11, 22, 38, 0.92)', '--bg-modal': '#0b1626',
+                    '--accent': '#7dd3fc', '--accent-dark': '#0284c7', '--accent-soft': '#e0f2fe', '--accent-rgb': '125, 211, 252',
+                    '--accent-2': '#38bdf8', '--accent-2-soft': '#bae6fd', '--accent-2-rgb': '56, 189, 248', '--accent-3': '#a5f3fc'
+                },
+                canvasBg: '#050c17', boardBg: '#0a1628', panelBg: '#0e1d33',
+                gridLine: 'rgba(125, 211, 252, 0.065)', borderBoard: 'rgba(125, 211, 252, 0.42)',
+                watermark: 'rgba(125, 211, 252, 0.06)', label1: '#bae6fd', label2: '#7dd3fc'
+            },
+            sakura: {
+                css: {
+                    '--bg-deep': '#120711', '--bg-panel': 'rgba(30, 14, 29, 0.92)', '--bg-modal': '#1d0d1c',
+                    '--accent': '#f472b6', '--accent-dark': '#be185d', '--accent-soft': '#fbcfe8', '--accent-rgb': '244, 114, 182',
+                    '--accent-2': '#e879f9', '--accent-2-soft': '#f5d0fe', '--accent-2-rgb': '232, 121, 249', '--accent-3': '#fde047'
+                },
+                canvasBg: '#130712', boardBg: '#1e0c1d', panelBg: '#261025',
+                gridLine: 'rgba(244, 114, 182, 0.065)', borderBoard: 'rgba(244, 114, 182, 0.42)',
+                watermark: 'rgba(244, 114, 182, 0.06)', label1: '#f5d0fe', label2: '#fbcfe8'
+            },
+            ouro: {
+                css: {
+                    '--bg-deep': '#080705', '--bg-panel': 'rgba(22, 19, 12, 0.94)', '--bg-modal': '#15120b',
+                    '--accent': '#f5b942', '--accent-dark': '#a16207', '--accent-soft': '#fef08a', '--accent-rgb': '245, 185, 66',
+                    '--accent-2': '#fde047', '--accent-2-soft': '#fef9c3', '--accent-2-rgb': '253, 224, 71', '--accent-3': '#fb923c'
+                },
+                canvasBg: '#080705', boardBg: '#13100a', panelBg: '#1a160e',
+                gridLine: 'rgba(245, 185, 66, 0.065)', borderBoard: 'rgba(245, 185, 66, 0.45)',
+                watermark: 'rgba(245, 185, 66, 0.06)', label1: '#fde047', label2: '#fef08a'
+            },
+            plasma: {
+                css: {
+                    '--bg-deep': '#050806', '--bg-panel': 'rgba(13, 18, 15, 0.92)', '--bg-modal': '#0d120f',
+                    '--accent': '#a3e635', '--accent-dark': '#4d7c0f', '--accent-soft': '#d9f99d', '--accent-rgb': '163, 230, 53',
+                    '--accent-2': '#a855f7', '--accent-2-soft': '#d8b4fe', '--accent-2-rgb': '168, 85, 247', '--accent-3': '#22d3ee'
+                },
+                canvasBg: '#060a07', boardBg: '#0c140e', panelBg: '#111b14',
+                gridLine: 'rgba(163, 230, 53, 0.065)', borderBoard: 'rgba(163, 230, 53, 0.42)',
+                watermark: 'rgba(163, 230, 53, 0.06)', label1: '#d8b4fe', label2: '#d9f99d'
+            }
+        };
+
+        // --- SKINS DAS PEÇAS ---
         const SKINS = {
             arcade: {
                 I: '#22d3ee', O: '#f5b942', T: '#c084fc',
@@ -1059,10 +1327,13 @@
             retro: {
                 I: '#86efac', O: '#bbf7d0', T: '#4ade80',
                 S: '#22c55e', Z: '#16a34a', J: '#34d399', L: '#a3e635', G: '#1e3a2f'
+            },
+            rgb: {
+                dinamico: true,
+                offsets: { I: 185, O: 48, T: 280, S: 132, Z: 348, J: 225, L: 22 }
             }
         };
 
-        // --- PEÇAS ---
         const FORMAS = {
             I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
             O: [[1,1],[1,1]],
@@ -1074,7 +1345,6 @@
         };
         const TIPOS_PECA = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 
-        // --- PRESETS DE LAYOUT DOS BOTÕES ---
         const PRESETS = {
             padrao: {
                 LEFT:  { x: 13, y: 84 },
@@ -1102,9 +1372,30 @@
             }
         };
 
-        const CHAVE_CFG = 'lucys_tetris_cfg_v1';
+        const ESTILOS_VALIDOS = new Set(['arcade', 'neon', 'cristal', 'minimal']);
+        const CHAVE_CFG = 'lucys_tetris_cfg_v2';
         const CHAVE_RECORDES = 'lucys_tetris_recordes_v1';
         const clonar = (o) => JSON.parse(JSON.stringify(o));
+
+        function hslToRgb(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s /= 100; l /= 100;
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; }
+            else if (h < 120) { r = x; g = c; }
+            else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; }
+            else if (h < 300) { r = x; b = c; }
+            else { r = c; b = x; }
+            return [
+                Math.round((r + m) * 255),
+                Math.round((g + m) * 255),
+                Math.round((b + m) * 255)
+            ];
+        }
 
         function carregarRecordes() {
             const padrao = { classico: 0, turbo: 0, ultra: 0, terremoto: 0, fantasma: 0 };
@@ -1117,16 +1408,19 @@
 
         function carregarConfig() {
             const padrao = {
-                modo: 'classico', skin: 'arcade', layout: 'padrao',
-                pos: clonar(PRESETS.padrao), tamanho: 100, opacidade: 92,
+                modo: 'classico', tema: 'crimson', estiloBloco: 'arcade', skin: 'arcade',
+                layout: 'padrao', pos: clonar(PRESETS.padrao), tamanho: 100, opacidade: 92,
                 som: true, desempenho: false
             };
             try {
-                const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+                const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || localStorage.getItem('lucys_tetris_cfg_v1') || 'null');
                 if (s && typeof s === 'object') {
                     return {
                         ...padrao, ...s,
                         modo: MODOS[s.modo] ? s.modo : 'classico',
+                        tema: TEMAS[s.tema] ? s.tema : 'crimson',
+                        estiloBloco: ESTILOS_VALIDOS.has(s.estiloBloco) ? s.estiloBloco : 'arcade',
+                        skin: SKINS[s.skin] ? s.skin : 'arcade',
                         pos: { ...padrao.pos, ...(s.pos || {}) }
                     };
                 }
@@ -1136,7 +1430,74 @@
 
         let recordes = carregarRecordes();
         let cfg = carregarConfig();
+        let cfgSnapshot = null;
         let recordeAlterado = false;
+
+        let rgbHue = 0;
+        let rgbAccentHex = '#ff2557';
+        let rgbAccent2Hex = '#22d3ee';
+        let ultimoRgbCssMs = 0;
+
+        function obterTema() {
+            return TEMAS[cfg.tema] || TEMAS.crimson;
+        }
+
+        function corDaPeca(tipo) {
+            if (tipo === 'G') return '#4b5563';
+            const sk = SKINS[cfg.skin] || SKINS.arcade;
+            if (sk.dinamico) {
+                const off = sk.offsets[tipo] ?? 0;
+                return `hsl(${(rgbHue + off) % 360}, 94%, 58%)`;
+            }
+            return sk[tipo] || '#94a3b8';
+        }
+
+        function atualizarCoresRgb(agora) {
+            const temaRgb = cfg.tema === 'rgb_neon';
+            const skinRgb = cfg.skin === 'rgb';
+            if (!temaRgb && !skinRgb) return;
+
+            rgbHue = (agora * 0.038) % 360;
+            const hue2 = (rgbHue + 135) % 360;
+
+            const [r1, g1, b1] = hslToRgb(rgbHue, 96, 58);
+            const [r1d, g1d, b1d] = hslToRgb(rgbHue, 86, 36);
+            const [r1s, g1s, b1s] = hslToRgb(rgbHue, 98, 78);
+            const [r2, g2, b2] = hslToRgb(hue2, 94, 58);
+            const [r2s, g2s, b2s] = hslToRgb(hue2, 96, 76);
+
+            rgbAccentHex = `rgb(${r1}, ${g1}, ${b1})`;
+            rgbAccent2Hex = `rgb(${r2}, ${g2}, ${b2})`;
+
+            if (temaRgb && agora - ultimoRgbCssMs >= 65) {
+                ultimoRgbCssMs = agora;
+                const root = document.documentElement.style;
+                root.setProperty('--accent', rgbAccentHex);
+                root.setProperty('--accent-dark', `rgb(${r1d}, ${g1d}, ${b1d})`);
+                root.setProperty('--accent-soft', `rgb(${r1s}, ${g1s}, ${b1s})`);
+                root.setProperty('--accent-rgb', `${r1}, ${g1}, ${b1}`);
+                root.setProperty('--accent-2', rgbAccent2Hex);
+                root.setProperty('--accent-2-soft', `rgb(${r2s}, ${g2s}, ${b2s})`);
+                root.setProperty('--accent-2-rgb', `${r2}, ${g2}, ${b2}`);
+            }
+        }
+
+        function aplicarTemaInterface() {
+            const tema = obterTema();
+            const root = document.documentElement.style;
+            for (const [k, v] of Object.entries(tema.css)) {
+                root.setProperty(k, v);
+            }
+            document.body.classList.toggle('modo-rgb', Boolean(tema.dinamico));
+            if (tema.dinamico || cfg.skin === 'rgb') {
+                ultimoRgbCssMs = 0;
+                atualizarCoresRgb(performance.now());
+            }
+            if (canvas.width > 0) {
+                renderizarFundoCache();
+                desenhar(performance.now());
+            }
+        }
 
         function salvarRecordesAgora() {
             if (!recordeAlterado) return;
@@ -1156,6 +1517,7 @@
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d', { alpha: false });
         const arenaWrap = document.getElementById('arenaWrap');
+        const toastSalvo = document.getElementById('toastSalvo');
         const overlay = document.getElementById('overlay');
         const ovBadge = document.getElementById('ovBadge');
         const ovTitulo = document.getElementById('ovTitulo');
@@ -1191,6 +1553,8 @@
 
         const modalBackdrop = document.getElementById('modalBackdrop');
         const btnFecharModal = document.getElementById('btnFecharModal');
+        const btnCancelarCfg = document.getElementById('btnCancelarCfg');
+        const btnSalvarCfg = document.getElementById('btnSalvarCfg');
         const btnEntrarEditor = document.getElementById('btnEntrarEditor');
         const barraEditor = document.getElementById('barraEditor');
         const btnMoverModo = document.getElementById('btnMoverModo');
@@ -1207,6 +1571,14 @@
 
         const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
         const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
+
+        let timerToast = null;
+        function mostrarToast(msg) {
+            toastSalvo.textContent = msg;
+            toastSalvo.classList.add('visivel');
+            clearTimeout(timerToast);
+            timerToast = setTimeout(() => toastSalvo.classList.remove('visivel'), 1800);
+        }
 
         // --- SOM SINTÉTICO ---
         let audioCtx = null;
@@ -1245,13 +1617,13 @@
                     gain.gain.setValueAtTime(0.08, agora);
                     gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.08);
                     osc.start(agora); osc.stop(agora + 0.08);
-                } else if (tipo === 'hold') {
+                } else if (tipo === 'hold' || tipo === 'salvar') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(360, agora);
-                    osc.frequency.setValueAtTime(520, agora + 0.04);
-                    gain.gain.setValueAtTime(0.06, agora);
-                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.09);
-                    osc.start(agora); osc.stop(agora + 0.09);
+                    osc.frequency.setValueAtTime(420, agora);
+                    osc.frequency.setValueAtTime(680, agora + 0.05);
+                    gain.gain.setValueAtTime(0.08, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.11);
+                    osc.start(agora); osc.stop(agora + 0.11);
                 } else if (tipo === 'linha') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(520, agora);
@@ -1301,23 +1673,22 @@
 
         const bgCache = document.createElement('canvas');
 
-        function renderizarFundoCache(dpr) {
-            const sx = (canvas.width / W);
-            const sy = (canvas.height / H);
+        function renderizarFundoCache() {
+            const tema = obterTema();
             bgCache.width = canvas.width;
             bgCache.height = canvas.height;
             const bctx = bgCache.getContext('2d', { alpha: false });
-            bctx.setTransform(sx, 0, 0, sy, 0, 0);
+            bctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-            bctx.fillStyle = '#09080f';
+            bctx.fillStyle = tema.canvasBg;
             bctx.fillRect(0, 0, W, H);
 
             // Fundo do tabuleiro
-            bctx.fillStyle = '#0d0a16';
+            bctx.fillStyle = tema.boardBg;
             bctx.fillRect(BX, BY, BW, BH);
 
             // Grade discreta
-            bctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+            bctx.strokeStyle = tema.gridLine;
             bctx.lineWidth = 1;
             bctx.beginPath();
             for (let c = 1; c < COLS; c++) {
@@ -1333,19 +1704,19 @@
             bctx.stroke();
 
             // Marca d'água central
-            bctx.fillStyle = 'rgba(255, 37, 87, 0.045)';
+            bctx.fillStyle = tema.watermark;
             bctx.font = '900 32px sans-serif';
             bctx.textAlign = 'center';
             bctx.textBaseline = 'middle';
             bctx.fillText("LUCY'S", BX + BW / 2, BY + BH / 2);
 
             // Borda do tabuleiro
-            bctx.strokeStyle = 'rgba(255, 37, 87, 0.35)';
+            bctx.strokeStyle = tema.borderBoard;
             bctx.lineWidth = 1.5;
             bctx.strokeRect(BX, BY, BW, BH);
 
             // Painel lateral: PRÓXIMAS
-            bctx.fillStyle = '#120d1c';
+            bctx.fillStyle = tema.panelBg;
             bctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
             bctx.lineWidth = 1;
             bctx.beginPath();
@@ -1353,23 +1724,23 @@
             bctx.fill();
             bctx.stroke();
 
-            bctx.fillStyle = '#f5b942';
+            bctx.fillStyle = tema.label1;
             bctx.font = '900 10px sans-serif';
             bctx.textAlign = 'center';
             bctx.fillText('PRÓXIMAS', SX + SW / 2, BY + 16);
 
             // Painel lateral: HOLD
-            bctx.fillStyle = '#120d1c';
+            bctx.fillStyle = tema.panelBg;
             bctx.beginPath();
             bctx.roundRect(SX, BY + 226, SW, 102, 8);
             bctx.fill();
             bctx.stroke();
 
-            bctx.fillStyle = '#ff8aa5';
+            bctx.fillStyle = tema.label2;
             bctx.fillText('HOLD', SX + SW / 2, BY + 242);
 
             // Painel lateral: STATUS EXTRA
-            bctx.fillStyle = '#120d1c';
+            bctx.fillStyle = tema.panelBg;
             bctx.beginPath();
             bctx.roundRect(SX, BY + 340, SW, 116, 8);
             bctx.fill();
@@ -1384,7 +1755,7 @@
             canvas.width = Math.round(rect.width * dpr);
             canvas.height = Math.round(rect.height * dpr);
             ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-            renderizarFundoCache(dpr);
+            renderizarFundoCache();
             desenhar(performance.now());
         }
         window.addEventListener('resize', ajustarCanvas);
@@ -1451,8 +1822,7 @@
         function criarPeca(tipo) {
             const mat = FORMAS[tipo].map(r => [...r]);
             return {
-                tipo,
-                mat,
+                tipo, mat,
                 x: Math.floor((COLS - mat[0].length) / 2),
                 y: tipo === 'I' ? -1 : 0
             };
@@ -1483,7 +1853,6 @@
         }
 
         function obterDropIntervaloSeg() {
-            // Curva suave estilo guideline Tetris
             return Math.max(0.065, Math.pow(0.8 - ((nivel - 1) * 0.007), nivel - 1));
         }
 
@@ -1499,8 +1868,7 @@
                     vx: (Math.random() - 0.5) * 180,
                     vy: -(Math.random() * 140 + 40),
                     r: 3 + Math.random() * 2,
-                    vida: 1,
-                    cor
+                    vida: 1, cor
                 });
             }
         }
@@ -1736,27 +2104,20 @@
                     if (!pecaAtual.mat[r][c]) continue;
                     const by = pecaAtual.y + r;
                     const bx = pecaAtual.x + c;
-                    if (by < 0) {
-                        foraDoTopo = true;
-                    } else if (by < ROWS && bx >= 0 && bx < COLS) {
-                        board[by][bx] = pecaAtual.tipo;
-                    }
+                    if (by < 0) foraDoTopo = true;
+                    else if (by < ROWS && bx >= 0 && bx < COLS) board[by][bx] = pecaAtual.tipo;
                 }
             }
 
-            if (foraDoTopo) {
-                return finalizarJogo('gameover');
-            }
+            if (foraDoTopo) return finalizarJogo('gameover');
 
-            // Verifica linhas completas
             linhasLimpando = [];
             for (let r = 0; r < ROWS; r++) {
-                if (board[r].every(cell => cell !== null)) {
-                    linhasLimpando.push(r);
-                }
+                if (board[r].every(cell => cell !== null)) linhasLimpando.push(r);
             }
 
             if (linhasLimpando.length > 0) {
+                const tema = obterTema();
                 pecaAtual = null;
                 timerFlashLinhas = 0.14;
                 const qtd = linhasLimpando.length;
@@ -1767,8 +2128,11 @@
                     void arenaWrap.offsetWidth;
                     arenaWrap.classList.add('treme');
                 }
+                const corPart = qtd === 4
+                    ? (tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2'])
+                    : (tema.dinamico ? rgbAccentHex : tema.css['--accent']);
                 for (let i = 0; i < linhasLimpando.length; i++) {
-                    criarParticulasLinha(linhasLimpando[i], qtd === 4 ? '#f5b942' : '#ff2557');
+                    criarParticulasLinha(linhasLimpando[i], corPart);
                 }
             } else {
                 combo = -1;
@@ -1784,9 +2148,7 @@
             for (let r = 0; r < ROWS; r++) {
                 if (!removerSet.has(r)) novoBoard.push(board[r]);
             }
-            while (novoBoard.length < ROWS) {
-                novoBoard.unshift(Array(COLS).fill(null));
-            }
+            while (novoBoard.length < ROWS) novoBoard.unshift(Array(COLS).fill(null));
             board = novoBoard;
             linhasLimpando = [];
 
@@ -1824,10 +2186,7 @@
         }
 
         function subirLinhaTerremoto() {
-            // Se a linha 0 já tem bloco, empilhou até o teto -> Game Over
-            if (board[0].some(c => c !== null)) {
-                return finalizarJogo('gameover');
-            }
+            if (board[0].some(c => c !== null)) return finalizarJogo('gameover');
             board.shift();
             const buraco = Math.floor(Math.random() * COLS);
             const linhaLixo = Array(COLS).fill('G');
@@ -1836,9 +2195,7 @@
 
             if (pecaAtual && colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) {
                 pecaAtual.y -= 1;
-                if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) {
-                    return finalizarJogo('gameover');
-                }
+                if (colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y)) return finalizarJogo('gameover');
             }
 
             tocarSom('terremoto');
@@ -1887,7 +2244,6 @@
         }
 
         function atualizar(dt) {
-            // Partículas e textos continuam animados mesmo no flash
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx * dt;
@@ -1915,9 +2271,7 @@
 
             if (timerFlashLinhas > 0) {
                 timerFlashLinhas -= dt;
-                if (timerFlashLinhas <= 0) {
-                    concluirLimpezaLinhas();
-                }
+                if (timerFlashLinhas <= 0) concluirLimpezaLinhas();
                 return;
             }
 
@@ -1936,50 +2290,117 @@
             const noChao = colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1);
             if (noChao) {
                 lockTimer += dt;
-                if (lockTimer >= 0.48) {
-                    travarPeca();
-                }
+                if (lockTimer >= 0.48) travarPeca();
             } else {
                 dropTimer += dt;
                 const grav = obterDropIntervaloSeg();
                 while (dropTimer >= grav && pecaAtual) {
                     dropTimer -= grav;
-                    if (!colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1)) {
-                        pecaAtual.y++;
-                    } else {
-                        break;
-                    }
+                    if (!colide(pecaAtual.mat, pecaAtual.x, pecaAtual.y + 1)) pecaAtual.y++;
+                    else break;
                 }
             }
         }
 
-        // --- DESENHO DOS BLOCOS (SEM SHADOWBLUR) ---
+        // --- DESENHO DOS 4 ESTILOS DE BLOCO (SEM SHADOWBLUR) ---
         function desenharBloco(px, py, size, cor, alpha = 1) {
+            const x = px + 1;
+            const y = py + 1;
+            const s = size - 2;
+            const estilo = cfg.estiloBloco || 'arcade';
+
             ctx.globalAlpha = alpha;
-            ctx.fillStyle = cor;
-            ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
 
-            // Chanfro superior/esquerdo luminoso
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
-            ctx.fillRect(px + 1, py + 1, size - 2, 3);
-            ctx.fillRect(px + 1, py + 1, 3, size - 2);
+            if (estilo === 'neon') {
+                const rad = Math.max(2, s * 0.16);
+                ctx.fillStyle = '#0b0915';
+                ctx.beginPath();
+                ctx.roundRect(x, y, s, s, rad);
+                ctx.fill();
 
-            // Sombra inferior/direita
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-            ctx.fillRect(px + 1, py + size - 4, size - 2, 3);
-            ctx.fillRect(px + size - 4, py + 1, 3, size - 2);
+                ctx.fillStyle = cor;
+                ctx.globalAlpha = alpha * 0.24;
+                ctx.fillRect(x + 2, y + 2, Math.max(0, s - 4), Math.max(0, s - 4));
 
-            // Núcleo interno discreto
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-            ctx.fillRect(px + 5, py + 5, size - 10, size - 10);
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = cor;
+                ctx.lineWidth = Math.max(1.5, s * 0.095);
+                ctx.beginPath();
+                ctx.roundRect(x + 0.8, y + 0.8, Math.max(0, s - 1.6), Math.max(0, s - 1.6), rad);
+                ctx.stroke();
+
+                if (s >= 16) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+                    ctx.lineWidth = 0.9;
+                    ctx.strokeRect(x + 3.5, y + 3.5, Math.max(0, s - 7), Math.max(0, s - 7));
+                }
+            } else if (estilo === 'cristal') {
+                const rad = Math.max(2, s * 0.16);
+                ctx.fillStyle = cor;
+                ctx.beginPath();
+                ctx.roundRect(x, y, s, s, rad);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                ctx.beginPath();
+                ctx.moveTo(x + 1, y + 1);
+                ctx.lineTo(x + s * 0.85, y + 1);
+                ctx.lineTo(x + 1, y + s * 0.85);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+                ctx.beginPath();
+                ctx.moveTo(x + s - 1, y + s - 1);
+                ctx.lineTo(x + s * 0.25, y + s - 1);
+                ctx.lineTo(x + s - 1, y + s * 0.25);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x + 0.5, y + 0.5, Math.max(0, s - 1), Math.max(0, s - 1), rad);
+                ctx.stroke();
+            } else if (estilo === 'minimal') {
+                const rad = Math.max(3, s * 0.24);
+                ctx.fillStyle = cor;
+                ctx.beginPath();
+                ctx.roundRect(x + 0.4, y + 0.4, Math.max(0, s - 0.8), Math.max(0, s - 0.8), rad);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y + 2, Math.max(0, s - 4), Math.max(0, s - 4), Math.max(2, rad - 1));
+                ctx.stroke();
+            } else {
+                // Clássico 3D Arcade
+                ctx.fillStyle = cor;
+                ctx.fillRect(x, y, s, s);
+
+                const bevel = Math.max(2, Math.round(s * 0.14));
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+                ctx.fillRect(x, y, s, bevel);
+                ctx.fillRect(x, y, bevel, s);
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+                ctx.fillRect(x, y + s - bevel, s, bevel);
+                ctx.fillRect(x + s - bevel, y, bevel, s);
+
+                if (s >= 14) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                    ctx.fillRect(x + bevel + 1, y + bevel + 1, Math.max(0, s - (bevel + 1) * 2), Math.max(0, s - (bevel + 1) * 2));
+                }
+            }
+
             ctx.globalAlpha = 1;
         }
 
         function desenharMiniPeca(tipo, cx, cy, tamCell, alpha = 1) {
             if (!tipo) return;
             const mat = FORMAS[tipo];
-            const paleta = SKINS[cfg.skin] || SKINS.arcade;
-            const cor = paleta[tipo];
+            const cor = corDaPeca(tipo);
 
             let minC = 99, maxC = -1, minR = 99, maxR = -1;
             for (let r = 0; r < mat.length; r++) {
@@ -2011,7 +2432,24 @@
                 ctx.drawImage(bgCache, 0, 0, W, H);
             }
 
-            const paleta = SKINS[cfg.skin] || SKINS.arcade;
+            const tema = obterTema();
+
+            // Bordas RGB vivas no tema dinâmico
+            if (tema.dinamico) {
+                ctx.strokeStyle = rgbAccentHex;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(BX, BY, BW, BH);
+
+                ctx.strokeStyle = rgbAccent2Hex;
+                ctx.globalAlpha = 0.5;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(SX, BY, SW, 214, 8);
+                ctx.roundRect(SX, BY + 226, SW, 102, 8);
+                ctx.roundRect(SX, BY + 340, SW, 116, 8);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
 
             // 1. Blocos fixos no tabuleiro
             for (let r = 0; r < ROWS; r++) {
@@ -2022,17 +2460,17 @@
                     const px = BX + c * CELL;
                     const py = BY + r * CELL;
                     if (emFlash) {
-                        ctx.fillStyle = Math.floor(agora / 35) % 2 === 0 ? '#ffffff' : '#f5b942';
+                        ctx.fillStyle = Math.floor(agora / 35) % 2 === 0 ? '#ffffff' : (tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2']);
                         ctx.fillRect(px + 1, py + 1, CELL - 2, CELL - 2);
                     } else {
-                        desenharBloco(px, py, CELL, paleta[tipo] || '#94a3b8');
+                        desenharBloco(px, py, CELL, corDaPeca(tipo));
                     }
                 }
             }
 
             // 2. Peça fantasma + peça atual
             if (pecaAtual) {
-                const cor = paleta[pecaAtual.tipo];
+                const cor = corDaPeca(pecaAtual.tipo);
                 const mostrarGhost = MODOS[cfg.modo]?.ghost !== false;
 
                 if (mostrarGhost) {
@@ -2088,13 +2526,13 @@
                 ctx.fillText('VAZIO', SX + SW / 2, BY + 286);
             }
 
-            // 5. Painel lateral: STATUS EXTRA (Combo / B2B / Terremoto)
+            // 5. Painel lateral: STATUS EXTRA
             const stY = BY + 356;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
 
             if (cfg.modo === 'terremoto') {
-                ctx.fillStyle = '#ff4d79';
+                ctx.fillStyle = tema.dinamico ? rgbAccentHex : tema.css['--accent'];
                 ctx.font = '900 10px sans-serif';
                 ctx.fillText('TERREMOTO', SX + SW / 2, stY + 4);
 
@@ -2105,19 +2543,19 @@
                 const pct = Math.max(0, Math.min(1, 1 - timerTerremoto / intervaloTerremoto));
                 ctx.fillStyle = 'rgba(255,255,255,0.1)';
                 ctx.fillRect(SX + 12, stY + 44, SW - 24, 6);
-                ctx.fillStyle = pct > 0.75 ? '#ff2557' : '#f5b942';
+                ctx.fillStyle = pct > 0.75 ? '#ff2557' : (tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2']);
                 ctx.fillRect(SX + 12, stY + 44, (SW - 24) * pct, 6);
             } else {
-                ctx.fillStyle = '#38bdf8';
+                ctx.fillStyle = tema.css['--accent-3'];
                 ctx.font = '900 10px sans-serif';
                 ctx.fillText('COMBO', SX + SW / 2, stY + 4);
 
-                ctx.fillStyle = combo >= 1 ? '#fde047' : '#a194a8';
+                ctx.fillStyle = combo >= 1 ? (tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2-soft']) : '#a194a8';
                 ctx.font = '900 22px sans-serif';
                 ctx.fillText(combo >= 1 ? `x${combo + 1}` : 'x1', SX + SW / 2, stY + 34);
 
                 const mult = MODOS[cfg.modo]?.multPontos || 1;
-                ctx.fillStyle = b2b ? '#f5b942' : '#a194a8';
+                ctx.fillStyle = b2b ? (tema.dinamico ? rgbAccentHex : tema.css['--accent-2']) : '#a194a8';
                 ctx.font = '800 10px sans-serif';
                 ctx.fillText(b2b ? 'B2B ATIVO!' : `MULT ${mult}x`, SX + SW / 2, stY + 58);
             }
@@ -2152,6 +2590,10 @@
             const dt = ultimoFrame ? Math.min(0.05, (agora - ultimoFrame) / 1000) : 0.016;
             ultimoFrame = agora;
 
+            if (cfg.tema === 'rgb_neon' || cfg.skin === 'rgb') {
+                atualizarCoresRgb(agora);
+            }
+
             if (rodando && !pausado && !editandoHud) {
                 atualizar(dt);
             }
@@ -2161,6 +2603,7 @@
 
         // --- APLICAR HUD & CONFIG ---
         function aplicarHud() {
+            aplicarTemaInterface();
             hudLayer.style.setProperty('--hud-scale', (cfg.tamanho / 100).toFixed(2));
             hudLayer.style.setProperty('--hud-opacity', (cfg.opacidade / 100).toFixed(2));
 
@@ -2177,8 +2620,14 @@
 
             dicaRodape.textContent = ehGestos
                 ? "LUCY'S ARCADE • Toque: Girar • Arraste: Mover • Cima: Hold • Baixo rápido: Cair"
-                : "LUCY'S ARCADE • Segure ◀ ▶ ▼ para mover rápido • ⚙️ para editar HUD";
+                : "LUCY'S ARCADE • Segure ◀ ▶ ▼ para mover rápido • ⚙️ Visual/HUD";
 
+            document.querySelectorAll('#gridTemas .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.tema === cfg.tema);
+            });
+            document.querySelectorAll('#gridEstilos .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.estilo === cfg.estiloBloco);
+            });
             document.querySelectorAll('#gridSkins .chip').forEach((c) => {
                 c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
             });
@@ -2194,7 +2643,7 @@
             swDesempenho.classList.toggle('on', cfg.desempenho);
 
             atualizarUiModo();
-            setTimeout(ajustarCanvas, 40);
+            setTimeout(ajustarCanvas, 35);
         }
 
         // --- AÇÕES PRINCIPAIS ---
@@ -2265,26 +2714,60 @@
             setTimeout(() => { btnCopiarPlacar.textContent = '🏆 Salvar no Rank'; }, 2200);
         });
 
-        // --- MODAL CONFIG ---
+        // --- MODAL CONFIG (PREVIEW AO VIVO + SALVAR / CANCELAR) ---
         function abrirConfig() {
             if (rodando && !pausado) alternarPausa(true);
+            cfgSnapshot = clonar(cfg);
             modalBackdrop.classList.add('visivel');
         }
-        function fecharConfig() {
+
+        function cancelarConfig() {
+            if (cfgSnapshot) {
+                cfg = clonar(cfgSnapshot);
+                cfgSnapshot = null;
+                aplicarHud();
+            }
             modalBackdrop.classList.remove('visivel');
+        }
+
+        function confirmarSalvarConfig() {
+            cfgSnapshot = null;
+            salvarConfig();
+            aplicarHud();
+            modalBackdrop.classList.remove('visivel');
+            tocarSom('salvar');
+            mostrarToast('✅ Alterações salvas!');
         }
 
         btnConfig.addEventListener('click', abrirConfig);
         btnAbrirConfigOverlay.addEventListener('click', abrirConfig);
-        btnFecharModal.addEventListener('click', fecharConfig);
+        btnFecharModal.addEventListener('click', cancelarConfig);
+        btnCancelarCfg.addEventListener('click', cancelarConfig);
+        btnSalvarCfg.addEventListener('click', confirmarSalvarConfig);
         modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) fecharConfig();
+            if (e.target === modalBackdrop) cancelarConfig();
+        });
+
+        document.querySelectorAll('#gridTemas .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                if (!TEMAS[c.dataset.tema]) return;
+                cfg.tema = c.dataset.tema;
+                aplicarHud();
+            });
+        });
+
+        document.querySelectorAll('#gridEstilos .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                if (!ESTILOS_VALIDOS.has(c.dataset.estilo)) return;
+                cfg.estiloBloco = c.dataset.estilo;
+                aplicarHud();
+            });
         });
 
         document.querySelectorAll('#gridSkins .chip').forEach((c) => {
             c.addEventListener('click', () => {
+                if (!SKINS[c.dataset.skin]) return;
                 cfg.skin = c.dataset.skin;
-                salvarConfig();
                 aplicarHud();
             });
         });
@@ -2293,33 +2776,28 @@
             c.addEventListener('click', () => {
                 cfg.layout = c.dataset.layout;
                 if (PRESETS[cfg.layout]) cfg.pos = clonar(PRESETS[cfg.layout]);
-                salvarConfig();
                 aplicarHud();
             });
         });
 
         rngTamanho.addEventListener('input', () => {
             cfg.tamanho = Number(rngTamanho.value);
-            salvarConfig();
             aplicarHud();
         });
 
         rngOpacidade.addEventListener('input', () => {
             cfg.opacidade = Number(rngOpacidade.value);
-            salvarConfig();
             aplicarHud();
         });
 
         document.getElementById('rowSom').addEventListener('click', () => {
             cfg.som = !cfg.som;
-            salvarConfig();
-            aplicarHud();
+            swSom.classList.toggle('on', cfg.som);
             if (cfg.som) tocarSom('girar');
         });
 
         document.getElementById('rowDesempenho').addEventListener('click', () => {
             cfg.desempenho = !cfg.desempenho;
-            salvarConfig();
             aplicarHud();
         });
 
@@ -2333,7 +2811,9 @@
         }
 
         btnEntrarEditor.addEventListener('click', () => {
-            fecharConfig();
+            cfgSnapshot = null;
+            salvarConfig();
+            modalBackdrop.classList.remove('visivel');
             editandoHud = true;
             hudLayer.classList.add('editando-hud');
             barraEditor.classList.add('visivel');
@@ -2357,6 +2837,8 @@
             hudLayer.classList.remove('editando-hud');
             barraEditor.classList.remove('visivel');
             salvarConfig();
+            tocarSom('salvar');
+            mostrarToast('✅ Posição do HUD salva!');
             if (!rodando || pausado) overlay.classList.remove('oculto');
         });
 
@@ -2418,7 +2900,7 @@
             window.addEventListener('mouseup', finalizar);
         }
 
-        // --- AUTO-REPETIÇÃO (DAS/ARR) NOS BOTÕES DIRECIONAIS ---
+        // --- AUTO-REPETIÇÃO (DAS/ARR) ---
         const timersRepeat = new Map();
 
         function pararRepeticao(chave) {
@@ -2482,7 +2964,7 @@
             el.addEventListener('mouseleave', soltar);
         });
 
-        // --- GESTOS NA ARENA (TOQUE = GIRAR | ARRASTE = MOVER | CIMA = HOLD | BAIXO RÁPIDO = CAIR) ---
+        // --- GESTOS NA ARENA ---
         let tStartX = 0, tStartY = 0, tLastX = 0, tLastY = 0, tStartTime = 0, tMoveu = false;
 
         arenaWrap.addEventListener('touchstart', (e) => {
@@ -2536,10 +3018,13 @@
             else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'x') { e.preventDefault(); girarPeca(); }
             else if (e.code === 'Space') { e.preventDefault(); hardDrop(); }
             else if (e.key === 'c' || e.key === 'Shift') { e.preventDefault(); acionarHold(); }
-            else if (e.key === 'p' || e.key === 'Escape') { e.preventDefault(); alternarPausa(); }
+            else if (e.key === 'p' || e.key === 'Escape') {
+                e.preventDefault();
+                if (modalBackdrop.classList.contains('visivel')) cancelarConfig();
+                else alternarPausa();
+            }
         });
 
-        // Inicialização
         aplicarHud();
         reiniciarEstado();
         ajustarCanvas();
