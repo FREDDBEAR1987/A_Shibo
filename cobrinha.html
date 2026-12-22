@@ -7,12 +7,14 @@
     <style>
         :root {
             --bg-deep: #07060a;
-            --bg-panel: rgba(18, 13, 22, 0.88);
+            --bg-panel: rgba(18, 13, 22, 0.9);
             --crimson: #ff2557;
             --crimson-dark: #9f1239;
             --crimson-glow: rgba(255, 37, 87, 0.38);
             --gold: #f5b942;
             --gold-glow: rgba(245, 185, 66, 0.35);
+            --cyan: #22d3ee;
+            --purple: #c084fc;
             --ink: #fff5f7;
             --muted: #a194a8;
             --border: rgba(255, 255, 255, 0.11);
@@ -42,7 +44,6 @@
             touch-action: none;
         }
 
-        /* Textura sutil de grade diagonal estilo arcade */
         body::before {
             content: '';
             position: fixed;
@@ -129,22 +130,23 @@
         }
 
         .titulo {
-            font-size: 0.96rem;
+            font-size: 0.94rem;
             font-weight: 900;
             letter-spacing: 0.8px;
             text-transform: uppercase;
             color: var(--ink);
         }
 
-        .tag-v3 {
-            font-size: 0.58rem;
+        .tag-modo {
+            font-size: 0.56rem;
             font-weight: 900;
             letter-spacing: 0.7px;
             color: #14090d;
             background: linear-gradient(135deg, var(--gold), #fde047);
-            padding: 2px 5px;
+            padding: 2px 6px;
             border-radius: 3px;
             text-transform: uppercase;
+            white-space: nowrap;
         }
 
         .subtitulo {
@@ -198,10 +200,10 @@
             background: rgba(255, 37, 87, 0.2);
         }
 
-        /* HUD DE PLACAR E COMBO */
+        /* HUD DE PLACAR */
         .hud-placar {
             display: grid;
-            grid-template-columns: 1.15fr 1fr 0.85fr 0.85fr;
+            grid-template-columns: 1.15fr 1fr 0.85fr 0.9fr;
             gap: 6px;
         }
 
@@ -220,10 +222,20 @@
             background: linear-gradient(180deg, rgba(255, 37, 87, 0.12), rgba(18, 13, 22, 0.92));
         }
 
+        .stat-box.alerta-tempo {
+            border-color: rgba(255, 37, 87, 0.85);
+            animation: piscarBox 0.7s infinite alternate;
+        }
+
+        @keyframes piscarBox {
+            from { background: rgba(255, 37, 87, 0.12); }
+            to { background: rgba(255, 37, 87, 0.34); }
+        }
+
         .stat-label {
             font-size: 0.56rem;
             font-weight: 800;
-            letter-spacing: 0.9px;
+            letter-spacing: 0.85px;
             text-transform: uppercase;
             color: var(--muted);
         }
@@ -276,7 +288,6 @@
             width: min(94vw, 66dvh, 426px);
         }
 
-        /* Cantoneiras metálicas douradas/carmesim */
         .canto {
             position: absolute;
             width: 16px;
@@ -297,7 +308,7 @@
             0%, 100% { transform: translate(0, 0); }
             20% { transform: translate(-5px, 3px); }
             45% { transform: translate(5px, -3px); }
-            75% { transform: translate(-3px, -2px); }
+            70% { transform: translate(-3px, -2px); }
         }
 
         canvas {
@@ -310,22 +321,48 @@
             touch-action: none;
         }
 
-        /* OVERLAY DE INÍCIO / PAUSA / GAME OVER */
+        /* FAIXA DE BUFF ATIVO (EX: GELO) */
+        .buff-pill {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(14, 22, 38, 0.9);
+            border: 1px solid var(--cyan);
+            color: #a5f3fc;
+            font-size: 0.68rem;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            z-index: 6;
+            display: none;
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+            pointer-events: none;
+        }
+
+        .buff-pill.visivel {
+            display: block;
+        }
+
+        /* OVERLAY COM SELETOR INTUITIVO DE MODOS */
         .overlay {
             position: absolute;
             inset: 6px;
             border-radius: 9px;
-            background: rgba(8, 6, 12, 0.88);
+            background: rgba(8, 6, 12, 0.92);
             backdrop-filter: blur(6px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 18px;
-            gap: 9px;
+            padding: 12px 13px;
+            gap: 7px;
             transition: opacity 0.2s ease;
             z-index: 7;
+            overflow-y: auto;
         }
 
         .overlay.oculto {
@@ -334,38 +371,30 @@
         }
 
         .ov-badge {
-            font-size: 0.65rem;
+            font-size: 0.6rem;
             font-weight: 900;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
             color: var(--gold);
             background: rgba(245, 185, 66, 0.12);
             border: 1px solid rgba(245, 185, 66, 0.35);
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 4px;
         }
 
         .overlay h2 {
-            font-size: 1.38rem;
+            font-size: 1.24rem;
             font-weight: 900;
             letter-spacing: 0.4px;
             text-transform: uppercase;
         }
 
-        .overlay p {
-            font-size: 0.8rem;
-            color: #cbd5e1;
-            line-height: 1.4;
-            max-width: 265px;
-        }
-
         .ov-resumo {
             display: none;
             width: 100%;
-            max-width: 250px;
+            max-width: 268px;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin: 2px 0;
+            gap: 5px;
         }
 
         .ov-resumo.visivel {
@@ -375,44 +404,97 @@
         .ov-mini {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 6px 4px;
+            border-radius: 7px;
+            padding: 5px 4px;
         }
 
         .ov-mini span {
             display: block;
-            font-size: 0.56rem;
+            font-size: 0.54rem;
             color: var(--muted);
             text-transform: uppercase;
             font-weight: 700;
         }
 
         .ov-mini strong {
-            font-size: 0.96rem;
+            font-size: 0.92rem;
             font-weight: 900;
             color: var(--gold);
+        }
+
+        /* SELETOR DE MODOS DIRETO NA TELA */
+        .seletor-modos {
+            width: 100%;
+            max-width: 296px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .seletor-modos.oculto {
+            display: none;
+        }
+
+        .modos-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-modo {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            border-radius: 7px;
+            padding: 5px 8px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .btn-modo.ativo {
+            background: rgba(255, 37, 87, 0.22);
+            border-color: var(--crimson);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(255, 37, 87, 0.25);
+        }
+
+        .modo-desc {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            line-height: 1.32;
+            min-height: 2.6em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 7px;
+            padding: 5px 8px;
         }
 
         .ov-botoes {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             width: 100%;
-            margin-top: 4px;
+            margin-top: 2px;
         }
 
         .btn-principal {
             width: 100%;
-            max-width: 225px;
+            max-width: 235px;
             background: linear-gradient(135deg, var(--crimson), #b91c48);
             border: 1px solid rgba(255, 150, 175, 0.45);
             color: #fff;
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             font-weight: 900;
             letter-spacing: 0.8px;
             text-transform: uppercase;
-            padding: 11px 20px;
+            padding: 10px 18px;
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
             box-shadow: 0 8px 22px var(--crimson-glow);
             cursor: pointer;
@@ -424,10 +506,10 @@
 
         .ov-linha-sec {
             display: flex;
-            gap: 7px;
+            gap: 6px;
             justify-content: center;
             width: 100%;
-            max-width: 240px;
+            max-width: 245px;
         }
 
         .btn-sec {
@@ -435,9 +517,9 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--ink);
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 800;
-            padding: 8px 10px;
+            padding: 7px 9px;
             border-radius: 7px;
             cursor: pointer;
         }
@@ -508,7 +590,7 @@
             transform: translate(-50%, -50%) scale(0.91);
         }
 
-        /* ANALÓGICO VIRTUAL (JOYSTICK) */
+        /* ANALÓGICO VIRTUAL */
         .joystick-base {
             position: absolute;
             width: calc(130px * var(--hud-scale, 1));
@@ -837,7 +919,6 @@
             <div class="barra-marca">
                 <div class="marca-esq">
                     <div class="emblema" aria-hidden="true">
-                        <!-- Coroa assinatura Lucy's Arcade -->
                         <svg viewBox="0 0 24 24">
                             <path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z"/>
                         </svg>
@@ -845,7 +926,7 @@
                     <div class="titulo-wrap">
                         <div class="titulo-linha">
                             <span class="titulo">COBRINHA</span>
-                            <span class="tag-v3">ARCADE</span>
+                            <span class="tag-modo" id="tagModoTopo">CLÁSSICO</span>
                         </div>
                         <div class="subtitulo" id="subtituloBot">LUCY'S BOT • GAMES</div>
                     </div>
@@ -881,8 +962,8 @@
                     <div class="stat-val combo" id="elCombo">x1</div>
                     <div class="combo-bar"><div class="combo-bar-fill" id="comboBarFill"></div></div>
                 </div>
-                <div class="stat-box">
-                    <div class="stat-label">Nível</div>
+                <div class="stat-box" id="boxQuartoStat">
+                    <div class="stat-label" id="lblQuartoStat">Nível</div>
                     <div class="stat-val" id="elNivel">1</div>
                 </div>
             </div>
@@ -894,17 +975,31 @@
             <span class="canto bl"></span>
             <span class="canto br"></span>
 
+            <div class="buff-pill" id="buffPill">GELO ATIVO • 5.0s</div>
             <canvas id="canvas"></canvas>
 
             <div class="overlay" id="overlay">
                 <div class="ov-badge" id="ovBadge">LUCY'S ARCADE EDITION</div>
-                <h2 id="ovTitulo">Pronto pra jogar?</h2>
-                <p id="ovTexto">Coma rápido para ativar combos até x5. Toque na engrenagem acima para mudar skin e controles.</p>
+                <h2 id="ovTitulo">Escolha o Modo</h2>
 
                 <div class="ov-resumo" id="ovResumo">
                     <div class="ov-mini"><span>Pontos</span><strong id="resPontos">0</strong></div>
                     <div class="ov-mini"><span>Recorde</span><strong id="resRecorde">0</strong></div>
                     <div class="ov-mini"><span>Combo</span><strong id="resCombo">x1</strong></div>
+                </div>
+
+                <!-- SELETOR RÁPIDO DE MODOS -->
+                <div class="seletor-modos" id="seletorModos">
+                    <div class="modos-grid" id="modosGrid">
+                        <button class="btn-modo" data-modo="classico">🐍 Clássico</button>
+                        <button class="btn-modo" data-modo="portais">🌀 Portais</button>
+                        <button class="btn-modo" data-modo="labirinto">🧱 Labirinto</button>
+                        <button class="btn-modo" data-modo="tempo">⏱️ 60 Seg</button>
+                        <button class="btn-modo" data-modo="caos">⚡ Caos</button>
+                    </div>
+                    <div class="modo-desc" id="modoDesc">
+                        Regras clássicas com maçãs douradas e combo até x5.
+                    </div>
                 </div>
 
                 <div class="ov-botoes">
@@ -1012,7 +1107,7 @@
                 </div>
 
                 <div class="toggle-linha" id="rowParedes">
-                    <span>Atravessar paredes</span>
+                    <span>Atravessar paredes (Clássico/Caos)</span>
                     <div class="switch" id="swParedes"></div>
                 </div>
 
@@ -1036,18 +1131,60 @@
             ? `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`
             : `${nomeBot.toUpperCase()} • ARCADE`;
 
+        // --- MODOS DE JOGO ---
+        const MODOS = {
+            classico: {
+                id: 'classico',
+                nome: 'Clássico',
+                tag: 'CLÁSSICO',
+                desc: 'Regras tradicionais com maçãs douradas (+3) e combos até x5.',
+                paredesLivresForcadas: false
+            },
+            portais: {
+                id: 'portais',
+                nome: 'Portais',
+                tag: 'PORTAIS',
+                desc: 'Paredes livres + 2 portais neon interligados que teletransportam a cobra!',
+                paredesLivresForcadas: true
+            },
+            labirinto: {
+                id: 'labirinto',
+                nome: 'Labirinto',
+                tag: 'LABIRINTO',
+                desc: 'Muros surgem na arena a cada nível (piscam em aviso antes de travar).',
+                paredesLivresForcadas: false
+            },
+            tempo: {
+                id: 'tempo',
+                nome: 'Contra o Tempo',
+                tag: '60 SEG',
+                desc: '60 segundos no relógio com paredes livres! Cada maçã dá +3s (dourada +6s).',
+                paredesLivresForcadas: true
+            },
+            caos: {
+                id: 'caos',
+                nome: 'Caos',
+                tag: 'CAOS',
+                desc: 'Ritmo acelerado + Power-Ups: Gelo (lento), Tesoura (corta cauda) e Frenesi (3 maçãs)!',
+                paredesLivresForcadas: false
+            }
+        };
+
         // --- ELEMENTOS ---
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         const arenaWrap = document.getElementById('arenaWrap');
+        const buffPill = document.getElementById('buffPill');
         const overlay = document.getElementById('overlay');
         const ovBadge = document.getElementById('ovBadge');
         const ovTitulo = document.getElementById('ovTitulo');
-        const ovTexto = document.getElementById('ovTexto');
         const ovResumo = document.getElementById('ovResumo');
         const resPontos = document.getElementById('resPontos');
         const resRecorde = document.getElementById('resRecorde');
         const resCombo = document.getElementById('resCombo');
+        const seletorModos = document.getElementById('seletorModos');
+        const modoDesc = document.getElementById('modoDesc');
+        const tagModoTopo = document.getElementById('tagModoTopo');
         const btnIniciar = document.getElementById('btnIniciar');
         const btnCopiarPlacar = document.getElementById('btnCopiarPlacar');
         const btnAbrirConfigOverlay = document.getElementById('btnAbrirConfigOverlay');
@@ -1058,6 +1195,8 @@
         const elCombo = document.getElementById('elCombo');
         const comboBarFill = document.getElementById('comboBarFill');
         const elNivel = document.getElementById('elNivel');
+        const lblQuartoStat = document.getElementById('lblQuartoStat');
+        const boxQuartoStat = document.getElementById('boxQuartoStat');
         const hudLayer = document.getElementById('hudLayer');
         const dicaRodape = document.getElementById('dicaRodape');
 
@@ -1169,15 +1308,42 @@
             }
         };
 
-        const CHAVE_RECORDE = 'lucys_cobrinha_recorde_v1';
+        const CHAVE_RECORDE_ANTIGO = 'lucys_cobrinha_recorde_v1';
+        const CHAVE_RECORDES_MODO = 'lucys_cobrinha_recordes_modos_v1';
         const CHAVE_CFG = 'lucys_cobrinha_cfg_v3';
 
         function clonar(obj) {
             return JSON.parse(JSON.stringify(obj));
         }
 
+        function carregarRecordes() {
+            const legado = Number(localStorage.getItem(CHAVE_RECORDE_ANTIGO) || 0);
+            const padrao = { classico: legado, portais: 0, labirinto: 0, tempo: 0, caos: 0 };
+            try {
+                const salvo = JSON.parse(localStorage.getItem(CHAVE_RECORDES_MODO) || 'null');
+                if (salvo && typeof salvo === 'object') {
+                    return {
+                        ...padrao,
+                        ...salvo,
+                        classico: Math.max(legado, Number(salvo.classico || 0))
+                    };
+                }
+            } catch {}
+            return padrao;
+        }
+
+        let recordes = carregarRecordes();
+
+        function salvarRecordes() {
+            try {
+                localStorage.setItem(CHAVE_RECORDES_MODO, JSON.stringify(recordes));
+                localStorage.setItem(CHAVE_RECORDE_ANTIGO, String(recordes.classico || 0));
+            } catch {}
+        }
+
         function carregarConfig() {
             const padrao = {
+                modo: 'classico',
                 skin: 'crimson',
                 layout: 'dpad_centro',
                 posBotoes: clonar(PRESETS.dpad_centro.botoes),
@@ -1194,6 +1360,7 @@
                     return {
                         ...padrao,
                         ...salvo,
+                        modo: MODOS[salvo.modo] ? salvo.modo : 'classico',
                         posBotoes: { ...padrao.posBotoes, ...(salvo.posBotoes || {}) },
                         posJoystick: { ...padrao.posJoystick, ...(salvo.posJoystick || {}) }
                     };
@@ -1237,15 +1404,23 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.11);
                     osc.start(agora);
                     osc.stop(agora + 0.11);
-                } else if (tipo === 'ouro') {
+                } else if (tipo === 'ouro' || tipo === 'powerup') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(660, agora);
+                    osc.frequency.setValueAtTime(640, agora);
                     osc.frequency.setValueAtTime(920, agora + 0.06);
-                    osc.frequency.setValueAtTime(1240, agora + 0.12);
+                    osc.frequency.setValueAtTime(1260, agora + 0.12);
                     gain.gain.setValueAtTime(0.13, agora);
                     gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.24);
                     osc.start(agora);
                     osc.stop(agora + 0.24);
+                } else if (tipo === 'portal') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, agora);
+                    osc.frequency.exponentialRampToValueAtTime(980, agora + 0.14);
+                    gain.gain.setValueAtTime(0.11, agora);
+                    gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.16);
+                    osc.start(agora);
+                    osc.stop(agora + 0.16);
                 } else if (tipo === 'gameover') {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(240, agora);
@@ -1258,7 +1433,27 @@
             } catch {}
         }
 
-        // --- APLICAR HUD & SKINS ---
+        // --- APLICAR MODO & HUD ---
+        function atualizarUiModo() {
+            const modoInfo = MODOS[cfg.modo] || MODOS.classico;
+            tagModoTopo.textContent = modoInfo.tag;
+            modoDesc.textContent = modoInfo.desc;
+            elRecorde.textContent = recordes[cfg.modo] || 0;
+
+            document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
+                btn.classList.toggle('ativo', btn.dataset.modo === cfg.modo);
+            });
+
+            if (cfg.modo === 'tempo') {
+                lblQuartoStat.textContent = 'Tempo';
+                elNivel.textContent = '60s';
+            } else {
+                lblQuartoStat.textContent = 'Nível';
+                elNivel.textContent = '1';
+                boxQuartoStat.classList.remove('alerta-tempo');
+            }
+        }
+
         function aplicarHud() {
             hudLayer.style.setProperty('--hud-scale', (cfg.tamanho / 100).toFixed(2));
             hudLayer.style.setProperty('--hud-opacity', (cfg.opacidade / 100).toFixed(2));
@@ -1302,6 +1497,7 @@
             swParedes.classList.toggle('on', cfg.atravessarParedes);
             swSom.classList.toggle('on', cfg.som);
 
+            atualizarUiModo();
             setTimeout(ajustarResolucaoCanvas, 50);
         }
 
@@ -1324,13 +1520,21 @@
 
         window.addEventListener('resize', ajustarResolucaoCanvas);
 
-        // --- ENGINE DO JOGO (60 FPS + COMBO) ---
+        // --- ESTADO DO JOGO ---
         const COMBO_JANELA_MS = 4200;
         let cobra = [];
         let cobraAnterior = [];
         let direcao = { x: 1, y: 0 };
         let filaDirecoes = [];
-        let comida = { x: 14, y: 10, dourada: false };
+        let comidas = [];
+        let portais = [];
+        let usosPortal = 0;
+        let obstaculos = [];
+        let obstaculosAviso = [];
+        let powerUp = null;
+        let geloAte = 0;
+        let tempoRestanteMs = 60000;
+
         let particulas = [];
         let textosFlutuantes = [];
 
@@ -1339,48 +1543,135 @@
         let combo = 1;
         let melhorCombo = 1;
         let comboExpiraEm = 0;
-        let recorde = Number(localStorage.getItem(CHAVE_RECORDE) || 0);
         let rodando = false;
         let pausado = false;
         let editandoHud = false;
         let ultimoTick = 0;
-        let intervaloMs = 135;
+        let ultimoFrame = 0;
+        let intervaloMs = 132;
 
-        elRecorde.textContent = recorde;
-
-        function obterIntervaloBase() {
-            if (cfg.velocidade === 'lenta') return 165;
-            if (cfg.velocidade === 'turbo') return 102;
-            return 132;
+        function paredesSaoLivres() {
+            return Boolean(MODOS[cfg.modo]?.paredesLivresForcadas || cfg.atravessarParedes);
         }
 
-        function atualizarPlacar() {
-            elPontos.textContent = pontos;
-            if (pontos > recorde) {
-                recorde = pontos;
-                localStorage.setItem(CHAVE_RECORDE, String(recorde));
+        function obterIntervaloAtual(agora = performance.now()) {
+            let base = cfg.velocidade === 'lenta' ? 165 : cfg.velocidade === 'turbo' ? 102 : 132;
+            if (cfg.modo === 'caos') base -= 16;
+            const nivel = Math.min(12, Math.floor(macasComidas / 5) + 1);
+            let passo = Math.max(58, base - (nivel - 1) * 6.5);
+            if (agora < geloAte) {
+                passo = Math.round(passo * 1.65);
             }
-            elRecorde.textContent = recorde;
+            return passo;
+        }
+
+        function atualizarPlacar(agora = performance.now()) {
+            elPontos.textContent = pontos;
+            const recAtual = recordes[cfg.modo] || 0;
+            if (pontos > recAtual) {
+                recordes[cfg.modo] = pontos;
+                salvarRecordes();
+            }
+            elRecorde.textContent = recordes[cfg.modo] || 0;
             elCombo.textContent = `x${combo}`;
 
-            const nivel = Math.min(12, Math.floor(macasComidas / 5) + 1);
-            elNivel.textContent = nivel;
-            intervaloMs = Math.max(58, obterIntervaloBase() - (nivel - 1) * 6.5);
+            if (cfg.modo === 'tempo') {
+                const seg = Math.max(0, Math.ceil(tempoRestanteMs / 1000));
+                elNivel.textContent = `${seg}s`;
+                boxQuartoStat.classList.toggle('alerta-tempo', rodando && seg <= 10);
+            } else {
+                const nivel = Math.min(12, Math.floor(macasComidas / 5) + 1);
+                elNivel.textContent = nivel;
+                boxQuartoStat.classList.remove('alerta-tempo');
+            }
+
+            intervaloMs = obterIntervaloAtual(agora);
         }
 
-        function gerarComida() {
+        function celulaOcupada(x, y) {
+            if (cobra.some(s => s.x === x && s.y === y)) return true;
+            if (comidas.some(c => c.x === x && c.y === y)) return true;
+            if (portais.some(p => p.x === x && p.y === y)) return true;
+            if (obstaculos.some(o => o.x === x && o.y === y)) return true;
+            if (obstaculosAviso.some(o => o.x === x && o.y === y)) return true;
+            if (powerUp && powerUp.x === x && powerUp.y === y) return true;
+            return false;
+        }
+
+        function obterCelulaLivre({ margemBorda = 0, distanciaCabeca = 0 } = {}) {
             const livres = [];
-            for (let x = 0; x < GRADE; x++) {
-                for (let y = 0; y < GRADE; y++) {
-                    if (!cobra.some(seg => seg.x === x && seg.y === y)) {
-                        livres.push({ x, y });
+            const cab = cobra[0];
+            for (let x = margemBorda; x < GRADE - margemBorda; x++) {
+                for (let y = margemBorda; y < GRADE - margemBorda; y++) {
+                    if (celulaOcupada(x, y)) continue;
+                    if (distanciaCabeca > 0 && cab) {
+                        const dist = Math.abs(x - cab.x) + Math.abs(y - cab.y);
+                        if (dist <= distanciaCabeca) continue;
                     }
+                    livres.push({ x, y });
                 }
             }
-            if (livres.length === 0) return;
-            const esc = livres[Math.floor(Math.random() * livres.length)];
-            const ehDourada = macasComidas > 0 && macasComidas % 5 === 0;
-            comida = { x: esc.x, y: esc.y, dourada: ehDourada };
+            if (livres.length === 0) return null;
+            return livres[Math.floor(Math.random() * livres.length)];
+        }
+
+        function gerarComida(forcarNormal = false) {
+            const pos = obterCelulaLivre();
+            if (!pos) return;
+            const ehDourada = !forcarNormal && macasComidas > 0 && macasComidas % 5 === 0;
+            comidas.push({ x: pos.x, y: pos.y, dourada: ehDourada });
+        }
+
+        function gerarPortais() {
+            portais = [];
+            const p1 = obterCelulaLivre({ margemBorda: 2, distanciaCabeca: 4 });
+            if (!p1) return;
+            portais.push({ x: p1.x, y: p1.y, cor: '#22d3ee', par: 1 });
+
+            let p2 = null;
+            for (let t = 0; t < 25; t++) {
+                const cand = obterCelulaLivre({ margemBorda: 2, distanciaCabeca: 4 });
+                if (!cand) break;
+                const distEntre = Math.abs(cand.x - p1.x) + Math.abs(cand.y - p1.y);
+                if (distEntre >= 7) {
+                    p2 = cand;
+                    break;
+                }
+            }
+            if (!p2) p2 = obterCelulaLivre({ margemBorda: 2, distanciaCabeca: 3 });
+            if (p2) {
+                portais.push({ x: p2.x, y: p2.y, cor: '#f5b942', par: 0 });
+            } else {
+                portais = [];
+            }
+            usosPortal = 0;
+        }
+
+        function agendarObstaculos(qtd, agora, imediato = false) {
+            for (let i = 0; i < qtd; i++) {
+                if (obstaculos.length + obstaculosAviso.length >= 26) break;
+                const pos = obterCelulaLivre({ margemBorda: 1, distanciaCabeca: 4 });
+                if (!pos) break;
+                if (imediato) {
+                    obstaculos.push({ x: pos.x, y: pos.y });
+                } else {
+                    obstaculosAviso.push({ x: pos.x, y: pos.y, ativaEm: agora + 2200 });
+                }
+            }
+        }
+
+        function gerarPowerUp(agora) {
+            if (powerUp) return;
+            const pos = obterCelulaLivre({ margemBorda: 1, distanciaCabeca: 3 });
+            if (!pos) return;
+            const tipos = ['gelo', 'tesoura', 'frenesi'];
+            const tipo = tipos[Math.floor(Math.random() * tipos.length)];
+            powerUp = {
+                x: pos.x,
+                y: pos.y,
+                tipo,
+                expiraEm: agora + 9500
+            };
         }
 
         function criarParticulas(gx, gy, cor, qtd = 14) {
@@ -1412,6 +1703,7 @@
         }
 
         function reiniciarEstado() {
+            const agora = performance.now();
             cobra = [
                 { x: 10, y: 10 },
                 { x: 9, y: 10 },
@@ -1421,6 +1713,13 @@
             cobraAnterior = clonar(cobra);
             direcao = { x: 1, y: 0 };
             filaDirecoes = [];
+            comidas = [];
+            portais = [];
+            obstaculos = [];
+            obstaculosAviso = [];
+            powerUp = null;
+            geloAte = 0;
+            tempoRestanteMs = 60000;
             particulas = [];
             textosFlutuantes = [];
             pontos = 0;
@@ -1429,11 +1728,19 @@
             melhorCombo = 1;
             comboExpiraEm = 0;
             comboBarFill.style.width = '0%';
+            buffPill.classList.remove('visivel');
             pausado = false;
             btnPausa.innerHTML = SVG_PAUSE;
-            atualizarPlacar();
-            gerarComida();
-            desenhar(1, performance.now());
+
+            if (cfg.modo === 'portais') {
+                gerarPortais();
+            } else if (cfg.modo === 'labirinto') {
+                agendarObstaculos(4, agora, true);
+            }
+
+            gerarComida(true);
+            atualizarPlacar(agora);
+            desenhar(1, agora);
         }
 
         function enfileirarDirecao(nova) {
@@ -1456,21 +1763,34 @@
             if (mapa[nome]) enfileirarDirecao(mapa[nome]);
         }
 
-        function finalizarJogo() {
+        function finalizarJogo(motivo = 'gameover') {
             rodando = false;
+            buffPill.classList.remove('visivel');
+            boxQuartoStat.classList.remove('alerta-tempo');
             tocarSom('gameover');
             navigator.vibrate?.([35, 25, 55]);
             arenaWrap.classList.remove('treme');
             void arenaWrap.offsetWidth;
             arenaWrap.classList.add('treme');
 
-            ovBadge.textContent = pontos >= recorde && pontos > 0 ? 'NOVO RECORDE!' : 'FIM DE PARTIDA';
-            ovTitulo.textContent = 'Game Over';
-            ovTexto.textContent = 'Copie seu placar abaixo e desafie a galera no grupo!';
+            const recModo = recordes[cfg.modo] || 0;
+            const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
+
+            if (motivo === 'tempo') {
+                ovBadge.textContent = pontos >= recModo && pontos > 0 ? 'TEMPO ESGOTADO • NOVO RECORDE!' : 'TEMPO ESGOTADO!';
+                ovTitulo.textContent = 'Fim dos 60s';
+            } else {
+                ovBadge.textContent = pontos >= recModo && pontos > 0
+                    ? `NOVO RECORDE • ${modoNome.toUpperCase()}`
+                    : `FIM DE PARTIDA • ${modoNome.toUpperCase()}`;
+                ovTitulo.textContent = 'Game Over';
+            }
+
             resPontos.textContent = pontos;
-            resRecorde.textContent = recorde;
+            resRecorde.textContent = recModo;
             resCombo.textContent = `x${melhorCombo}`;
             ovResumo.classList.add('visivel');
+            seletorModos.classList.remove('oculto');
 
             btnIniciar.textContent = 'Jogar Novamente';
             btnIniciar.style.display = 'block';
@@ -1482,6 +1802,22 @@
         function passoLogico(agora) {
             cobraAnterior = clonar(cobra);
 
+            // Efetiva obstáculos que terminaram o aviso piscando
+            for (let i = obstaculosAviso.length - 1; i >= 0; i--) {
+                if (agora >= obstaculosAviso[i].ativaEm) {
+                    const ob = obstaculosAviso.splice(i, 1)[0];
+                    if (!cobra.some(s => s.x === ob.x && s.y === ob.y)) {
+                        obstaculos.push({ x: ob.x, y: ob.y });
+                        criarParticulas(ob.x, ob.y, '#ff2557', 8);
+                    }
+                }
+            }
+
+            // Expira Power-Up se ninguém pegar
+            if (powerUp && agora >= powerUp.expiraEm) {
+                powerUp = null;
+            }
+
             if (filaDirecoes.length > 0) {
                 direcao = filaDirecoes.shift();
             }
@@ -1489,24 +1825,83 @@
             let nx = cobra[0].x + direcao.x;
             let ny = cobra[0].y + direcao.y;
 
-            if (cfg.atravessarParedes) {
+            if (paredesSaoLivres()) {
                 nx = (nx + GRADE) % GRADE;
                 ny = (ny + GRADE) % GRADE;
             } else if (nx < 0 || nx >= GRADE || ny < 0 || ny >= GRADE) {
-                return finalizarJogo();
+                return finalizarJogo('gameover');
             }
 
-            const vaiComer = nx === comida.x && ny === comida.y;
+            // Teletransporte no modo Portais
+            if (cfg.modo === 'portais' && portais.length === 2) {
+                const idxPortal = portais.findIndex(p => p.x === nx && p.y === ny);
+                if (idxPortal !== -1) {
+                    const destino = portais[portais[idxPortal].par];
+                    criarParticulas(nx, ny, portais[idxPortal].cor, 12);
+                    nx = destino.x;
+                    ny = destino.y;
+                    criarParticulas(nx, ny, destino.cor, 14);
+                    tocarSom('portal');
+                    navigator.vibrate?.(16);
+                    usosPortal++;
+                    if (usosPortal >= 3) {
+                        setTimeout(() => {
+                            if (rodando && cfg.modo === 'portais') gerarPortais();
+                        }, 300);
+                    }
+                }
+            }
+
+            // Colisão com obstáculos do Labirinto
+            if (obstaculos.some(o => o.x === nx && o.y === ny)) {
+                return finalizarJogo('gameover');
+            }
+
+            const idxComida = comidas.findIndex(c => c.x === nx && c.y === ny);
+            const vaiComer = idxComida !== -1;
             const limiteColisao = vaiComer ? cobra.length : cobra.length - 1;
+
             for (let i = 0; i < limiteColisao; i++) {
                 if (cobra[i].x === nx && cobra[i].y === ny) {
-                    return finalizarJogo();
+                    return finalizarJogo('gameover');
                 }
             }
 
             cobra.unshift({ x: nx, y: ny });
 
+            // Coleta de Power-Up no modo Caos
+            if (powerUp && nx === powerUp.x && ny === powerUp.y) {
+                const tipoPu = powerUp.tipo;
+                powerUp = null;
+                tocarSom('powerup');
+                navigator.vibrate?.([15, 20, 25]);
+
+                if (tipoPu === 'gelo') {
+                    geloAte = agora + 5500;
+                    criarParticulas(nx, ny, '#22d3ee', 20);
+                    criarTextoFlutuante(nx, ny, 'GELO!', '#67e8f9');
+                } else if (tipoPu === 'tesoura') {
+                    const manter = Math.max(4, Math.ceil(cobra.length * 0.6));
+                    const cortados = cobra.length - manter;
+                    if (cortados > 0) {
+                        cobra.splice(manter);
+                        cobraAnterior.splice(manter);
+                    }
+                    pontos += 5;
+                    criarParticulas(nx, ny, '#c084fc', 20);
+                    criarTextoFlutuante(nx, ny, 'CAUDA -40% (+5)', '#e9d5ff');
+                } else if (tipoPu === 'frenesi') {
+                    criarParticulas(nx, ny, '#f5b942', 22);
+                    criarTextoFlutuante(nx, ny, 'FRENESI x3!', '#fde047');
+                    while (comidas.length < 3) {
+                        gerarComida(true);
+                    }
+                }
+            }
+
             if (vaiComer) {
+                const comidaPega = comidas.splice(idxComida, 1)[0];
+
                 if (agora < comboExpiraEm) {
                     combo = Math.min(5, combo + 1);
                 } else {
@@ -1515,30 +1910,48 @@
                 melhorCombo = Math.max(melhorCombo, combo);
                 comboExpiraEm = agora + COMBO_JANELA_MS;
 
-                const base = comida.dourada ? 3 : 1;
+                const base = comidaPega.dourada ? 3 : 1;
                 const ganho = base * combo;
                 pontos += ganho;
                 macasComidas++;
 
-                tocarSom(comida.dourada ? 'ouro' : 'comer', combo);
-                navigator.vibrate?.(comida.dourada ? [18, 20, 22] : 14);
+                if (cfg.modo === 'tempo') {
+                    const bonusSeg = comidaPega.dourada ? 6 : 3;
+                    tempoRestanteMs = Math.min(99000, tempoRestanteMs + bonusSeg * 1000);
+                    criarTextoFlutuante(nx, ny, `+${ganho} (+${bonusSeg}s)`, '#fde047');
+                } else {
+                    criarTextoFlutuante(
+                        nx,
+                        ny,
+                        combo > 1 ? `+${ganho} (x${combo})` : `+${ganho}`,
+                        comidaPega.dourada ? '#fde047' : '#ff8aa5'
+                    );
+                }
 
+                tocarSom(comidaPega.dourada ? 'ouro' : 'comer', combo);
+                navigator.vibrate?.(comidaPega.dourada ? [18, 20, 22] : 14);
                 criarParticulas(
-                    comida.x,
-                    comida.y,
-                    comida.dourada ? '#f5b942' : '#ff2557',
-                    comida.dourada ? 22 : 14
-                );
-                criarTextoFlutuante(
-                    comida.x,
-                    comida.y,
-                    combo > 1 ? `+${ganho} (x${combo})` : `+${ganho}`,
-                    comida.dourada ? '#fde047' : '#ff8aa5'
+                    nx,
+                    ny,
+                    comidaPega.dourada ? '#f5b942' : '#ff2557',
+                    comidaPega.dourada ? 22 : 14
                 );
 
                 cobraAnterior.push({ ...cobraAnterior[cobraAnterior.length - 1] });
-                atualizarPlacar();
-                gerarComida();
+
+                // Eventos especiais por modo
+                if (cfg.modo === 'labirinto' && macasComidas % 4 === 0) {
+                    agendarObstaculos(2, agora, false);
+                }
+                if (cfg.modo === 'caos' && macasComidas % 3 === 0) {
+                    gerarPowerUp(agora);
+                }
+
+                if (comidas.length === 0) {
+                    gerarComida();
+                }
+
+                atualizarPlacar(agora);
             } else {
                 cobra.pop();
             }
@@ -1569,51 +1982,144 @@
         function desenhar(alpha, agora) {
             const t = Math.max(0, Math.min(1, alpha));
             const skin = SKINS[cfg.skin] || SKINS.crimson;
+            const congelado = agora < geloAte;
 
-            // 1. Fundo Obsidiana com quadriculado discreto
+            // 1. Fundo Obsidiana (ganha leve tom azulado no efeito Gelo)
             for (let x = 0; x < GRADE; x++) {
                 for (let y = 0; y < GRADE; y++) {
-                    ctx.fillStyle = (x + y) % 2 === 0 ? '#0b0912' : '#100c19';
+                    ctx.fillStyle = congelado
+                        ? ((x + y) % 2 === 0 ? '#09111c' : '#0d1726')
+                        : ((x + y) % 2 === 0 ? '#0b0912' : '#100c19');
                     ctx.fillRect(x * TAM, y * TAM, TAM + 0.5, TAM + 0.5);
                 }
             }
 
-            // Marca d'água sutil no centro da arena
+            // Marca d'água central
             ctx.save();
-            ctx.fillStyle = 'rgba(255, 37, 87, 0.045)';
+            ctx.fillStyle = congelado ? 'rgba(34, 211, 238, 0.055)' : 'rgba(255, 37, 87, 0.045)';
             ctx.font = `900 ${Math.round(canvasCssSize * 0.085)}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText("LUCY'S", canvasCssSize / 2, canvasCssSize / 2);
             ctx.restore();
 
-            // 2. Orbe/Maçã (Rubi ou Ouro) com anel pulsante
-            const pulso = 1 + Math.sin(agora * 0.008) * 0.1;
-            const mx = (comida.x + 0.5) * TAM;
-            const my = (comida.y + 0.5) * TAM;
+            // 2. Obstáculos do Labirinto (avisos piscando + muros sólidos)
+            for (const av of obstaculosAviso) {
+                const pisca = 0.35 + Math.abs(Math.sin(agora * 0.015)) * 0.55;
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 37, 87, ${pisca})`;
+                ctx.fillStyle = `rgba(255, 37, 87, ${pisca * 0.22})`;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                ctx.strokeRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
+                ctx.fillRect(av.x * TAM + 2, av.y * TAM + 2, TAM - 4, TAM - 4);
+                ctx.restore();
+            }
 
-            ctx.save();
-            ctx.strokeStyle = comida.dourada ? 'rgba(245, 185, 66, 0.35)' : 'rgba(255, 37, 87, 0.35)';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(mx, my, TAM * (0.44 + Math.sin(agora * 0.008) * 0.08), 0, Math.PI * 2);
-            ctx.stroke();
+            for (const ob of obstaculos) {
+                const ox = ob.x * TAM + 1.5;
+                const oy = ob.y * TAM + 1.5;
+                const os = TAM - 3;
+                ctx.save();
+                ctx.fillStyle = '#2b1220';
+                ctx.strokeStyle = '#ff2557';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(ox, oy, os, os, 4);
+                ctx.fill();
+                ctx.stroke();
 
-            ctx.shadowBlur = comida.dourada ? 18 : 14;
-            ctx.shadowColor = comida.dourada ? '#f5b942' : '#ff2557';
-            ctx.fillStyle = comida.dourada ? '#f5b942' : '#ff2557';
-            ctx.beginPath();
-            ctx.arc(mx, my, TAM * 0.34 * pulso, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+                // Detalhe diagonal metálico
+                ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(ox + 3, oy + os - 3);
+                ctx.lineTo(ox + os - 3, oy + 3);
+                ctx.stroke();
+                ctx.restore();
+            }
 
-            // Brilho interno do orbe
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-            ctx.beginPath();
-            ctx.arc(mx - TAM * 0.11, my - TAM * 0.11, TAM * 0.085, 0, Math.PI * 2);
-            ctx.fill();
+            // 3. Portais (Modo Portais)
+            for (const p of portais) {
+                const px = (p.x + 0.5) * TAM;
+                const py = (p.y + 0.5) * TAM;
+                const rot = agora * 0.005 * (p.par === 1 ? 1 : -1);
 
-            // 3. Pontos interpolados da cobra (60 FPS)
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(rot);
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = p.cor;
+                ctx.strokeStyle = p.cor;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(0, 0, TAM * 0.42, 0, Math.PI * 1.45);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(0, 0, TAM * 0.24, Math.PI * 0.5, Math.PI * 1.7);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Power-Up (Modo Caos)
+            if (powerUp) {
+                const ux = (powerUp.x + 0.5) * TAM;
+                const uy = (powerUp.y + 0.5) * TAM;
+                const coresPu = { gelo: '#22d3ee', tesoura: '#c084fc', frenesi: '#f5b942' };
+                const simbolosPu = { gelo: '❄', tesoura: '✂', frenesi: '⚡' };
+                const corPu = coresPu[powerUp.tipo] || '#22d3ee';
+                const pulsoPu = 1 + Math.sin(agora * 0.01) * 0.12;
+
+                ctx.save();
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = corPu;
+                ctx.fillStyle = 'rgba(15, 12, 24, 0.9)';
+                ctx.strokeStyle = corPu;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(ux, uy, TAM * 0.42 * pulsoPu, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = corPu;
+                ctx.font = `900 ${Math.round(TAM * 0.58)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(simbolosPu[powerUp.tipo], ux, uy + 0.5);
+                ctx.restore();
+            }
+
+            // 5. Orbes / Maçãs
+            for (const c of comidas) {
+                const pulso = 1 + Math.sin(agora * 0.008) * 0.1;
+                const mx = (c.x + 0.5) * TAM;
+                const my = (c.y + 0.5) * TAM;
+
+                ctx.save();
+                ctx.strokeStyle = c.dourada ? 'rgba(245, 185, 66, 0.35)' : 'rgba(255, 37, 87, 0.35)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(mx, my, TAM * (0.44 + Math.sin(agora * 0.008) * 0.08), 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.shadowBlur = c.dourada ? 18 : 14;
+                ctx.shadowColor = c.dourada ? '#f5b942' : '#ff2557';
+                ctx.fillStyle = c.dourada ? '#f5b942' : '#ff2557';
+                ctx.beginPath();
+                ctx.arc(mx, my, TAM * 0.34 * pulso, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.beginPath();
+                ctx.arc(mx - TAM * 0.11, my - TAM * 0.11, TAM * 0.085, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 6. Cobra interpolada (60 FPS)
             const pontosCobra = cobra.map((seg, i) => {
                 const prev = cobraAnterior[i] || seg;
                 const atravessou = Math.abs(seg.x - prev.x) > 1 || Math.abs(seg.y - prev.y) > 1;
@@ -1644,7 +2150,6 @@
                 ctx.stroke();
             }
 
-            // Cabeça + Coroa + Olhos
             if (pontosCobra.length > 0) {
                 const cab = pontosCobra[0];
                 ctx.save();
@@ -1661,7 +2166,20 @@
                     desenharCoroa(cab.x, cab.y, angMov, TAM * 0.45);
                 }
 
-                const angOlho = Math.atan2(my - cab.y, mx - cab.x);
+                // Olhos acompanham a maçã mais próxima
+                let alvoOlho = comidas[0] || { x: 10, y: 10 };
+                let menorDist = Infinity;
+                for (const c of comidas) {
+                    const cx = (c.x + 0.5) * TAM;
+                    const cy = (c.y + 0.5) * TAM;
+                    const d = Math.hypot(cx - cab.x, cy - cab.y);
+                    if (d < menorDist) {
+                        menorDist = d;
+                        alvoOlho = { x: cx, y: cy };
+                    }
+                }
+
+                const angOlho = Math.atan2(alvoOlho.y - cab.y, alvoOlho.x - cab.x);
                 const perpX = -direcao.y;
                 const perpY = direcao.x;
                 const frente = TAM * 0.14;
@@ -1689,7 +2207,7 @@
                 }
             }
 
-            // 4. Partículas e textos flutuantes
+            // 7. Partículas e textos flutuantes
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx;
@@ -1718,7 +2236,7 @@
                 }
                 ctx.globalAlpha = tf.vida;
                 ctx.fillStyle = tf.cor;
-                ctx.font = `900 ${Math.round(TAM * 0.68)}px sans-serif`;
+                ctx.font = `900 ${Math.round(TAM * 0.64)}px sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.fillText(tf.texto, tf.x, tf.y);
             }
@@ -1726,8 +2244,33 @@
         }
 
         function loop(agora) {
+            const dt = ultimoFrame ? Math.min(100, agora - ultimoFrame) : 16;
+            ultimoFrame = agora;
+
             if (rodando && !pausado && !editandoHud) {
-                // Atualiza barra visual do combo
+                // Buff de gelo
+                if (agora < geloAte) {
+                    const rest = ((geloAte - agora) / 1000).toFixed(1);
+                    buffPill.textContent = `❄ GELO ATIVO • ${rest}s`;
+                    buffPill.classList.add('visivel');
+                } else if (buffPill.classList.contains('visivel')) {
+                    buffPill.classList.remove('visivel');
+                }
+
+                intervaloMs = obterIntervaloAtual(agora);
+
+                // Relógio no modo Contra o Tempo
+                if (cfg.modo === 'tempo') {
+                    tempoRestanteMs -= dt;
+                    atualizarPlacar(agora);
+                    if (tempoRestanteMs <= 0) {
+                        tempoRestanteMs = 0;
+                        atualizarPlacar(agora);
+                        finalizarJogo('tempo');
+                    }
+                }
+
+                // Barra de Combo
                 if (comboExpiraEm > agora) {
                     const pct = Math.max(0, Math.min(100, ((comboExpiraEm - agora) / COMBO_JANELA_MS) * 100));
                     comboBarFill.style.width = `${pct}%`;
@@ -1737,11 +2280,14 @@
                     comboBarFill.style.width = '0%';
                 }
 
-                while (agora - ultimoTick >= intervaloMs) {
-                    ultimoTick += intervaloMs;
-                    passoLogico(agora);
-                    if (!rodando) break;
+                if (rodando) {
+                    while (agora - ultimoTick >= intervaloMs) {
+                        ultimoTick += intervaloMs;
+                        passoLogico(agora);
+                        if (!rodando) break;
+                    }
                 }
+
                 const alpha = rodando ? (agora - ultimoTick) / intervaloMs : 1;
                 desenhar(alpha, agora);
             } else {
@@ -1758,6 +2304,7 @@
             btnCopiarPlacar.style.display = 'none';
             overlay.classList.add('oculto');
             ultimoTick = performance.now();
+            ultimoFrame = ultimoTick;
         }
 
         function alternarPausa(forcarPausa = null) {
@@ -1766,31 +2313,48 @@
             btnPausa.innerHTML = pausado ? SVG_PLAY : SVG_PAUSE;
 
             if (pausado) {
-                ovBadge.textContent = 'JOGO PAUSADO';
+                ovBadge.textContent = `PAUSADO • ${MODOS[cfg.modo].tag}`;
                 ovTitulo.textContent = 'Pausa';
-                ovTexto.textContent = 'Toque no botão Play acima para voltar ou ajuste o layout abaixo.';
                 ovResumo.classList.remove('visivel');
+                seletorModos.classList.add('oculto');
                 btnIniciar.style.display = 'none';
                 btnCopiarPlacar.style.display = 'none';
                 overlay.classList.remove('oculto');
             } else {
                 btnIniciar.style.display = 'block';
+                seletorModos.classList.remove('oculto');
                 overlay.classList.add('oculto');
                 ultimoTick = performance.now();
+                ultimoFrame = ultimoTick;
             }
         }
 
         btnIniciar.addEventListener('click', iniciarPartida);
         btnPausa.addEventListener('click', () => alternarPausa());
 
-        // Copiar placar formatado na moldura oficial da Lucy
+        // Troca de Modo na Tela
+        document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const novoModo = btn.dataset.modo;
+                if (!MODOS[novoModo]) return;
+                cfg.modo = novoModo;
+                salvarConfig();
+                atualizarUiModo();
+                reiniciarEstado();
+            });
+        });
+
+        // Copiar placar formatado na moldura oficial da Lucy (com o Modo)
         btnCopiarPlacar.addEventListener('click', async () => {
+            const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
+            const recModo = recordes[cfg.modo] || 0;
             const textoPlacar =
                 `╭═══════════════════ ⪩\n` +
                 `╰╮き⃟👑 𝐋𝐔𝐂𝐘'𝐒 𝐀𝐑𝐂𝐀𝐃𝐄 • 𝐂𝐎𝐁𝐑𝐈𝐍𝐇𝐀 👑⃟き\n` +
                 `╭┤🐍 » *Jogador:* ${nomeJogador || 'Anônimo'}\n` +
+                `┃│🎮 » *Modo:* ${modoNome}\n` +
                 `┃│🏆 » *Pontuação:* ${pontos} pts\n` +
-                `┃│⭐ » *Recorde:* ${recorde} pts\n` +
+                `┃│⭐ » *Recorde (${modoNome}):* ${recModo} pts\n` +
                 `┃│🔥 » *Melhor Combo:* x${melhorCombo}\n` +
                 `╰══ ⪨`;
 
