@@ -321,7 +321,6 @@
             display: block;
         }
 
-        /* OVERLAY AJUSTADO SEM CORTAR TOPO OU BOTÕES */
         .overlay {
             position: absolute;
             inset: 6px;
@@ -932,7 +931,7 @@
                 <div class="ov-botoes">
                     <button class="btn-principal" id="btnIniciar">Correr Agora</button>
                     <div class="ov-linha-sec">
-                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">Copiar Placar</button>
+                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
                         <button class="btn-sec" id="btnAbrirConfigOverlay">Skins & HUD</button>
                     </div>
                 </div>
@@ -1616,7 +1615,7 @@
             btnIniciar.textContent = 'Correr Novamente';
             btnIniciar.style.display = 'block';
             btnCopiarPlacar.style.display = 'inline-block';
-            btnCopiarPlacar.textContent = 'Copiar Placar';
+            btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
             overlay.classList.remove('oculto');
         }
 
@@ -2200,40 +2199,23 @@
         btnCopiarPlacar.addEventListener('click', async () => {
             const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
             const recModo = recordes[cfg.modo] || 0;
-            const textoPlacar =
-                `╭═══════════════════ ⪩\n` +
-                `╰╮き⃟👑 𝐋𝐔𝐂𝐘'𝐒 𝐀𝐑𝐂𝐀𝐃𝐄 • 𝐃𝐈𝐍𝐎 👑⃟き\n` +
-                `╭┤🦖 » *Jogador:* ${nomeJogador || 'Anônimo'}\n` +
-                `┃│🎮 » *Modo:* ${modoNome}\n` +
-                `┃│🏆 » *Pontuação:* ${pontos} pts\n` +
-                `┃│⭐ » *Recorde (${modoNome}):* ${recModo} pts\n` +
-                `┃│⚡ » *Velocidade Máx:* ${velMaxFator.toFixed(1)}x\n` +
-                `╰══ ⪨`;
-
             let copiou = false;
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(textoPlacar);
-                    copiou = true;
-                }
-            } catch {}
 
-            if (!copiou) {
-                try {
-                    const ta = document.createElement('textarea');
-                    ta.value = textoPlacar;
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                    copiou = true;
-                } catch {}
+            if (window.LucyRank && typeof window.LucyRank.copiarPlacar === 'function') {
+                copiou = await window.LucyRank.copiarPlacar({
+                    jogo: 'dino',
+                    tituloJogo: '𝐃𝐈𝐍𝐎',
+                    icone: '🦖',
+                    modoId: cfg.modo,
+                    modoNome,
+                    pontos,
+                    recorde: recModo,
+                    linhaExtra: `┃│⚡ » *Velocidade Máx:* ${velMaxFator.toFixed(1)}x`
+                });
             }
 
             btnCopiarPlacar.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
-            setTimeout(() => { btnCopiarPlacar.textContent = 'Copiar Placar'; }, 2200);
+            setTimeout(() => { btnCopiarPlacar.textContent = '🏆 Salvar no Rank'; }, 2200);
         });
 
         function abrirConfig() {
@@ -2474,6 +2456,7 @@
         ajustarCanvas();
         requestAnimationFrame(loop);
     </script>
+    <script src="rank.js?v=1"></script>
     <script src="fps.js?v=1"></script>
 </body>
 </html>
