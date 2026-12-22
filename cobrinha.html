@@ -337,7 +337,6 @@
             display: block;
         }
 
-        /* OVERLAY SEGURO CONTRA CORTES */
         .overlay {
             position: absolute;
             inset: 6px;
@@ -528,7 +527,6 @@
             transform: scale(0.95);
         }
 
-        /* CONTROLES FLUTUANTES */
         .hud-layer {
             position: fixed;
             top: 0;
@@ -984,7 +982,7 @@
                 <div class="ov-botoes">
                     <button class="btn-principal" id="btnIniciar">Iniciar Partida</button>
                     <div class="ov-linha-sec">
-                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">Copiar Placar</button>
+                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
                         <button class="btn-sec" id="btnAbrirConfigOverlay">Skins & HUD</button>
                     </div>
                 </div>
@@ -1297,7 +1295,6 @@
             try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {}
         }
 
-        // --- ÁUDIO ---
         let audioCtx = null;
         function tocarSom(tipo, comboAtual = 1) {
             if (!cfg.som) return;
@@ -1348,7 +1345,6 @@
             } catch {}
         }
 
-        // --- CACHE DE DOM & FUNDO OFFSCREEN ---
         const domCache = {
             pts: '', rec: '', combo: '', nivel: '',
             comboPct: -1, alertaTempo: false, buffTxt: '', buffVis: false
@@ -1479,7 +1475,6 @@
             setTimeout(ajustarResolucaoCanvas, 40);
         }
 
-        // --- ESTADO DO JOGO ---
         const COMBO_JANELA_MS = 4200;
         let cobra = [];
         let cobraAnterior = [];
@@ -1763,7 +1758,7 @@
             btnIniciar.textContent = 'Jogar Novamente';
             btnIniciar.style.display = 'block';
             btnCopiarPlacar.style.display = 'inline-block';
-            btnCopiarPlacar.textContent = 'Copiar Placar';
+            btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
             overlay.classList.remove('oculto');
         }
 
@@ -1913,13 +1908,11 @@
             const skin = SKINS[cfg.skin] || SKINS.crimson;
             const congelado = agora < geloAte;
 
-            // 1. Fundo em cache (1 chamada em vez de 400 fillRects!)
             const bg = congelado ? bgGeloCanvas : bgNormalCanvas;
             if (bg.width > 0) {
                 ctx.drawImage(bg, 0, 0, canvasCssSize, canvasCssSize);
             }
 
-            // 2. Obstáculos (avisos + muros sólidos)
             for (let i = 0; i < obstaculosAviso.length; i++) {
                 const av = obstaculosAviso[i];
                 const pisca = 0.35 + Math.abs(Math.sin(agora * 0.015)) * 0.55;
@@ -1953,7 +1946,6 @@
                 ctx.stroke();
             }
 
-            // 3. Portais (sem shadowBlur)
             for (let i = 0; i < portais.length; i++) {
                 const p = portais[i];
                 const px = (p.x + 0.5) * TAM;
@@ -1982,7 +1974,6 @@
                 ctx.restore();
             }
 
-            // 4. Power-Up (sem shadowBlur)
             if (powerUp) {
                 const ux = (powerUp.x + 0.5) * TAM;
                 const uy = (powerUp.y + 0.5) * TAM;
@@ -2011,7 +2002,6 @@
                 ctx.fillText(symPu, ux, uy + 0.5);
             }
 
-            // 5. Maçãs / Orbes (aura leve sem shadowBlur)
             const senoPulso = Math.sin(agora * 0.008);
             const pulso = 1 + senoPulso * 0.1;
             for (let i = 0; i < comidas.length; i++) {
@@ -2035,7 +2025,6 @@
                 ctx.fill();
             }
 
-            // 6. Cobra interpolada (60 FPS)
             const nSeg = cobra.length;
             const pontosCobra = new Array(nSeg);
             for (let i = 0; i < nSeg; i++) {
@@ -2118,7 +2107,6 @@
                 }
             }
 
-            // 7. Partículas e Textos
             for (let i = particulas.length - 1; i >= 0; i--) {
                 const p = particulas[i];
                 p.x += p.vx;
@@ -2267,40 +2255,23 @@
         btnCopiarPlacar.addEventListener('click', async () => {
             const modoNome = MODOS[cfg.modo]?.nome || 'Clássico';
             const recModo = recordes[cfg.modo] || 0;
-            const textoPlacar =
-                `╭═══════════════════ ⪩\n` +
-                `╰╮き⃟👑 𝐋𝐔𝐂𝐘'𝐒 𝐀𝐑𝐂𝐀𝐃𝐄 • 𝐂𝐎𝐁𝐑𝐈𝐍𝐇𝐀 👑⃟き\n` +
-                `╭┤🐍 » *Jogador:* ${nomeJogador || 'Anônimo'}\n` +
-                `┃│🎮 » *Modo:* ${modoNome}\n` +
-                `┃│🏆 » *Pontuação:* ${pontos} pts\n` +
-                `┃│⭐ » *Recorde (${modoNome}):* ${recModo} pts\n` +
-                `┃│🔥 » *Melhor Combo:* x${melhorCombo}\n` +
-                `╰══ ⪨`;
-
             let copiou = false;
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(textoPlacar);
-                    copiou = true;
-                }
-            } catch {}
 
-            if (!copiou) {
-                try {
-                    const ta = document.createElement('textarea');
-                    ta.value = textoPlacar;
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                    copiou = true;
-                } catch {}
+            if (window.LucyRank && typeof window.LucyRank.copiarPlacar === 'function') {
+                copiou = await window.LucyRank.copiarPlacar({
+                    jogo: 'cobrinha',
+                    tituloJogo: '𝐂𝐎𝐁𝐑𝐈𝐍𝐇𝐀',
+                    icone: '🐍',
+                    modoId: cfg.modo,
+                    modoNome,
+                    pontos,
+                    recorde: recModo,
+                    linhaExtra: `┃│🔥 » *Melhor Combo:* x${melhorCombo}`
+                });
             }
 
             btnCopiarPlacar.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
-            setTimeout(() => { btnCopiarPlacar.textContent = 'Copiar Placar'; }, 2200);
+            setTimeout(() => { btnCopiarPlacar.textContent = '🏆 Salvar no Rank'; }, 2200);
         });
 
         function abrirConfig() {
@@ -2569,6 +2540,7 @@
         ajustarResolucaoCanvas();
         requestAnimationFrame(loop);
     </script>
+    <script src="rank.js?v=1"></script>
     <script src="fps.js?v=1"></script>
 </body>
 </html>
