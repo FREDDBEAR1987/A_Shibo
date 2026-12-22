@@ -8,11 +8,15 @@
         :root {
             --bg-deep: #07060a;
             --bg-panel: rgba(18, 13, 22, 0.92);
-            --crimson: #ff2557;
-            --crimson-dark: #9f1239;
-            --crimson-glow: rgba(255, 37, 87, 0.38);
-            --gold: #f5b942;
-            --cyan: #22d3ee;
+            --bg-modal: #120d16;
+            --accent: #ff2557;
+            --accent-dark: #9f1239;
+            --accent-soft: #ff8aa5;
+            --accent-rgb: 255, 37, 87;
+            --accent-2: #f5b942;
+            --accent-2-soft: #fde047;
+            --accent-2-rgb: 245, 185, 66;
+            --accent-3: #38bdf8;
             --ink: #fff5f7;
             --muted: #a194a8;
             --border: rgba(255, 255, 255, 0.11);
@@ -34,8 +38,8 @@
             overflow: hidden;
             overscroll-behavior: none;
             background:
-                radial-gradient(circle at 50% -10%, rgba(255, 37, 87, 0.22), transparent 55%),
-                radial-gradient(circle at 85% 95%, rgba(245, 185, 66, 0.10), transparent 45%),
+                radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.26), transparent 56%),
+                radial-gradient(circle at 85% 95%, rgba(var(--accent-2-rgb), 0.14), transparent 48%),
                 var(--bg-deep);
             color: var(--ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -47,11 +51,37 @@
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(rgba(255, 37, 87, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 37, 87, 0.03) 1px, transparent 1px);
+                linear-gradient(rgba(var(--accent-rgb), 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), 0.045) 1px, transparent 1px);
             background-size: 26px 26px;
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* CAMADA DE FUNDO RGB NEON ANIMADA NA GPU */
+        .bg-rgb-layer {
+            position: fixed;
+            inset: -35%;
+            z-index: 0;
+            pointer-events: none;
+            display: none;
+            opacity: 0.42;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255, 37, 87, 0.72), transparent 46%),
+                radial-gradient(circle at 75% 30%, rgba(34, 211, 238, 0.68), transparent 46%),
+                radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.72), transparent 48%);
+            animation: rgbSpin 14s linear infinite;
+            will-change: transform, filter;
+        }
+
+        body.modo-rgb .bg-rgb-layer {
+            display: block;
+        }
+
+        @keyframes rgbSpin {
+            0%   { transform: rotate(0deg) scale(1.05); filter: hue-rotate(0deg); }
+            50%  { transform: rotate(180deg) scale(1.12); filter: hue-rotate(180deg); }
+            100% { transform: rotate(360deg) scale(1.05); filter: hue-rotate(360deg); }
         }
 
         .app {
@@ -81,8 +111,8 @@
             justify-content: space-between;
             gap: 8px;
             background: var(--bg-panel);
-            border: 1px solid rgba(255, 37, 87, 0.25);
-            border-left: 3px solid var(--crimson);
+            border: 1px solid rgba(var(--accent-rgb), 0.32);
+            border-left: 3px solid var(--accent);
             padding: 6px 10px;
             clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -99,19 +129,19 @@
             width: 32px;
             height: 32px;
             flex-shrink: 0;
-            background: linear-gradient(145deg, var(--crimson), #7f1d1d);
-            border: 1px solid rgba(245, 185, 66, 0.55);
+            background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(var(--accent-2-rgb), 0.55);
             clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 14px var(--crimson-glow);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.42);
         }
 
         .emblema svg {
             width: 18px;
             height: 18px;
-            fill: var(--gold);
+            fill: var(--accent-2);
         }
 
         .titulo-wrap {
@@ -139,7 +169,7 @@
             font-weight: 900;
             letter-spacing: 0.6px;
             color: #14090d;
-            background: linear-gradient(135deg, var(--gold), #fde047);
+            background: linear-gradient(135deg, var(--accent-2), var(--accent-2-soft));
             padding: 2px 5px;
             border-radius: 3px;
             text-transform: uppercase;
@@ -156,7 +186,7 @@
             margin-top: 1px;
         }
 
-        .subtitulo strong { color: #ff8aa5; }
+        .subtitulo strong { color: var(--accent-soft); }
 
         .acoes-topo {
             display: flex;
@@ -191,13 +221,11 @@
 
         .btn-icone:active {
             transform: scale(0.92);
-            border-color: var(--crimson);
-            background: rgba(255, 37, 87, 0.2);
+            border-color: var(--accent);
+            background: rgba(var(--accent-rgb), 0.2);
         }
 
-        .btn-icone.desativado {
-            opacity: 0.35;
-        }
+        .btn-icone.desativado { opacity: 0.35; }
 
         .badge-troca {
             position: absolute;
@@ -207,7 +235,7 @@
             height: 15px;
             padding: 0 3px;
             border-radius: 999px;
-            background: var(--gold);
+            background: var(--accent-2);
             color: #14090d;
             font-size: 0.56rem;
             font-weight: 900;
@@ -231,18 +259,18 @@
         }
 
         .stat-box.destaque {
-            border-color: rgba(255, 37, 87, 0.35);
-            background: linear-gradient(180deg, rgba(255, 37, 87, 0.12), rgba(18, 13, 22, 0.92));
+            border-color: rgba(var(--accent-rgb), 0.42);
+            background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.16), var(--bg-panel));
         }
 
         .stat-box.alerta {
-            border-color: rgba(255, 37, 87, 0.85);
+            border-color: rgba(var(--accent-rgb), 0.9);
             animation: piscarBox 0.7s infinite alternate;
         }
 
         @keyframes piscarBox {
-            from { background: rgba(255, 37, 87, 0.12); }
-            to { background: rgba(255, 37, 87, 0.34); }
+            from { background: rgba(var(--accent-rgb), 0.12); }
+            to { background: rgba(var(--accent-rgb), 0.36); }
         }
 
         .stat-label {
@@ -260,11 +288,11 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .stat-val.crimson { color: #ff4d79; }
-        .stat-val.gold { color: var(--gold); }
-        .stat-val.cyan { color: #38bdf8; }
+        .stat-val.prim { color: var(--accent-soft); }
+        .stat-val.sec { color: var(--accent-2); }
+        .stat-val.terc { color: var(--accent-3); }
 
-        /* ARENA INTEGRADA (TABULEIRO + BANDEJA DE 3 PEÇAS) */
+        /* ARENA INTEGRADA */
         .arena-shell {
             position: relative;
             flex: 1;
@@ -273,7 +301,7 @@
             aspect-ratio: 380 / 516;
             max-width: 94vw;
             padding: 6px;
-            background: linear-gradient(145deg, rgba(255, 37, 87, 0.24), rgba(12, 9, 16, 0.96) 35%, rgba(245, 185, 66, 0.18));
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.32), rgba(10, 9, 16, 0.96) 38%, rgba(var(--accent-2-rgb), 0.24));
             border-radius: 14px;
             box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
             touch-action: none;
@@ -287,14 +315,12 @@
             pointer-events: none;
             z-index: 8;
         }
-        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--crimson); border-left: 2.5px solid var(--crimson); border-top-left-radius: 6px; }
-        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--gold); border-right: 2.5px solid var(--gold); border-top-right-radius: 6px; }
-        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--gold); border-left: 2.5px solid var(--gold); border-bottom-left-radius: 6px; }
-        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--crimson); border-right: 2.5px solid var(--crimson); border-bottom-right-radius: 6px; }
+        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--accent); border-left: 2.5px solid var(--accent); border-top-left-radius: 6px; }
+        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--accent-2); border-right: 2.5px solid var(--accent-2); border-top-right-radius: 6px; }
+        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--accent-2); border-left: 2.5px solid var(--accent-2); border-bottom-left-radius: 6px; }
+        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--accent); border-right: 2.5px solid var(--accent); border-bottom-right-radius: 6px; }
 
-        .arena-shell.treme {
-            animation: tremer 0.25s ease;
-        }
+        .arena-shell.treme { animation: tremer 0.25s ease; }
 
         @keyframes tremer {
             0%, 100% { transform: translate(0, 0); }
@@ -308,13 +334,13 @@
             height: 100%;
             display: block;
             border-radius: 9px;
-            background: #0b0912;
+            background: var(--bg-deep);
             border: 1px solid rgba(255, 255, 255, 0.08);
             touch-action: none;
             will-change: transform;
         }
 
-        /* OVERLAY SEGURO CONTRA CORTES */
+        /* OVERLAY */
         .overlay {
             position: absolute;
             inset: 6px;
@@ -345,9 +371,9 @@
             font-weight: 900;
             letter-spacing: 1.3px;
             text-transform: uppercase;
-            color: var(--gold);
-            background: rgba(245, 185, 66, 0.12);
-            border: 1px solid rgba(245, 185, 66, 0.35);
+            color: var(--accent-2);
+            background: rgba(var(--accent-2-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-2-rgb), 0.35);
             padding: 2px 8px;
             border-radius: 4px;
             flex-shrink: 0;
@@ -391,7 +417,7 @@
         .ov-mini strong {
             font-size: 0.88rem;
             font-weight: 900;
-            color: var(--gold);
+            color: var(--accent-2);
         }
 
         .seletor-modos {
@@ -424,8 +450,8 @@
         }
 
         .btn-modo.ativo {
-            background: rgba(255, 37, 87, 0.22);
-            border-color: var(--crimson);
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
             color: #fff;
         }
 
@@ -454,8 +480,8 @@
         .btn-principal {
             width: 100%;
             max-width: 234px;
-            background: linear-gradient(135deg, var(--crimson), #b91c48);
-            border: 1px solid rgba(255, 150, 175, 0.45);
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
             color: #fff;
             font-size: 0.82rem;
             font-weight: 900;
@@ -489,40 +515,39 @@
         }
 
         .btn-sec.gold {
-            border-color: rgba(245, 185, 66, 0.45);
-            color: #fde047;
-            background: rgba(245, 185, 66, 0.1);
+            border-color: rgba(var(--accent-2-rgb), 0.45);
+            color: var(--accent-2-soft);
+            background: rgba(var(--accent-2-rgb), 0.12);
         }
 
         .btn-sec:active { transform: scale(0.95); }
 
-        /* MODAL CONFIG */
+        /* MODAL CONFIG COM RODAPÉ FIXO "SALVAR ALTERAÇÕES" */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.85);
+            background: rgba(4, 3, 8, 0.82);
             z-index: 60;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 14px;
+            padding: 12px;
         }
 
         .modal-backdrop.visivel { display: flex; }
 
         .modal {
             width: 100%;
-            max-width: 400px;
+            max-width: 406px;
             max-height: 88dvh;
-            overflow-y: auto;
-            background: #120d16;
-            border: 1px solid rgba(255, 37, 87, 0.35);
-            border-top: 3px solid var(--crimson);
+            background: var(--bg-modal);
+            border: 1px solid rgba(var(--accent-rgb), 0.42);
+            border-top: 3px solid var(--accent);
             border-radius: 14px;
-            padding: 15px;
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78);
         }
 
         .modal-header {
@@ -530,11 +555,12 @@
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
+            padding: 12px 14px;
+            flex-shrink: 0;
         }
 
         .modal-header h3 {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 900;
             letter-spacing: 0.7px;
             text-transform: uppercase;
@@ -550,6 +576,57 @@
             cursor: pointer;
         }
 
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            touch-action: pan-y;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            padding: 11px 14px;
+            border-top: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+        }
+
+        .btn-cancelar-cfg {
+            flex: 0.8;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 10px 8px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .btn-salvar-cfg {
+            flex: 1.5;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 10px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.35);
+        }
+
+        .btn-salvar-cfg:active,
+        .btn-cancelar-cfg:active {
+            transform: scale(0.96);
+        }
+
         .grupo-cfg {
             display: flex;
             flex-direction: column;
@@ -557,10 +634,10 @@
         }
 
         .grupo-cfg-label {
-            font-size: 0.66rem;
+            font-size: 0.65rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: var(--gold);
+            color: var(--accent-2);
             font-weight: 900;
         }
 
@@ -576,27 +653,49 @@
             color: #e2d9e8;
             border-radius: 9px;
             padding: 8px 7px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             text-align: center;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .chip.selecionado {
-            background: rgba(255, 37, 87, 0.2);
-            border-color: var(--crimson);
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
             color: #fff;
         }
 
+        .chip.rgb-destaque {
+            grid-column: span 2;
+            background: linear-gradient(90deg, rgba(255, 37, 87, 0.18), rgba(34, 211, 238, 0.18), rgba(192, 132, 252, 0.18));
+            border-color: rgba(255, 255, 255, 0.24);
+            font-weight: 900;
+        }
+
+        .chip.rgb-destaque.selecionado {
+            border-color: var(--accent);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+        }
+
         .dot-skin {
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .dot-rgb {
+            background: conic-gradient(#ff2557, #f5b942, #4ade80, #22d3ee, #c084fc, #ff2557);
+            animation: spinDot 3s linear infinite;
+        }
+
+        @keyframes spinDot {
+            to { transform: rotate(360deg); }
         }
 
         .slider-linha {
@@ -615,7 +714,7 @@
 
         input[type="range"] {
             width: 100%;
-            accent-color: var(--crimson);
+            accent-color: var(--accent);
             height: 6px;
         }
 
@@ -627,7 +726,7 @@
             border: 1px solid var(--border);
             border-radius: 9px;
             padding: 9px 11px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -641,7 +740,7 @@
             transition: background 0.2s ease;
         }
 
-        .switch.on { background: var(--crimson); }
+        .switch.on { background: var(--accent); }
 
         .switch::after {
             content: '';
@@ -657,6 +756,32 @@
 
         .switch.on::after { transform: translateX(20px); }
 
+        /* AVISO FLUTUANTE DE SALVO */
+        .toast-salvo {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -24px);
+            background: rgba(14, 18, 28, 0.96);
+            border: 1.5px solid #4ade80;
+            color: #bbf7d0;
+            font-size: 0.76rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+        }
+
+        .toast-salvo.visivel {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
         .dica-rodape {
             font-size: 0.62rem;
             letter-spacing: 0.35px;
@@ -668,6 +793,9 @@
     </style>
 </head>
 <body>
+    <div class="bg-rgb-layer" aria-hidden="true"></div>
+    <div class="toast-salvo" id="toastSalvo">✅ Alterações salvas!</div>
+
     <div class="app">
         <div class="topo">
             <div class="barra-marca">
@@ -713,15 +841,15 @@
             <div class="hud-placar">
                 <div class="stat-box destaque">
                     <div class="stat-label">Pontos</div>
-                    <div class="stat-val crimson" id="elPontos">0</div>
+                    <div class="stat-val prim" id="elPontos">0</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Recorde</div>
-                    <div class="stat-val gold" id="elRecorde">0</div>
+                    <div class="stat-val sec" id="elRecorde">0</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Combo</div>
-                    <div class="stat-val cyan" id="elCombo">x1</div>
+                    <div class="stat-val terc" id="elCombo">x1</div>
                 </div>
                 <div class="stat-box" id="boxQuartoStat">
                     <div class="stat-label" id="lblQuartoStat">Linhas</div>
@@ -766,7 +894,7 @@
                     <div class="ov-linha-sec">
                         <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
                         <button class="btn-sec gold" id="btnEncerrarPausa" style="display:none;">Encerrar & Salvar</button>
-                        <button class="btn-sec" id="btnAbrirConfigOverlay">Temas & Ajustes</button>
+                        <button class="btn-sec" id="btnAbrirConfigOverlay">Temas & Estilos</button>
                     </div>
                 </div>
             </div>
@@ -779,41 +907,64 @@
     <div class="modal-backdrop" id="modalBackdrop">
         <div class="modal">
             <div class="modal-header">
-                <h3>Block Lucy's • Ajustes</h3>
+                <h3>Block Lucy's • Visual & Ajustes</h3>
                 <button class="btn-fechar" id="btnFecharModal">✕</button>
             </div>
 
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Tema dos Blocos</div>
-                <div class="grid-opcoes" id="gridSkins">
-                    <button class="chip" data-skin="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
-                    <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
-                    <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
-                    <button class="chip" data-skin="retro"><span class="dot-skin" style="background:#4ade80;"></span>Esmeralda</button>
-                </div>
-            </div>
-
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Ergonomia do Arraste</div>
-                <div class="slider-linha">
-                    <div class="slider-topo">
-                        <span>Altura acima do dedo</span>
-                        <span id="lblOffset">68px</span>
+            <div class="modal-body">
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Paleta de Cores (Interface + Fundo)</div>
+                    <div class="grid-opcoes" id="gridSkins">
+                        <button class="chip rgb-destaque" data-skin="rgb_neon"><span class="dot-skin dot-rgb"></span>🌈 RGB Neon Vivo (Muda Sozinho)</button>
+                        <button class="chip" data-skin="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
+                        <button class="chip" data-skin="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
+                        <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
+                        <button class="chip" data-skin="retro"><span class="dot-skin" style="background:#4ade80;"></span>Esmeralda</button>
+                        <button class="chip" data-skin="sunset"><span class="dot-skin" style="background:#fb923c;"></span>Pôr do Sol</button>
+                        <button class="chip" data-skin="artico"><span class="dot-skin" style="background:#7dd3fc;"></span>Ártico Gelo</button>
+                        <button class="chip" data-skin="sakura"><span class="dot-skin" style="background:#f472b6;"></span>Sakura Neon</button>
+                        <button class="chip" data-skin="ouro"><span class="dot-skin" style="background:#facc15;"></span>Ouro Imperial</button>
+                        <button class="chip" data-skin="plasma"><span class="dot-skin" style="background:#a3e635;"></span>Plasma Tóxico</button>
                     </div>
-                    <input type="range" id="rngOffset" min="24" max="108" step="4" value="68" />
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Estilo dos Blocos</div>
+                    <div class="grid-opcoes" id="gridEstilos">
+                        <button class="chip" data-estilo="arcade">🧱 Clássico 3D</button>
+                        <button class="chip" data-estilo="neon">⚡ Borda Neon</button>
+                        <button class="chip" data-estilo="cristal">💎 Cristal Vidro</button>
+                        <button class="chip" data-estilo="minimal">◻️ Clean Flat</button>
+                    </div>
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Ergonomia do Arraste</div>
+                    <div class="slider-linha">
+                        <div class="slider-topo">
+                            <span>Altura acima do dedo</span>
+                            <span id="lblOffset">68px</span>
+                        </div>
+                        <input type="range" id="rngOffset" min="24" max="108" step="4" value="68" />
+                    </div>
+                </div>
+
+                <div class="grupo-cfg">
+                    <div class="grupo-cfg-label">Áudio & Desempenho</div>
+                    <div class="toggle-linha" id="rowSom">
+                        <span>Efeitos sonoros arcade</span>
+                        <div class="switch" id="swSom"></div>
+                    </div>
+                    <div class="toggle-linha" id="rowDesempenho">
+                        <span>Modo Ultra Liso (menos partículas)</span>
+                        <div class="switch" id="swDesempenho"></div>
+                    </div>
                 </div>
             </div>
 
-            <div class="grupo-cfg">
-                <div class="grupo-cfg-label">Áudio & Desempenho</div>
-                <div class="toggle-linha" id="rowSom">
-                    <span>Efeitos sonoros arcade</span>
-                    <div class="switch" id="swSom"></div>
-                </div>
-                <div class="toggle-linha" id="rowDesempenho">
-                    <span>Modo Ultra Liso (menos partículas)</span>
-                    <div class="switch" id="swDesempenho"></div>
-                </div>
+            <div class="modal-footer">
+                <button class="btn-cancelar-cfg" id="btnCancelarCfg">Cancelar</button>
+                <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar Alterações</button>
             </div>
         </div>
     </div>
@@ -856,62 +1007,335 @@
             }
         };
 
-        // --- PALETAS DE BLOCOS ---
-        const SKINS = {
-            arcade: ['#ff2557', '#f5b942', '#22d3ee', '#c084fc', '#4ade80', '#fb923c', '#3b82f6'],
-            crimson: ['#ff2557', '#f5b942', '#fb7185', '#fde047', '#e11d48', '#f97316', '#be123c'],
-            cyber: ['#22d3ee', '#c084fc', '#f43f5e', '#38bdf8', '#e879f9', '#2dd4bf', '#818cf8'],
-            retro: ['#4ade80', '#f5b942', '#22c55e', '#a3e635', '#34d399', '#fde047', '#10b981']
+        // --- 10 PALETAS DE CORES (INCLUINDO RGB NEON DINÂMICO) ---
+        const TEMAS = {
+            rgb_neon: {
+                dinamico: true,
+                css: {
+                    '--bg-deep': '#06050b',
+                    '--bg-panel': 'rgba(13, 11, 22, 0.88)',
+                    '--bg-modal': '#100d1b',
+                    '--accent': '#ff2557',
+                    '--accent-dark': '#9f1239',
+                    '--accent-soft': '#ff8aa5',
+                    '--accent-rgb': '255, 37, 87',
+                    '--accent-2': '#22d3ee',
+                    '--accent-2-soft': '#67e8f9',
+                    '--accent-2-rgb': '34, 211, 238',
+                    '--accent-3': '#facc15'
+                },
+                canvasBg: '#080711',
+                boardFrame: '#100d1c',
+                cellA: '#161327',
+                cellB: '#1a162e',
+                trayBg: '#100d1b',
+                watermark: 'rgba(255, 255, 255, 0.055)',
+                borderBoard: 'rgba(255, 37, 87, 0.5)',
+                previewRgb: '34, 211, 238',
+                previewStroke: '#67e8f9',
+                obsBg: '#1b1429',
+                obsBorder: '#22d3ee',
+                obsCross: 'rgba(255, 37, 87, 0.65)',
+                blocos: ['#ff2a6d', '#05d9e8', '#facc15', '#b84dff', '#39ff14', '#ff7b00', '#3b82f6']
+            },
+            crimson: {
+                css: {
+                    '--bg-deep': '#07060a',
+                    '--bg-panel': 'rgba(20, 13, 24, 0.92)',
+                    '--bg-modal': '#140d18',
+                    '--accent': '#ff2557',
+                    '--accent-dark': '#9f1239',
+                    '--accent-soft': '#ff8aa5',
+                    '--accent-rgb': '255, 37, 87',
+                    '--accent-2': '#f5b942',
+                    '--accent-2-soft': '#fde047',
+                    '--accent-2-rgb': '245, 185, 66',
+                    '--accent-3': '#38bdf8'
+                },
+                canvasBg: '#0a0811',
+                boardFrame: '#120e1e',
+                cellA: '#181226',
+                cellB: '#1c152c',
+                trayBg: '#120d1b',
+                watermark: 'rgba(255, 37, 87, 0.05)',
+                borderBoard: 'rgba(255, 37, 87, 0.36)',
+                previewRgb: '245, 185, 66',
+                previewStroke: '#fde047',
+                obsBg: '#231326',
+                obsBorder: '#f5b942',
+                obsCross: 'rgba(255, 37, 87, 0.6)',
+                blocos: ['#ff2557', '#f5b942', '#fb7185', '#fde047', '#e11d48', '#f97316', '#c026d3']
+            },
+            arcade: {
+                css: {
+                    '--bg-deep': '#050814',
+                    '--bg-panel': 'rgba(11, 18, 34, 0.92)',
+                    '--bg-modal': '#0b1224',
+                    '--accent': '#22d3ee',
+                    '--accent-dark': '#0e7490',
+                    '--accent-soft': '#67e8f9',
+                    '--accent-rgb': '34, 211, 238',
+                    '--accent-2': '#f5b942',
+                    '--accent-2-soft': '#fde047',
+                    '--accent-2-rgb': '245, 185, 66',
+                    '--accent-3': '#ff4d79'
+                },
+                canvasBg: '#060a18',
+                boardFrame: '#0c1428',
+                cellA: '#111c36',
+                cellB: '#152240',
+                trayBg: '#0c1426',
+                watermark: 'rgba(34, 211, 238, 0.055)',
+                borderBoard: 'rgba(34, 211, 238, 0.38)',
+                previewRgb: '34, 211, 238',
+                previewStroke: '#67e8f9',
+                obsBg: '#0f1d38',
+                obsBorder: '#22d3ee',
+                obsCross: 'rgba(245, 185, 66, 0.6)',
+                blocos: ['#22d3ee', '#3b82f6', '#f5b942', '#ff2557', '#4ade80', '#c084fc', '#fb923c']
+            },
+            cyber: {
+                css: {
+                    '--bg-deep': '#0a0514',
+                    '--bg-panel': 'rgba(22, 12, 36, 0.92)',
+                    '--bg-modal': '#150c24',
+                    '--accent': '#c084fc',
+                    '--accent-dark': '#7e22ce',
+                    '--accent-soft': '#e9d5ff',
+                    '--accent-rgb': '192, 132, 252',
+                    '--accent-2': '#f43f5e',
+                    '--accent-2-soft': '#fda4af',
+                    '--accent-2-rgb': '244, 63, 94',
+                    '--accent-3': '#22d3ee'
+                },
+                canvasBg: '#0b0617',
+                boardFrame: '#160d29',
+                cellA: '#1d1236',
+                cellB: '#231640',
+                trayBg: '#140c24',
+                watermark: 'rgba(192, 132, 252, 0.055)',
+                borderBoard: 'rgba(192, 132, 252, 0.4)',
+                previewRgb: '244, 63, 94',
+                previewStroke: '#fda4af',
+                obsBg: '#24123a',
+                obsBorder: '#c084fc',
+                obsCross: 'rgba(34, 211, 238, 0.6)',
+                blocos: ['#c084fc', '#e879f9', '#22d3ee', '#f43f5e', '#818cf8', '#2dd4bf', '#f472b6']
+            },
+            retro: {
+                css: {
+                    '--bg-deep': '#040d0a',
+                    '--bg-panel': 'rgba(9, 24, 18, 0.92)',
+                    '--bg-modal': '#091812',
+                    '--accent': '#4ade80',
+                    '--accent-dark': '#15803d',
+                    '--accent-soft': '#86efac',
+                    '--accent-rgb': '74, 222, 128',
+                    '--accent-2': '#f5b942',
+                    '--accent-2-soft': '#fde047',
+                    '--accent-2-rgb': '245, 185, 66',
+                    '--accent-3': '#2dd4bf'
+                },
+                canvasBg: '#05100c',
+                boardFrame: '#0b1e16',
+                cellA: '#0f281e',
+                cellB: '#133024',
+                trayBg: '#0a1c15',
+                watermark: 'rgba(74, 222, 128, 0.055)',
+                borderBoard: 'rgba(74, 222, 128, 0.38)',
+                previewRgb: '74, 222, 128',
+                previewStroke: '#86efac',
+                obsBg: '#102a1f',
+                obsBorder: '#4ade80',
+                obsCross: 'rgba(245, 185, 66, 0.6)',
+                blocos: ['#4ade80', '#22c55e', '#a3e635', '#2dd4bf', '#f5b942', '#10b981', '#86efac']
+            },
+            sunset: {
+                css: {
+                    '--bg-deep': '#11060b',
+                    '--bg-panel': 'rgba(31, 13, 20, 0.92)',
+                    '--bg-modal': '#1c0c13',
+                    '--accent': '#fb923c',
+                    '--accent-dark': '#c2410c',
+                    '--accent-soft': '#fdba74',
+                    '--accent-rgb': '251, 146, 60',
+                    '--accent-2': '#f43f5e',
+                    '--accent-2-soft': '#fda4af',
+                    '--accent-2-rgb': '244, 63, 94',
+                    '--accent-3': '#fde047'
+                },
+                canvasBg: '#13070c',
+                boardFrame: '#220e16',
+                cellA: '#2c131d',
+                cellB: '#331622',
+                trayBg: '#1e0c14',
+                watermark: 'rgba(251, 146, 60, 0.06)',
+                borderBoard: 'rgba(251, 146, 60, 0.42)',
+                previewRgb: '253, 224, 71',
+                previewStroke: '#fde047',
+                obsBg: '#32141e',
+                obsBorder: '#fb923c',
+                obsCross: 'rgba(253, 224, 71, 0.6)',
+                blocos: ['#fb923c', '#f43f5e', '#facc15', '#ec4899', '#f97316', '#a855f7', '#fb7185']
+            },
+            artico: {
+                css: {
+                    '--bg-deep': '#040a14',
+                    '--bg-panel': 'rgba(11, 22, 38, 0.92)',
+                    '--bg-modal': '#0b1626',
+                    '--accent': '#7dd3fc',
+                    '--accent-dark': '#0284c7',
+                    '--accent-soft': '#e0f2fe',
+                    '--accent-rgb': '125, 211, 252',
+                    '--accent-2': '#38bdf8',
+                    '--accent-2-soft': '#bae6fd',
+                    '--accent-2-rgb': '56, 189, 248',
+                    '--accent-3': '#a5f3fc'
+                },
+                canvasBg: '#060d19',
+                boardFrame: '#0d1a2e',
+                cellA: '#12243e',
+                cellB: '#162b4a',
+                trayBg: '#0c182a',
+                watermark: 'rgba(125, 211, 252, 0.06)',
+                borderBoard: 'rgba(125, 211, 252, 0.42)',
+                previewRgb: '186, 230, 253',
+                previewStroke: '#e0f2fe',
+                obsBg: '#132844',
+                obsBorder: '#7dd3fc',
+                obsCross: 'rgba(224, 242, 254, 0.6)',
+                blocos: ['#7dd3fc', '#38bdf8', '#60a5fa', '#22d3ee', '#a5f3fc', '#818cf8', '#e0f2fe']
+            },
+            sakura: {
+                css: {
+                    '--bg-deep': '#120711',
+                    '--bg-panel': 'rgba(30, 14, 29, 0.92)',
+                    '--bg-modal': '#1d0d1c',
+                    '--accent': '#f472b6',
+                    '--accent-dark': '#be185d',
+                    '--accent-soft': '#fbcfe8',
+                    '--accent-rgb': '244, 114, 182',
+                    '--accent-2': '#e879f9',
+                    '--accent-2-soft': '#f5d0fe',
+                    '--accent-2-rgb': '232, 121, 249',
+                    '--accent-3': '#fde047'
+                },
+                canvasBg: '#140813',
+                boardFrame: '#231022',
+                cellA: '#2d152c',
+                cellB: '#351934',
+                trayBg: '#1f0e1e',
+                watermark: 'rgba(244, 114, 182, 0.06)',
+                borderBoard: 'rgba(244, 114, 182, 0.42)',
+                previewRgb: '244, 114, 182',
+                previewStroke: '#fbcfe8',
+                obsBg: '#321730',
+                obsBorder: '#f472b6',
+                obsCross: 'rgba(253, 224, 71, 0.6)',
+                blocos: ['#f472b6', '#fb7185', '#e879f9', '#c084fc', '#fda4af', '#f9a8d4', '#fde047']
+            },
+            ouro: {
+                css: {
+                    '--bg-deep': '#080705',
+                    '--bg-panel': 'rgba(22, 19, 12, 0.94)',
+                    '--bg-modal': '#15120b',
+                    '--accent': '#f5b942',
+                    '--accent-dark': '#a16207',
+                    '--accent-soft': '#fef08a',
+                    '--accent-rgb': '245, 185, 66',
+                    '--accent-2': '#fde047',
+                    '--accent-2-soft': '#fef9c3',
+                    '--accent-2-rgb': '253, 224, 71',
+                    '--accent-3': '#fb923c'
+                },
+                canvasBg: '#090806',
+                boardFrame: '#17140d',
+                cellA: '#211c12',
+                cellB: '#282216',
+                trayBg: '#14110b',
+                watermark: 'rgba(245, 185, 66, 0.06)',
+                borderBoard: 'rgba(245, 185, 66, 0.45)',
+                previewRgb: '253, 224, 71',
+                previewStroke: '#fef08a',
+                obsBg: '#292214',
+                obsBorder: '#fde047',
+                obsCross: 'rgba(251, 146, 60, 0.65)',
+                blocos: ['#f5b942', '#eab308', '#fb923c', '#fde047', '#d97706', '#facc15', '#fcd34d']
+            },
+            plasma: {
+                css: {
+                    '--bg-deep': '#050806',
+                    '--bg-panel': 'rgba(13, 18, 15, 0.92)',
+                    '--bg-modal': '#0d120f',
+                    '--accent': '#a3e635',
+                    '--accent-dark': '#4d7c0f',
+                    '--accent-soft': '#d9f99d',
+                    '--accent-rgb': '163, 230, 53',
+                    '--accent-2': '#a855f7',
+                    '--accent-2-soft': '#d8b4fe',
+                    '--accent-2-rgb': '168, 85, 247',
+                    '--accent-3': '#22d3ee'
+                },
+                canvasBg: '#060a07',
+                boardFrame: '#0f1712',
+                cellA: '#16211a',
+                cellB: '#1b2820',
+                trayBg: '#0e1611',
+                watermark: 'rgba(163, 230, 53, 0.06)',
+                borderBoard: 'rgba(163, 230, 53, 0.42)',
+                previewRgb: '163, 230, 53',
+                previewStroke: '#d9f99d',
+                obsBg: '#1c1429',
+                obsBorder: '#a3e635',
+                obsCross: 'rgba(168, 85, 247, 0.7)',
+                blocos: ['#a3e635', '#a855f7', '#22d3ee', '#84cc16', '#c084fc', '#4ade80', '#facc15']
+            }
         };
 
-        // --- CATÁLOGO DE PEÇAS ESTILO BLOCK BLAST ---
+        // --- CONVERSOR HSL -> RGB (PARA O MODO RGB NEON) ---
+        function hslToRgb(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s /= 100; l /= 100;
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; }
+            else if (h < 120) { r = x; g = c; }
+            else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; }
+            else if (h < 300) { r = x; b = c; }
+            else { r = c; b = x; }
+            return [
+                Math.round((r + m) * 255),
+                Math.round((g + m) * 255),
+                Math.round((b + m) * 255)
+            ];
+        }
+
+        // --- CATÁLOGO DE PEÇAS ---
         const PECAS_FACEIS = [
-            [[1]],
-            [[1,1]],
-            [[1],[1]],
-            [[1,1],[1,0]],
-            [[1,1],[0,1]],
-            [[1,0],[1,1]],
-            [[0,1],[1,1]]
+            [[1]], [[1,1]], [[1],[1]],
+            [[1,1],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]]
         ];
 
         const PECAS_MEDIAS = [
-            [[1,1,1]],
-            [[1],[1],[1]],
-            [[1,1],[1,1]],
-            [[1,1,1,1]],
-            [[1],[1],[1],[1]],
-            [[1,1,1],[0,1,0]],
-            [[0,1,0],[1,1,1]],
-            [[1,0],[1,1],[1,0]],
-            [[0,1],[1,1],[0,1]],
-            [[1,1,0],[0,1,1]],
-            [[0,1,1],[1,1,0]],
-            [[1,0],[1,1],[0,1]],
-            [[0,1],[1,1],[1,0]],
-            [[1,0],[1,0],[1,1]],
-            [[0,1],[0,1],[1,1]],
-            [[1,1],[1,0],[1,0]],
-            [[1,1],[0,1],[0,1]],
-            [[1,1,1],[1,0,0]],
-            [[1,1,1],[0,0,1]],
-            [[1,0,0],[1,1,1]],
-            [[0,0,1],[1,1,1]],
-            [[1,1,1],[1,1,1]],
-            [[1,1],[1,1],[1,1]]
+            [[1,1,1]], [[1],[1],[1]], [[1,1],[1,1]], [[1,1,1,1]], [[1],[1],[1],[1]],
+            [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
+            [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]], [[1,0],[1,1],[0,1]], [[0,1],[1,1],[1,0]],
+            [[1,0],[1,0],[1,1]], [[0,1],[0,1],[1,1]], [[1,1],[1,0],[1,0]], [[1,1],[0,1],[0,1]],
+            [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+            [[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]]
         ];
 
         const PECAS_GRANDES = [
-            [[1,1,1,1,1]],
-            [[1],[1],[1],[1],[1]],
-            [[1,1,1],[1,1,1],[1,1,1]],
-            [[1,0,0],[1,0,0],[1,1,1]],
-            [[0,0,1],[0,0,1],[1,1,1]],
-            [[1,1,1],[1,0,0],[1,0,0]],
-            [[1,1,1],[0,0,1],[0,0,1]]
+            [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], [[1,1,1],[1,1,1],[1,1,1]],
+            [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
+            [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]]
         ];
 
-        const CHAVE_CFG = 'lucys_blockblast_cfg_v1';
+        const ESTILOS_VALIDOS = new Set(['arcade', 'neon', 'cristal', 'minimal']);
+        const CHAVE_CFG = 'lucys_blockblast_cfg_v2';
         const CHAVE_RECORDES = 'lucys_blockblast_recordes_v1';
 
         function carregarRecordes() {
@@ -925,15 +1349,17 @@
 
         function carregarConfig() {
             const padrao = {
-                modo: 'classico', skin: 'arcade', offsetDedo: 68,
-                som: true, desempenho: false
+                modo: 'classico', skin: 'crimson', estiloBloco: 'arcade',
+                offsetDedo: 68, som: true, desempenho: false
             };
             try {
-                const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+                const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || localStorage.getItem('lucys_blockblast_cfg_v1') || 'null');
                 if (s && typeof s === 'object') {
                     return {
                         ...padrao, ...s,
-                        modo: MODOS[s.modo] ? s.modo : 'classico'
+                        modo: MODOS[s.modo] ? s.modo : 'classico',
+                        skin: TEMAS[s.skin] ? s.skin : 'crimson',
+                        estiloBloco: ESTILOS_VALIDOS.has(s.estiloBloco) ? s.estiloBloco : 'arcade'
                     };
                 }
             } catch {}
@@ -942,7 +1368,70 @@
 
         let recordes = carregarRecordes();
         let cfg = carregarConfig();
+        let cfgSnapshot = null;
         let recordeAlterado = false;
+
+        let rgbHue = 0;
+        let rgbAccentHex = '#ff2557';
+        let rgbAccent2Hex = '#22d3ee';
+        let rgbPreviewStr = '34, 211, 238';
+        let ultimoRgbCssMs = 0;
+
+        function obterTema() {
+            return TEMAS[cfg.skin] || TEMAS.crimson;
+        }
+
+        function corPorIndice(idx) {
+            const lista = obterTema().blocos;
+            const n = Number(idx);
+            if (!Number.isFinite(n)) return lista[0];
+            return lista[((n % lista.length) + lista.length) % lista.length];
+        }
+
+        function atualizarCoresRgb(agora) {
+            if (cfg.skin !== 'rgb_neon') return;
+            rgbHue = (agora * 0.036) % 360;
+            const hue2 = (rgbHue + 135) % 360;
+
+            const [r1, g1, b1] = hslToRgb(rgbHue, 96, 58);
+            const [r1d, g1d, b1d] = hslToRgb(rgbHue, 86, 36);
+            const [r1s, g1s, b1s] = hslToRgb(rgbHue, 98, 76);
+            const [r2, g2, b2] = hslToRgb(hue2, 94, 58);
+            const [r2s, g2s, b2s] = hslToRgb(hue2, 96, 76);
+
+            rgbAccentHex = `rgb(${r1}, ${g1}, ${b1})`;
+            rgbAccent2Hex = `rgb(${r2}, ${g2}, ${b2})`;
+            rgbPreviewStr = `${r2}, ${g2}, ${b2}`;
+
+            if (agora - ultimoRgbCssMs >= 65) {
+                ultimoRgbCssMs = agora;
+                const root = document.documentElement.style;
+                root.setProperty('--accent', rgbAccentHex);
+                root.setProperty('--accent-dark', `rgb(${r1d}, ${g1d}, ${b1d})`);
+                root.setProperty('--accent-soft', `rgb(${r1s}, ${g1s}, ${b1s})`);
+                root.setProperty('--accent-rgb', `${r1}, ${g1}, ${b1}`);
+                root.setProperty('--accent-2', rgbAccent2Hex);
+                root.setProperty('--accent-2-soft', `rgb(${r2s}, ${g2s}, ${b2s})`);
+                root.setProperty('--accent-2-rgb', `${r2}, ${g2}, ${b2}`);
+            }
+        }
+
+        function aplicarTemaInterface() {
+            const tema = obterTema();
+            const root = document.documentElement.style;
+            for (const [k, v] of Object.entries(tema.css)) {
+                root.setProperty(k, v);
+            }
+            document.body.classList.toggle('modo-rgb', Boolean(tema.dinamico));
+            if (tema.dinamico) {
+                ultimoRgbCssMs = 0;
+                atualizarCoresRgb(performance.now());
+            }
+            if (canvas.width > 0) {
+                renderizarFundoCache();
+                desenhar(performance.now());
+            }
+        }
 
         function salvarRecordesAgora() {
             if (!recordeAlterado) return;
@@ -962,6 +1451,7 @@
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d', { alpha: false });
         const arenaWrap = document.getElementById('arenaWrap');
+        const toastSalvo = document.getElementById('toastSalvo');
         const overlay = document.getElementById('overlay');
         const ovBadge = document.getElementById('ovBadge');
         const ovTitulo = document.getElementById('ovTitulo');
@@ -989,6 +1479,8 @@
 
         const modalBackdrop = document.getElementById('modalBackdrop');
         const btnFecharModal = document.getElementById('btnFecharModal');
+        const btnCancelarCfg = document.getElementById('btnCancelarCfg');
+        const btnSalvarCfg = document.getElementById('btnSalvarCfg');
         const rngOffset = document.getElementById('rngOffset');
         const lblOffset = document.getElementById('lblOffset');
         const swSom = document.getElementById('swSom');
@@ -996,6 +1488,14 @@
 
         const SVG_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
         const SVG_PLAY = '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
+
+        let timerToast = null;
+        function mostrarToast(msg) {
+            toastSalvo.textContent = msg;
+            toastSalvo.classList.add('visivel');
+            clearTimeout(timerToast);
+            timerToast = setTimeout(() => toastSalvo.classList.remove('visivel'), 1800);
+        }
 
         // --- ÁUDIO ARCADE ---
         let audioCtx = null;
@@ -1046,10 +1546,10 @@
                     gain.gain.setValueAtTime(0.14, agora);
                     gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.38);
                     osc.start(agora); osc.stop(agora + 0.38);
-                } else if (tipo === 'trocar') {
+                } else if (tipo === 'trocar' || tipo === 'salvar') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(360, agora);
-                    osc.frequency.exponentialRampToValueAtTime(620, agora + 0.09);
+                    osc.frequency.setValueAtTime(420, agora);
+                    osc.frequency.exponentialRampToValueAtTime(720, agora + 0.09);
                     gain.gain.setValueAtTime(0.08, agora);
                     gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.1);
                     osc.start(agora); osc.stop(agora + 0.1);
@@ -1079,6 +1579,7 @@
         let CELL = BW / 8;
 
         function renderizarFundoCache() {
+            const tema = obterTema();
             N = MODOS[cfg.modo]?.grade || 8;
             CELL = BW / N;
 
@@ -1087,43 +1588,39 @@
             const bctx = bgCache.getContext('2d', { alpha: false });
             bctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
-            bctx.fillStyle = '#0a0811';
+            bctx.fillStyle = tema.canvasBg;
             bctx.fillRect(0, 0, W, H);
 
-            // Moldura do tabuleiro
-            bctx.fillStyle = '#120e1e';
+            bctx.fillStyle = tema.boardFrame;
             bctx.beginPath();
             bctx.roundRect(BX - 3, BY - 3, BW + 6, BW + 6, 10);
             bctx.fill();
 
-            // Células vazias do tabuleiro
             const rad = N === 10 ? 4 : 6;
             for (let r = 0; r < N; r++) {
                 for (let c = 0; c < N; c++) {
                     const cx = BX + c * CELL + 1.5;
                     const cy = BY + r * CELL + 1.5;
-                    bctx.fillStyle = (r + c) % 2 === 0 ? '#181226' : '#1b152b';
+                    bctx.fillStyle = (r + c) % 2 === 0 ? tema.cellA : tema.cellB;
                     bctx.beginPath();
                     bctx.roundRect(cx, cy, CELL - 3, CELL - 3, rad);
                     bctx.fill();
                 }
             }
 
-            // Marca d'água sutil
-            bctx.fillStyle = 'rgba(255, 37, 87, 0.045)';
+            bctx.fillStyle = tema.watermark;
             bctx.font = '900 30px sans-serif';
             bctx.textAlign = 'center';
             bctx.textBaseline = 'middle';
             bctx.fillText("BLOCK LUCY'S", BX + BW / 2, BY + BW / 2);
 
-            bctx.strokeStyle = 'rgba(255, 37, 87, 0.32)';
+            bctx.strokeStyle = tema.borderBoard;
             bctx.lineWidth = 1.5;
             bctx.beginPath();
             bctx.roundRect(BX - 3, BY - 3, BW + 6, BW + 6, 10);
             bctx.stroke();
 
-            // Bandeja de peças embaixo
-            bctx.fillStyle = '#120d1b';
+            bctx.fillStyle = tema.trayBg;
             bctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
             bctx.lineWidth = 1.2;
             bctx.beginPath();
@@ -1131,7 +1628,6 @@
             bctx.fill();
             bctx.stroke();
 
-            // Divisórias sutis dos 3 slots
             bctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
             bctx.beginPath();
             bctx.moveTo(BX + SLOT_W, TRAY_Y + 14);
@@ -1175,17 +1671,14 @@
         let pausado = false;
         let aguardandoGameOver = false;
         let ultimoFrame = 0;
-
-        // Estado do arraste
-        let drag = null; // { idx, peca, pointerId, x, y, liftY, snapR, snapC, valido, previewRows, previewCols }
+        let drag = null;
 
         function criarBoardVazio(n) {
             return Array.from({ length: n }, () => Array(n).fill(null));
         }
 
-        function corAleatoria() {
-            const pal = SKINS[cfg.skin] || SKINS.arcade;
-            return pal[Math.floor(Math.random() * pal.length)];
+        function indiceCorAleatorio() {
+            return Math.floor(Math.random() * 7);
         }
 
         function podeColocar(mat, row, col) {
@@ -1249,16 +1742,21 @@
 
         function preencherBandeja() {
             const novas = [];
+            const indicesUsados = new Set();
             for (let i = 0; i < 3; i++) {
+                let idxCor = indiceCorAleatorio();
+                while (indicesUsados.has(idxCor) && indicesUsados.size < 7) {
+                    idxCor = indiceCorAleatorio();
+                }
+                indicesUsados.add(idxCor);
                 novas.push({
                     mat: sortearForma(),
-                    cor: corAleatoria(),
+                    corIdx: idxCor,
                     cabe: true,
                     spawnAnim: 0
                 });
             }
 
-            // Sorteio inteligente: se nenhuma das 3 couber, tenta achar 1 que encaixe no tabuleiro
             if (!novas.some(p => existePosicaoPara(p.mat))) {
                 const pool = MODOS[cfg.modo]?.semFaceis
                     ? [...PECAS_MEDIAS, ...PECAS_GRANDES]
@@ -1462,12 +1960,13 @@
 
         function encaixarPeca(idx, peca, row, col) {
             const m = MODOS[cfg.modo] || MODOS.classico;
+            const tema = obterTema();
             const qtdBlocos = contarCelulasPeca(peca.mat);
 
             for (let r = 0; r < peca.mat.length; r++) {
                 for (let c = 0; c < peca.mat[r].length; c++) {
                     if (peca.mat[r][c]) {
-                        board[row + r][col + c] = peca.cor;
+                        board[row + r][col + c] = peca.corIdx;
                     }
                 }
             }
@@ -1475,7 +1974,6 @@
             bandeja[idx] = null;
             pontos += Math.round(qtdBlocos * 2 * m.multPontos);
 
-            // Detecta linhas e colunas completas
             const fullRows = [];
             const fullCols = [];
 
@@ -1493,6 +1991,8 @@
             const totalLinhas = fullRows.length + fullCols.length;
             const centroX = BX + (col + peca.mat[0].length * 0.5) * CELL;
             const centroY = BY + (row + peca.mat.length * 0.5) * CELL;
+            const corTextoDest = tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2-soft'];
+            const corTextoPrim = tema.dinamico ? rgbAccentHex : tema.css['--accent-soft'];
 
             if (totalLinhas > 0) {
                 combo++;
@@ -1513,14 +2013,17 @@
                     const [rStr, cStr] = chave.split(',');
                     const r = Number(rStr);
                     const c = Number(cStr);
-                    const corAntiga = board[r][c];
-                    if (corAntiga === 'OBS') obsidianQuebradas++;
+                    const valorCelula = board[r][c];
+                    const ehObs = valorCelula === 'OBS';
+                    if (ehObs) obsidianQuebradas++;
+
+                    const corPart = ehObs ? tema.obsBorder : corPorIndice(valorCelula);
                     clearAnims.push({
                         r, c,
-                        cor: corAntiga === 'OBS' ? '#f5b942' : (corAntiga || peca.cor),
+                        corIdx: ehObs ? 'OBS' : valorCelula,
                         vida: 1
                     });
-                    criarParticulasCell(r, c, corAntiga === 'OBS' ? '#f5b942' : (corAntiga || peca.cor), totalLinhas >= 2 ? 5 : 3);
+                    criarParticulasCell(r, c, corPart, totalLinhas >= 2 ? 5 : 3);
                     board[r][c] = null;
                 }
 
@@ -1533,18 +2036,17 @@
                 pontos += ganhoFinal;
                 linhasTotal += totalLinhas;
 
-                // Bônus de tempo no modo 2 Minutos
                 if (m.comTempo) {
                     const segExtra = totalLinhas * 3;
                     tempoMs = Math.min(180000, tempoMs + segExtra * 1000);
-                    criarTexto(centroX, centroY - 12, `+${ganhoFinal} (+${segExtra}s)`, '#fde047', 17);
+                    criarTexto(centroX, centroY - 12, `+${ganhoFinal} (+${segExtra}s)`, corTextoDest, 17);
                 } else {
-                    criarTexto(centroX, centroY - 10, `+${ganhoFinal}`, totalLinhas >= 2 ? '#fde047' : '#ff8aa5', totalLinhas >= 2 ? 20 : 17);
+                    criarTexto(centroX, centroY - 10, `+${ganhoFinal}`, totalLinhas >= 2 ? corTextoDest : corTextoPrim, totalLinhas >= 2 ? 20 : 17);
                 }
 
                 if (totalLinhas >= 2) {
                     const nomes = ['', '', 'DUPLO!', 'TRIPLO!', 'QUÁDRUPLO!', 'INSANO!!'];
-                    criarTexto(W / 2, BY + BW * 0.44, nomes[Math.min(5, totalLinhas)], '#67e8f9', 22);
+                    criarTexto(W / 2, BY + BW * 0.44, nomes[Math.min(5, totalLinhas)], tema.css['--accent-3'], 22);
                     arenaWrap.classList.remove('treme');
                     void arenaWrap.offsetWidth;
                     arenaWrap.classList.add('treme');
@@ -1554,10 +2056,9 @@
                 }
 
                 if (combo >= 2) {
-                    criarTexto(W / 2, BY + BW * 0.54, `COMBO x${combo + 1}!`, '#fde047', 19);
+                    criarTexto(W / 2, BY + BW * 0.54, `COMBO x${combo + 1}!`, corTextoDest, 19);
                 }
 
-                // Checa Limpeza Total (All Clear)
                 let sobrouBloco = false;
                 let sobrouObs = false;
                 for (let r = 0; r < N; r++) {
@@ -1573,15 +2074,14 @@
                     const bonusAll = Math.round(500 * m.multPontos);
                     pontos += bonusAll;
                     tocarSom('allclear');
-                    criarTexto(W / 2, BY + BW * 0.34, `👑 LIMPEZA TOTAL! +${bonusAll}`, '#fde047', 20);
+                    criarTexto(W / 2, BY + BW * 0.34, `👑 LIMPEZA TOTAL! +${bonusAll}`, corTextoDest, 20);
                 } else {
                     tocarSom('limpar', combo);
                 }
 
-                // Se quebrou todas as obsidianas no modo Obsidiana, premia e gera 2 novas
                 if (m.comObsidiana && obsidianQuebradas > 0 && !sobrouObs) {
                     pontos += Math.round(150 * m.multPontos);
-                    criarTexto(W / 2, BY + BW * 0.64, '🗿 OBSIDIANA LIMPA! +150', '#ff8aa5', 16);
+                    criarTexto(W / 2, BY + BW * 0.64, '🗿 OBSIDIANA LIMPA! +150', corTextoPrim, 16);
                     spawnObsidianas(2);
                 }
             } else {
@@ -1592,7 +2092,6 @@
                 }
             }
 
-            // Se a bandeja zerou, sorteia 3 peças novas
             if (bandeja.every(p => p === null)) {
                 preencherBandeja();
             }
@@ -1602,7 +2101,7 @@
 
             if (status.temPeca && !status.algumaCabe) {
                 aguardandoGameOver = true;
-                criarTexto(W / 2, BY + BW * 0.5, 'SEM ESPAÇO!', '#ff4d79', 24);
+                criarTexto(W / 2, BY + BW * 0.5, 'SEM ESPAÇO!', corTextoPrim, 24);
                 setTimeout(() => {
                     if (rodando && aguardandoGameOver) {
                         finalizarJogo('gameover');
@@ -1618,7 +2117,8 @@
             preencherBandeja();
             const status = atualizarStatusEncaixeBandeja();
             atualizarPlacar();
-            criarTexto(W / 2, TRAY_Y - 12, '🔄 NOVAS PEÇAS!', '#fde047', 16);
+            const tema = obterTema();
+            criarTexto(W / 2, TRAY_Y - 12, '🔄 NOVAS PEÇAS!', tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2-soft'], 16);
 
             if (status.temPeca && !status.algumaCabe) {
                 aguardandoGameOver = true;
@@ -1671,50 +2171,125 @@
             overlay.classList.remove('oculto');
         }
 
-        // --- DESENHO 60 FPS (SEM SHADOWBLUR) ---
+        // --- DESENHO DOS 4 ESTILOS DE BLOCO (SEM SHADOWBLUR) ---
         function desenharBloco(px, py, size, cor, alpha = 1, escala = 1) {
             const s = (size - 3) * escala;
             const x = px + (size - s) * 0.5;
             const y = py + (size - s) * 0.5;
-            const rad = Math.max(3, s * 0.16);
+            const rad = Math.max(3, s * 0.17);
+            const estilo = cfg.estiloBloco || 'arcade';
 
             ctx.globalAlpha = alpha;
-            ctx.fillStyle = cor;
-            ctx.beginPath();
-            ctx.roundRect(x, y, s, s, rad);
-            ctx.fill();
 
-            // Chanfro superior luminoso
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-            ctx.beginPath();
-            ctx.roundRect(x + 2, y + 2, Math.max(0, s - 4), Math.max(2, s * 0.22), Math.max(2, rad - 1));
-            ctx.fill();
+            if (estilo === 'neon') {
+                // Bloco escuro vazado com contorno neon brilhante
+                ctx.fillStyle = '#0c0a16';
+                ctx.beginPath();
+                ctx.roundRect(x, y, s, s, rad);
+                ctx.fill();
 
-            // Sombra inferior
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-            ctx.fillRect(x + 2, y + s - Math.max(3, s * 0.14), Math.max(0, s - 4), Math.max(2, s * 0.11));
+                ctx.fillStyle = cor;
+                ctx.globalAlpha = alpha * 0.22;
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y + 2, Math.max(0, s - 4), Math.max(0, s - 4), Math.max(2, rad - 1));
+                ctx.fill();
 
-            // Núcleo interno suave
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-            ctx.fillRect(x + s * 0.22, y + s * 0.25, s * 0.56, s * 0.48);
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = cor;
+                ctx.lineWidth = Math.max(1.8, s * 0.085);
+                ctx.beginPath();
+                ctx.roundRect(x + 1, y + 1, Math.max(0, s - 2), Math.max(0, s - 2), rad);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x + 4, y + 4, Math.max(0, s - 8), Math.max(0, s - 8), Math.max(2, rad - 2));
+                ctx.stroke();
+            } else if (estilo === 'cristal') {
+                // Estilo gema/vidro com brilho diagonal
+                ctx.fillStyle = cor;
+                ctx.beginPath();
+                ctx.roundRect(x, y, s, s, rad);
+                ctx.fill();
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(x, y, s, s, rad);
+                ctx.clip();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + s * 0.85, y);
+                ctx.lineTo(x, y + s * 0.85);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                ctx.beginPath();
+                ctx.moveTo(x + s, y + s);
+                ctx.lineTo(x + s * 0.25, y + s);
+                ctx.lineTo(x + s, y + s * 0.25);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(x + 0.6, y + 0.6, Math.max(0, s - 1.2), Math.max(0, s - 1.2), rad);
+                ctx.stroke();
+            } else if (estilo === 'minimal') {
+                // Clean flat moderno
+                ctx.fillStyle = cor;
+                ctx.beginPath();
+                ctx.roundRect(x + 0.5, y + 0.5, Math.max(0, s - 1), Math.max(0, s - 1), Math.max(4, s * 0.24));
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y + 2, Math.max(0, s - 4), Math.max(0, s - 4), Math.max(3, s * 0.2));
+                ctx.stroke();
+            } else {
+                // Clássico 3D Arcade
+                ctx.fillStyle = cor;
+                ctx.beginPath();
+                ctx.roundRect(x, y, s, s, rad);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y + 2, Math.max(0, s - 4), Math.max(2, s * 0.22), Math.max(2, rad - 1));
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+                ctx.fillRect(x + 2, y + s - Math.max(3, s * 0.14), Math.max(0, s - 4), Math.max(2, s * 0.11));
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.fillRect(x + s * 0.22, y + s * 0.25, s * 0.56, s * 0.48);
+            }
+
             ctx.globalAlpha = 1;
         }
 
         function desenharObsidiana(px, py, size) {
+            const tema = obterTema();
             const x = px + 1.5;
             const y = py + 1.5;
             const s = size - 3;
             const rad = Math.max(4, s * 0.16);
 
-            ctx.fillStyle = '#231326';
-            ctx.strokeStyle = '#f5b942';
+            ctx.fillStyle = tema.obsBg;
+            ctx.strokeStyle = tema.dinamico ? rgbAccent2Hex : tema.obsBorder;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.roundRect(x, y, s, s, rad);
             ctx.fill();
             ctx.stroke();
 
-            ctx.strokeStyle = 'rgba(255, 37, 87, 0.55)';
+            ctx.strokeStyle = tema.dinamico ? rgbAccentHex : tema.obsCross;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(x + 6, y + s - 6);
@@ -1729,15 +2304,34 @@
                 ctx.drawImage(bgCache, 0, 0, W, H);
             }
 
+            const tema = obterTema();
+
+            // Borda RGB viva ao redor do tabuleiro e bandeja no tema RGB Neon
+            if (tema.dinamico) {
+                ctx.strokeStyle = rgbAccentHex;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(BX - 3, BY - 3, BW + 6, BW + 6, 10);
+                ctx.stroke();
+
+                ctx.strokeStyle = rgbAccent2Hex;
+                ctx.globalAlpha = 0.55;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(BX, TRAY_Y, BW, TRAY_H, 10);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
             // 1. Blocos fixos no tabuleiro
             for (let r = 0; r < N; r++) {
                 for (let c = 0; c < N; c++) {
                     const cell = board[r]?.[c];
-                    if (!cell) continue;
+                    if (cell === null || cell === undefined) continue;
                     const px = BX + c * CELL;
                     const py = BY + r * CELL;
                     if (cell === 'OBS') desenharObsidiana(px, py, CELL);
-                    else desenharBloco(px, py, CELL, cell);
+                    else desenharBloco(px, py, CELL, corPorIndice(cell));
                 }
             }
 
@@ -1746,24 +2340,30 @@
                 const ca = clearAnims[i];
                 const px = BX + ca.c * CELL;
                 const py = BY + ca.r * CELL;
-                desenharBloco(px, py, CELL, ca.vida > 0.65 ? '#ffffff' : ca.cor, Math.max(0, ca.vida), Math.max(0.15, ca.vida));
+                const corAnim = ca.vida > 0.65
+                    ? '#ffffff'
+                    : (ca.corIdx === 'OBS' ? (tema.dinamico ? rgbAccent2Hex : tema.obsBorder) : corPorIndice(ca.corIdx));
+                desenharBloco(px, py, CELL, corAnim, Math.max(0, ca.vida), Math.max(0.15, ca.vida));
             }
 
-            // 3. Preview da peça sendo arrastada + destaque das linhas que vão limpar!
+            // 3. Preview da peça arrastada + destaque das linhas/colunas que vão limpar
             if (drag && drag.valido) {
                 const { peca, snapR, snapC, previewRows, previewCols } = drag;
+                const corPeca = corPorIndice(peca.corIdx);
 
-                // Destaque dourado/carmesim nas linhas/colunas prestes a fechar
                 if (previewRows.length > 0 || previewCols.length > 0) {
                     const pulso = 0.22 + Math.abs(Math.sin(agora * 0.012)) * 0.18;
-                    ctx.fillStyle = `rgba(245, 185, 66, ${pulso})`;
+                    const rgbPrev = tema.dinamico ? rgbPreviewStr : tema.previewRgb;
+                    const strokePrev = tema.dinamico ? rgbAccent2Hex : tema.previewStroke;
+
+                    ctx.fillStyle = `rgba(${rgbPrev}, ${pulso})`;
                     for (const r of previewRows) {
                         ctx.fillRect(BX, BY + r * CELL, BW, CELL);
                     }
                     for (const c of previewCols) {
                         ctx.fillRect(BX + c * CELL, BY, CELL, BW);
                     }
-                    ctx.strokeStyle = '#fde047';
+                    ctx.strokeStyle = strokePrev;
                     ctx.lineWidth = 2;
                     for (const r of previewRows) {
                         ctx.strokeRect(BX + 1, BY + r * CELL + 1, BW - 2, CELL - 2);
@@ -1773,28 +2373,26 @@
                     }
                 }
 
-                // Sombra encaixada no grid
                 for (let r = 0; r < peca.mat.length; r++) {
                     for (let c = 0; c < peca.mat[r].length; c++) {
                         if (!peca.mat[r][c]) continue;
-                        desenharBloco(BX + (snapC + c) * CELL, BY + (snapR + r) * CELL, CELL, peca.cor, 0.36);
+                        desenharBloco(BX + (snapC + c) * CELL, BY + (snapR + r) * CELL, CELL, corPeca, 0.36);
                     }
                 }
             }
 
-            // 4. Barra discreta de status de combo entre tabuleiro e bandeja
+            // 4. Barra de combo entre tabuleiro e bandeja
             const barY = BY + BW + 15;
             ctx.font = '800 10px sans-serif';
             ctx.textBaseline = 'middle';
             if (combo > 0) {
                 ctx.textAlign = 'left';
-                ctx.fillStyle = '#fde047';
+                ctx.fillStyle = tema.dinamico ? rgbAccent2Hex : tema.css['--accent-2-soft'];
                 ctx.fillText(`🔥 COMBO x${combo + 1} ATIVO`, BX + 4, barY);
 
-                // 3 bolinhas mostrando jogadas restantes antes do combo zerar
                 const restantes = Math.max(0, 3 - jogadasSemLimpar);
                 for (let d = 0; d < 3; d++) {
-                    ctx.fillStyle = d < restantes ? '#ff2557' : 'rgba(255,255,255,0.14)';
+                    ctx.fillStyle = d < restantes ? (tema.dinamico ? rgbAccentHex : tema.css['--accent']) : 'rgba(255,255,255,0.14)';
                     ctx.beginPath();
                     ctx.arc(BX + BW - 38 + d * 14, barY, 4, 0, Math.PI * 2);
                     ctx.fill();
@@ -1823,10 +2421,11 @@
                 const startY = slotCy - (rows * miniCell) * 0.5;
 
                 const alpha = p.cabe ? 1 : 0.28;
+                const corPeca = corPorIndice(p.corIdx);
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         if (!p.mat[r][c]) continue;
-                        desenharBloco(startX + c * miniCell, startY + r * miniCell, miniCell, p.cor, alpha, escalaSpawn);
+                        desenharBloco(startX + c * miniCell, startY + r * miniCell, miniCell, corPeca, alpha, escalaSpawn);
                     }
                 }
             }
@@ -1839,11 +2438,12 @@
                 const dragCell = CELL * 0.94;
                 const startX = x - (cols * dragCell) * 0.5;
                 const startY = (y - liftY) - (rows * dragCell) * 0.5;
+                const corPeca = corPorIndice(peca.corIdx);
 
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         if (!peca.mat[r][c]) continue;
-                        desenharBloco(startX + c * dragCell, startY + r * dragCell, dragCell, peca.cor, 0.95);
+                        desenharBloco(startX + c * dragCell, startY + r * dragCell, dragCell, corPeca, 0.95);
                     }
                 }
             }
@@ -1873,6 +2473,10 @@
         function loop(agora) {
             const dt = ultimoFrame ? Math.min(0.05, (agora - ultimoFrame) / 1000) : 0.016;
             ultimoFrame = agora;
+
+            if (cfg.skin === 'rgb_neon') {
+                atualizarCoresRgb(agora);
+            }
 
             if (rodando && !pausado) {
                 if (MODOS[cfg.modo]?.comTempo) {
@@ -1917,7 +2521,7 @@
             requestAnimationFrame(loop);
         }
 
-        // --- INTERAÇÃO DRAG & DROP (POINTER EVENTS) ---
+        // --- DRAG & DROP ---
         function clientParaLogico(clientX, clientY) {
             const rect = canvas.getBoundingClientRect();
             return {
@@ -1955,7 +2559,6 @@
             if (!rodando || pausado || aguardandoGameOver || drag) return;
             const pt = clientParaLogico(e.clientX, e.clientY);
 
-            // Verifica clique nos 3 slots da bandeja (com margem generosa pra facilitar no toque)
             if (pt.y >= TRAY_Y - 14 && pt.y <= H) {
                 const idx = Math.floor((pt.x - BX) / SLOT_W);
                 if (idx >= 0 && idx < 3 && bandeja[idx]) {
@@ -2003,17 +2606,21 @@
         canvas.addEventListener('pointerup', finalizarDrag);
         canvas.addEventListener('pointercancel', () => { drag = null; });
 
-        // --- AÇÕES PRINCIPAIS ---
+        // --- AÇÕES PRINCIPAIS & MODAL COM SALVAR / CANCELAR ---
         function aplicarConfigUi() {
+            aplicarTemaInterface();
             document.querySelectorAll('#gridSkins .chip').forEach((c) => {
                 c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
+            });
+            document.querySelectorAll('#gridEstilos .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.estilo === cfg.estiloBloco);
             });
             rngOffset.value = cfg.offsetDedo;
             lblOffset.textContent = `${cfg.offsetDedo}px`;
             swSom.classList.toggle('on', cfg.som);
             swDesempenho.classList.toggle('on', cfg.desempenho);
             atualizarUiModo();
-            setTimeout(ajustarCanvas, 40);
+            setTimeout(ajustarCanvas, 35);
         }
 
         function iniciarPartida() {
@@ -2094,51 +2701,77 @@
             setTimeout(() => { btnCopiarPlacar.textContent = '🏆 Salvar no Rank'; }, 2200);
         });
 
-        // --- MODAL CONFIG ---
+        // --- MODAL CONFIG (PREVIEW AO VIVO + SALVAR / CANCELAR) ---
         function abrirConfig() {
             if (rodando && !pausado) alternarPausa(true);
+            cfgSnapshot = { ...cfg };
             modalBackdrop.classList.add('visivel');
         }
-        function fecharConfig() {
+
+        function cancelarConfig() {
+            if (cfgSnapshot) {
+                cfg = { ...cfgSnapshot };
+                cfgSnapshot = null;
+                aplicarConfigUi();
+            }
             modalBackdrop.classList.remove('visivel');
+        }
+
+        function confirmarSalvarConfig() {
+            cfgSnapshot = null;
+            salvarConfig();
+            aplicarConfigUi();
+            modalBackdrop.classList.remove('visivel');
+            tocarSom('salvar');
+            mostrarToast('✅ Alterações salvas!');
         }
 
         btnConfig.addEventListener('click', abrirConfig);
         btnAbrirConfigOverlay.addEventListener('click', abrirConfig);
-        btnFecharModal.addEventListener('click', fecharConfig);
+        btnFecharModal.addEventListener('click', cancelarConfig);
+        btnCancelarCfg.addEventListener('click', cancelarConfig);
+        btnSalvarCfg.addEventListener('click', confirmarSalvarConfig);
         modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) fecharConfig();
+            if (e.target === modalBackdrop) cancelarConfig();
         });
 
         document.querySelectorAll('#gridSkins .chip').forEach((c) => {
             c.addEventListener('click', () => {
+                if (!TEMAS[c.dataset.skin]) return;
                 cfg.skin = c.dataset.skin;
-                salvarConfig();
+                aplicarConfigUi();
+            });
+        });
+
+        document.querySelectorAll('#gridEstilos .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                if (!ESTILOS_VALIDOS.has(c.dataset.estilo)) return;
+                cfg.estiloBloco = c.dataset.estilo;
                 aplicarConfigUi();
             });
         });
 
         rngOffset.addEventListener('input', () => {
             cfg.offsetDedo = Number(rngOffset.value);
-            salvarConfig();
-            aplicarConfigUi();
+            lblOffset.textContent = `${cfg.offsetDedo}px`;
         });
 
         document.getElementById('rowSom').addEventListener('click', () => {
             cfg.som = !cfg.som;
-            salvarConfig();
-            aplicarConfigUi();
+            swSom.classList.toggle('on', cfg.som);
             if (cfg.som) tocarSom('limpar', 2);
         });
 
         document.getElementById('rowDesempenho').addEventListener('click', () => {
             cfg.desempenho = !cfg.desempenho;
-            salvarConfig();
             aplicarConfigUi();
         });
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'p' || e.key === 'Escape') alternarPausa();
+            if (e.key === 'p' || e.key === 'Escape') {
+                if (modalBackdrop.classList.contains('visivel')) cancelarConfig();
+                else alternarPausa();
+            }
             if (e.key === 'r' || e.key === 'R') acionarTrocaBandeja();
         });
 
