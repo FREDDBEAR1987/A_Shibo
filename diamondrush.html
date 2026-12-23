@@ -487,8 +487,8 @@
                 <div class="lado-acao">
                     <button class="btn-ok-grande" data-key="Enter" data-code="Enter" data-kc="13">OK</button>
                     <div class="atalhos-item">
-                        <button class="btn-mini-key" data-key="e" data-code="KeyE" data-kc="69">*</button>
-                        <button class="btn-mini-key" data-key="r" data-code="KeyR" data-kc="82">#</button>
+                        <button class="btn-mini-key" data-key="*" data-code="NumpadAsterisk" data-kc="106">*</button>
+                        <button class="btn-mini-key" data-key="#" data-code="NumpadDivide" data-kc="111">#</button>
                     </div>
                 </div>
             </div>
@@ -503,9 +503,9 @@
                 <button class="btn-num" data-key="7" data-code="Digit7" data-kc="55">7</button>
                 <button class="btn-num" data-key="8" data-code="Digit8" data-kc="56">8</button>
                 <button class="btn-num" data-key="9" data-code="Digit9" data-kc="57">9</button>
-                <button class="btn-num" data-key="e" data-code="KeyE" data-kc="69">*</button>
+                <button class="btn-num" data-key="*" data-code="NumpadAsterisk" data-kc="106">*</button>
                 <button class="btn-num" data-key="0" data-code="Digit0" data-kc="48">0</button>
-                <button class="btn-num" data-key="r" data-code="KeyR" data-kc="82">#</button>
+                <button class="btn-num" data-key="#" data-code="NumpadDivide" data-kc="111">#</button>
             </div>
         </div>
     </div>
@@ -640,7 +640,7 @@
                 Object.defineProperty(ev, 'keyCode', { get: () => keyCode });
                 Object.defineProperty(ev, 'which', { get: () => keyCode });
 
-                (doc.activeElement || doc.body || win).dispatchEvent(ev);
+                (doc.getElementById('display') || doc.activeElement || doc.body || win).dispatchEvent(ev);
             } catch {}
         }
 
