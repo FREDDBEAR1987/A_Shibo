@@ -19,6 +19,13 @@
             --ink: #fff5f7;
             --muted: #a194a8;
             --border: rgba(255, 255, 255, 0.11);
+
+            --dpad-btn: 60px;
+            --dpad-h: 54px;
+            --dpad-gap: 6px;
+            --ok-btn: 90px;
+            --mini-w: 48px;
+            --soft-h: 36px;
         }
 
         * {
@@ -57,6 +64,18 @@
             background-size: 26px 26px;
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* Modo Leve: reduz trabalho de GPU/compositor no WebView */
+        body.modo-leve { background: var(--bg-deep); }
+        body.modo-leve::before { display: none; }
+        body.modo-leve .bg-rgb-layer { display: none !important; }
+        body.modo-leve .barra-marca,
+        body.modo-leve .tela-shell,
+        body.modo-leve .btn-pad,
+        body.modo-leve .btn-ok-grande,
+        body.modo-leve .btn-flut {
+            box-shadow: none !important;
         }
 
         .bg-rgb-layer {
@@ -98,8 +117,13 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 8px 12px 10px;
+            padding: 8px 10px 10px;
             gap: 8px;
+        }
+
+        body.modo-cheio .app {
+            padding: 6px 8px 8px;
+            gap: 6px;
         }
 
         .barra-marca {
@@ -116,6 +140,35 @@
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
             flex-shrink: 0;
         }
+
+        body.modo-cheio .barra-marca { display: none; }
+
+        .flutuante-cheio {
+            position: fixed;
+            top: 8px;
+            right: 8px;
+            z-index: 30;
+            display: none;
+            gap: 6px;
+        }
+        body.modo-cheio .flutuante-cheio { display: flex; }
+
+        .btn-flut {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(14, 10, 20, 0.86);
+            border: 1px solid rgba(var(--accent-rgb), 0.55);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+        }
+        .btn-flut:active { transform: scale(0.92); }
 
         .marca-esq { display: flex; align-items: center; gap: 9px; min-width: 0; }
 
@@ -160,9 +213,9 @@
         .acoes-topo { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
         .btn-icone {
-            width: 32px;
-            height: 32px;
-            background: rgba(255, 255, 255, 0.05);
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--ink);
             border-radius: 8px;
@@ -170,30 +223,68 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 0.82rem;
+            font-size: 0.92rem;
             font-weight: 900;
         }
         .btn-icone:active { transform: scale(0.92); border-color: var(--accent); background: rgba(var(--accent-rgb), 0.2); }
         .btn-icone.ativo { border-color: var(--accent-2); color: var(--accent-2-soft); background: rgba(var(--accent-2-rgb), 0.16); }
 
-        .tela-shell {
+        .tela-wrap {
             position: relative;
             flex: 1;
             min-height: 0;
-            width: min(92vw, calc(54dvh * 0.75), 340px);
-            max-height: 55dvh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Badge de FPS (jogo / tela) */
+        .badge-fps {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 7px;
+            border-radius: 7px;
+            background: rgba(8, 6, 12, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 0.62rem;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            font-variant-numeric: tabular-nums;
+            color: #e2e8f0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .badge-fps.oculto { display: none; }
+        .badge-fps .fps-dot { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+        .badge-fps .fps-tela { color: #94a3b8; font-weight: 700; font-size: 0.56rem; }
+        .badge-fps.fps-bom { border-color: rgba(74, 222, 128, 0.45); color: #86efac; }
+        .badge-fps.fps-bom .fps-dot { background: #4ade80; }
+        .badge-fps.fps-medio { border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
+        .badge-fps.fps-medio .fps-dot { background: #facc15; }
+        .badge-fps.fps-baixo { border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+        .badge-fps.fps-baixo .fps-dot { background: #fb7185; }
+
+        .tela-shell {
+            position: relative;
+            height: 100%;
+            width: auto;
+            max-width: 100%;
             aspect-ratio: 3 / 4;
-            padding: 6px;
+            padding: 5px;
             background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.34), rgba(10, 9, 16, 0.96) 38%, rgba(var(--accent-2-rgb), 0.24));
             border-radius: 14px;
             box-shadow: 0 14px 34px rgba(0, 0, 0, 0.68);
-            transition: all 0.2s ease;
         }
 
         .tela-shell.modo-nativo {
             width: 100%;
-            max-width: 436px;
-            max-height: 85dvh;
+            height: 100%;
             aspect-ratio: auto;
         }
 
@@ -214,7 +305,7 @@
 
         .overlay-status {
             position: absolute;
-            inset: 6px;
+            inset: 5px;
             border-radius: 9px;
             background: rgba(8, 6, 12, 0.95);
             display: flex;
@@ -259,26 +350,41 @@
 
         .controle-deck {
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
             flex-shrink: 0;
-            margin-top: auto;
         }
         .controle-deck.oculto { display: none; }
 
-        .linha-softkeys { display: grid; grid-template-columns: 1fr 0.75fr 0.75fr 1fr; gap: 6px; }
+        .controle-deck .deck-principal { order: 1; }
+        .controle-deck .teclado-num { order: 1; }
+        .controle-deck .linha-softkeys { order: 2; }
+
+        body.layout-menu-topo .controle-deck .linha-softkeys { order: 1; margin-bottom: 4px; }
+        body.layout-menu-topo .controle-deck .deck-principal { order: 2; }
+        body.layout-menu-topo .controle-deck .teclado-num { order: 2; }
+
+        body.layout-canhoto .deck-principal { flex-direction: row-reverse; }
+
+        .linha-softkeys {
+            display: grid;
+            grid-template-columns: 1fr 0.72fr 0.78fr 1fr;
+            gap: 6px;
+        }
 
         .btn-soft {
-            height: 36px;
+            position: relative;
+            overflow: hidden;
+            height: var(--soft-h);
             background: var(--bg-panel);
-            border: 1.4px solid rgba(var(--accent-rgb), 0.4);
+            border: 1.4px solid rgba(var(--accent-rgb), 0.38);
             color: var(--ink);
             border-radius: 9px;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 900;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             text-transform: uppercase;
             cursor: pointer;
             touch-action: none;
@@ -290,27 +396,41 @@
             color: #fff;
             transform: scale(0.95);
         }
+        .btn-soft::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            width: 0%;
+            background: var(--accent-2-soft);
+            pointer-events: none;
+        }
+        .btn-soft.segurando::after {
+            width: 100%;
+            transition: width 0.35s linear;
+        }
 
         .deck-principal {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 2px 6px 4px;
-            gap: 10px;
+            padding: 2px 4px;
+            gap: 8px;
         }
 
         .dpad {
             display: grid;
-            grid-template-columns: repeat(3, 52px);
-            grid-template-rows: repeat(3, 46px);
-            gap: 4px;
+            grid-template-columns: repeat(3, var(--dpad-btn));
+            grid-template-rows: repeat(3, var(--dpad-h));
+            gap: var(--dpad-gap);
         }
 
         .btn-pad {
             background: linear-gradient(160deg, var(--bg-panel), rgba(10, 9, 16, 0.96));
-            border: 1.5px solid rgba(var(--accent-rgb), 0.42);
+            border: 1.5px solid rgba(var(--accent-rgb), 0.46);
             color: var(--ink);
-            border-radius: 12px;
+            border-radius: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -318,53 +438,58 @@
             cursor: pointer;
             box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
         }
-        .btn-pad svg { width: 22px; height: 22px; stroke: #fff1f2; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-        .btn-pad.centro { background: rgba(var(--accent-rgb), 0.16); border-color: rgba(var(--accent-2-rgb), 0.5); font-size: 0.7rem; font-weight: 900; color: var(--accent-2-soft); }
+        .btn-pad svg { width: 44%; height: 44%; stroke: #fff1f2; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+        .btn-pad.centro { background: rgba(var(--accent-rgb), 0.14); border-color: rgba(var(--accent-2-rgb), 0.45); font-size: 0.78rem; font-weight: 900; color: var(--accent-2-soft); }
         .btn-pad.ativo { background: linear-gradient(160deg, var(--accent), var(--accent-dark)); border-color: var(--accent-2); transform: scale(0.91); }
 
-        .lado-acao { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        body.sem-centro .btn-pad.centro {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lado-acao { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
         .btn-ok-grande {
-            width: 82px;
-            height: 82px;
+            width: var(--ok-btn);
+            height: var(--ok-btn);
             border-radius: 50%;
             background: linear-gradient(145deg, var(--accent), var(--accent-dark));
             border: 2.5px solid var(--accent-2);
             color: #fff;
-            font-size: 0.9rem;
+            font-size: 1rem;
             font-weight: 900;
             letter-spacing: 0.7px;
             text-transform: uppercase;
-            box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.4);
+            box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.42);
             touch-action: none;
             cursor: pointer;
         }
         .btn-ok-grande.ativo { transform: scale(0.92); }
 
-        .atalhos-item { display: flex; gap: 6px; }
+        .atalhos-item { display: flex; gap: 8px; }
         .btn-mini-key {
-            width: 46px;
-            height: 36px;
+            width: var(--mini-w);
+            height: 38px;
             border-radius: 10px;
             background: var(--bg-panel);
             border: 1.4px solid rgba(var(--accent-2-rgb), 0.45);
             color: var(--accent-2-soft);
-            font-size: 0.74rem;
+            font-size: 0.82rem;
             font-weight: 900;
             touch-action: none;
             cursor: pointer;
         }
         .btn-mini-key.ativo { background: var(--accent); color: #fff; transform: scale(0.92); }
 
-        .teclado-num { display: none; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 2px 6px 4px; }
+        .teclado-num { display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 2px 4px; }
         .teclado-num.visivel { display: grid; }
         .btn-num {
-            height: 38px;
+            height: 44px;
             background: var(--bg-panel);
             border: 1.4px solid rgba(var(--accent-rgb), 0.36);
             color: var(--ink);
             border-radius: 10px;
-            font-size: 0.86rem;
+            font-size: 0.92rem;
             font-weight: 900;
             touch-action: none;
             cursor: pointer;
@@ -374,41 +499,100 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(4, 3, 8, 0.86);
+            background: rgba(4, 3, 8, 0.62);
             z-index: 60;
             display: none;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
-            padding: 12px;
+            padding: 12px 10px;
             isolation: isolate;
         }
         .modal-backdrop.visivel { display: flex; }
 
         .modal {
             width: 100%;
-            max-width: 396px;
-            max-height: 85dvh;
+            max-width: 410px;
+            max-height: 60dvh;
             background: var(--bg-modal);
-            border: 1px solid rgba(var(--accent-rgb), 0.42);
+            border: 1px solid rgba(var(--accent-rgb), 0.48);
             border-top: 3px solid var(--accent);
             border-radius: 14px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
         }
-        .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 12px 14px; }
-        .modal-header h3 { font-size: 0.9rem; font-weight: 900; text-transform: uppercase; }
-        .btn-fechar { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); color: #fff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
-        .modal-body { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 13px 14px; display: flex; flex-direction: column; gap: 12px; }
-        .modal-footer { display: flex; gap: 8px; padding: 11px 14px; border-top: 1px solid var(--border); background: #0d0914; }
-        .btn-salvar-cfg { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; font-size: 0.8rem; font-weight: 900; text-transform: uppercase; padding: 10px; border-radius: 9px; cursor: pointer; }
-        .grupo-cfg-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-2); font-weight: 900; margin-bottom: 6px; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 14px; }
+        .modal-header h3 { font-size: 0.86rem; font-weight: 900; text-transform: uppercase; }
+        .btn-fechar { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; }
+        .modal-body { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }
+        .modal-footer { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); background: #0d0914; }
+        .btn-salvar-cfg { flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; padding: 9px; border-radius: 9px; cursor: pointer; }
+        .btn-reset-cfg { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #e2d9e8; font-size: 0.74rem; font-weight: 800; padding: 9px 12px; border-radius: 9px; cursor: pointer; }
+
+        .grupo-cfg-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-2); font-weight: 900; margin-bottom: 7px; }
         .grid-opcoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-        .chip { background: rgba(255, 255, 255, 0.04); border: 1.5px solid var(--border); color: #e2d9e8; border-radius: 9px; padding: 8px 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .chip { background: rgba(255, 255, 255, 0.04); border: 1.5px solid var(--border); color: #e2d9e8; border-radius: 9px; padding: 8px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; }
         .chip.selecionado { background: rgba(var(--accent-rgb), 0.24); border-color: var(--accent); color: #fff; }
         .chip.rgb-destaque { grid-column: span 2; background: linear-gradient(90deg, rgba(255, 37, 87, 0.18), rgba(34, 211, 238, 0.18), rgba(192, 132, 252, 0.18)); font-weight: 900; }
-        .dot-skin { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .dot-skin { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
         .dot-rgb { background: conic-gradient(#ff2557, #f5b942, #4ade80, #22d3ee, #c084fc, #ff2557); }
+
+        .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+        .slider-top { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: #e2d9e8; }
+        .slider-top strong { color: var(--accent-2-soft); }
+        input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+        }
+        .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+        .toggle-info span { font-size: 0.73rem; font-weight: 800; color: #fff; }
+        .toggle-info small { font-size: 0.63rem; color: var(--muted); }
+        .switch {
+            width: 42px;
+            height: 24px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--border);
+            position: relative;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.18s ease;
+        }
+        .switch.on { background: var(--accent); border-color: var(--accent-2); }
+        .switch.on::after { transform: translateX(18px); }
+
+        .btn-nativo-cfg {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(var(--accent-2-rgb), 0.45);
+            color: var(--accent-2-soft);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 8px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -416,6 +600,11 @@
         <div class="rgb-glow g1"></div>
         <div class="rgb-glow g2"></div>
         <div class="rgb-glow g3"></div>
+    </div>
+
+    <div class="flutuante-cheio">
+        <button class="btn-flut" id="btnFlutCfg" title="Ajustes">⚙️</button>
+        <button class="btn-flut" id="btnFlutSair" title="Sair da tela cheia">✕</button>
     </div>
 
     <div class="app">
@@ -432,35 +621,36 @@
             </div>
 
             <div class="acoes-topo">
-                <button class="btn-icone" id="btnModoNativo" title="Usar teclado original do emulador">📱</button>
-                <button class="btn-icone" id="btnConfig" title="Temas">⚙️</button>
+                <button class="btn-icone" id="btnTelaCheia" title="Tela cheia (sem recarregar)">⛶</button>
+                <button class="btn-icone" id="btnConfig" title="Controles e Temas">⚙️</button>
             </div>
         </div>
 
-        <div class="tela-shell" id="telaShell">
-            <span class="canto tl"></span>
-            <span class="canto tr"></span>
-            <span class="canto bl"></span>
-            <span class="canto br"></span>
+        <div class="tela-wrap">
+            <div class="badge-fps" id="badgeFps" aria-label="Contador de FPS">
+                <span class="fps-dot"></span>
+                <span id="fpsJogo">-- FPS</span>
+                <span class="fps-tela" id="fpsTela">/ --</span>
+            </div>
 
-            <iframe id="emuFrame" class="emu-frame" allow="autoplay; fullscreen"></iframe>
+            <div class="tela-shell" id="telaShell">
+                <span class="canto tl"></span>
+                <span class="canto tr"></span>
+                <span class="canto bl"></span>
+                <span class="canto br"></span>
 
-            <div class="overlay-status" id="overlayStatus">
-                <div class="spinner" id="spinner"></div>
-                <h2 id="stTitulo">Diamond Rush</h2>
-                <p id="stTexto">Toque abaixo para iniciar o emulador Java (CheerpJ) e liberar o áudio MIDI clássico.</p>
-                <button class="btn-iniciar-som" id="btnLigarEmu">💎 Jogar Agora</button>
+                <iframe id="emuFrame" class="emu-frame" allow="autoplay; fullscreen"></iframe>
+
+                <div class="overlay-status" id="overlayStatus">
+                    <div class="spinner" id="spinner"></div>
+                    <h2 id="stTitulo">Diamond Rush</h2>
+                    <p id="stTexto">Toque abaixo para iniciar o emulador Java (CheerpJ) e liberar o áudio MIDI clássico.</p>
+                    <button class="btn-iniciar-som" id="btnLigarEmu">💎 Jogar Agora</button>
+                </div>
             </div>
         </div>
 
         <div class="controle-deck" id="controleDeck">
-            <div class="linha-softkeys">
-                <button class="btn-soft" data-key="q" data-code="KeyQ" data-kc="81">Menu (Esq)</button>
-                <button class="btn-soft sec" data-key="Escape" data-code="Escape" data-kc="27">Emu</button>
-                <button class="btn-soft sec" id="btnToggleNum">🔢 0-9</button>
-                <button class="btn-soft" data-key="w" data-code="KeyW" data-kc="87">Voltar (Dir)</button>
-            </div>
-
             <div class="deck-principal" id="deckPrincipal">
                 <div class="dpad">
                     <div></div>
@@ -507,18 +697,87 @@
                 <button class="btn-num" data-key="0" data-code="Digit0" data-kc="48">0</button>
                 <button class="btn-num" data-key="#" data-code="NumpadDivide" data-kc="111">#</button>
             </div>
+
+            <div class="linha-softkeys">
+                <button class="btn-soft" data-soft="1" data-key="q" data-code="KeyQ" data-kc="81">Menu (Esq)</button>
+                <button class="btn-soft sec" data-soft="1" data-key="Escape" data-code="Escape" data-kc="27">Emu</button>
+                <button class="btn-soft sec" id="btnToggleNum">🔢 0-9</button>
+                <button class="btn-soft" data-soft="1" data-key="w" data-code="KeyW" data-kc="87">Voltar (Dir)</button>
+            </div>
         </div>
     </div>
 
     <div class="modal-backdrop" id="modalBackdrop">
         <div class="modal">
             <div class="modal-header">
-                <h3>Diamond Rush • Visual</h3>
+                <h3>Diamond Rush • Controles & Visual</h3>
                 <button class="btn-fechar" id="btnFecharModal">✕</button>
             </div>
             <div class="modal-body">
                 <div>
-                    <div class="grupo-cfg-label">Paleta de Cores do Console</div>
+                    <div class="grupo-cfg-label">Desempenho & Telemetria</div>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span>Mostrar contador de FPS</span>
+                            <small>Mostra FPS do jogo / FPS da tela no topo esquerdo</small>
+                        </div>
+                        <button class="switch" id="swMostrarFps" type="button" aria-label="Mostrar FPS"></button>
+                    </div>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span>Modo Leve (Desempenho)</span>
+                            <small>Desativa brilho RGB, grade e sombras pesadas</small>
+                        </div>
+                        <button class="switch" id="swModoLeve" type="button" aria-label="Modo Leve"></button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="grupo-cfg-label">Layout dos Botões</div>
+                    <div class="grid-opcoes" id="gridLayout">
+                        <button class="chip" data-layout="padrao">🎮 Padrão (Menu embaixo)</button>
+                        <button class="chip" data-layout="canhoto">🔄 Canhoto (OK Esq)</button>
+                        <button class="chip" data-layout="menu_topo">⬆️ Menu em cima</button>
+                        <button class="chip" data-layout="tela_maior">📱 Tela Maior</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="grupo-cfg-label">Tamanho & Espaço (Veja embaixo ao vivo)</div>
+                    <div class="slider-row">
+                        <div class="slider-top"><span>Tamanho do D-Pad</span><strong id="valDpad">60px</strong></div>
+                        <input type="range" id="rngDpad" min="46" max="74" step="2" value="60" />
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-top"><span>Tamanho do Botão OK</span><strong id="valOk">90px</strong></div>
+                        <input type="range" id="rngOk" min="64" max="114" step="2" value="90" />
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-top"><span>Folga entre setas do D-Pad</span><strong id="valGap">6px</strong></div>
+                        <input type="range" id="rngGap" min="3" max="12" step="1" value="6" />
+                    </div>
+                </div>
+
+                <div>
+                    <div class="grupo-cfg-label">Proteção Anti-Esbarrão</div>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span>Segurar p/ Menu e Voltar (0,35s)</span>
+                            <small>Evita pausar ou sair da fase sem querer</small>
+                        </div>
+                        <button class="switch" id="swTravaSoft" type="button" aria-label="Trava anti-esbarrão"></button>
+                    </div>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span>Ocultar botão "5" no centro do D-Pad</span>
+                            <small>Deixa o miolo da cruz livre para o dedão</small>
+                        </div>
+                        <button class="switch" id="swSemCentro" type="button" aria-label="Ocultar centro"></button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="grupo-cfg-label">Paleta de Cores</div>
                     <div class="grid-opcoes" id="gridTemas">
                         <button class="chip rgb-destaque" data-tema="rgb_neon"><span class="dot-skin dot-rgb"></span>🌈 RGB Neon Vivo</button>
                         <button class="chip" data-tema="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
@@ -528,9 +787,14 @@
                         <button class="chip" data-tema="ouro"><span class="dot-skin" style="background:#facc15;"></span>Ouro Imperial</button>
                     </div>
                 </div>
+
+                <div>
+                    <button class="btn-nativo-cfg" id="btnRecarregarEmu">🔄 Reiniciar Emulador</button>
+                </div>
             </div>
             <div class="modal-footer">
-                <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar Visual</button>
+                <button class="btn-reset-cfg" id="btnResetCfg">↺ Padrão</button>
+                <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar</button>
             </div>
         </div>
     </div>
@@ -569,62 +833,242 @@
             }
         };
 
-        const CHAVE_TEMA = 'lucys_diamondrush_tema_v1';
-        let temaAtual = localStorage.getItem(CHAVE_TEMA) || 'crimson';
-        if (!TEMAS[temaAtual]) temaAtual = 'crimson';
+        const CHAVE_CFG = 'lucys_diamondrush_cfg_v2';
+        const CFG_PADRAO = {
+            tema: localStorage.getItem('lucys_diamondrush_tema_v1') || 'crimson',
+            layout: 'padrao',
+            dpad: 60,
+            ok: 90,
+            gap: 6,
+            travaSoft: false,
+            semCentro: false,
+            mostrarFps: true,
+            modoLeve: false
+        };
 
-        function aplicarTema(nome) {
-            const t = TEMAS[nome] || TEMAS.crimson;
-            const root = document.documentElement.style;
-            for (const [k, v] of Object.entries(t.css)) root.setProperty(k, v);
-            document.body.classList.toggle('modo-rgb', Boolean(t.dinamico));
-            document.querySelectorAll('#gridTemas .chip').forEach((c) => {
-                c.classList.toggle('selecionado', c.dataset.tema === nome);
-            });
-        }
-        aplicarTema(temaAtual);
+        let cfg = { ...CFG_PADRAO };
+        try {
+            const salvo = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+            if (salvo && typeof salvo === 'object') cfg = { ...CFG_PADRAO, ...salvo };
+        } catch {}
+        if (!TEMAS[cfg.tema]) cfg.tema = 'crimson';
 
         const emuFrame = document.getElementById('emuFrame');
-        const telaShell = document.getElementById('telaShell');
-        const controleDeck = document.getElementById('controleDeck');
         const overlayStatus = document.getElementById('overlayStatus');
         const spinner = document.getElementById('spinner');
         const stTitulo = document.getElementById('stTitulo');
         const stTexto = document.getElementById('stTexto');
         const btnLigarEmu = document.getElementById('btnLigarEmu');
-        const btnModoNativo = document.getElementById('btnModoNativo');
+        const btnTelaCheia = document.getElementById('btnTelaCheia');
         const btnToggleNum = document.getElementById('btnToggleNum');
         const deckPrincipal = document.getElementById('deckPrincipal');
         const tecladoNum = document.getElementById('tecladoNum');
         const modalBackdrop = document.getElementById('modalBackdrop');
 
-        spinner.style.display = 'none';
-        let emuladorLigado = false;
-        let modoNativo = false;
+        const badgeFps = document.getElementById('badgeFps');
+        const fpsJogoEl = document.getElementById('fpsJogo');
+        const fpsTelaEl = document.getElementById('fpsTela');
 
-        function montarUrlEmulador() {
-            const base = `j2me/run.html?app=${encodeURIComponent(appId)}`;
-            return modoNativo ? `${base}&mobile=1` : base;
+        const rngDpad = document.getElementById('rngDpad');
+        const rngOk = document.getElementById('rngOk');
+        const rngGap = document.getElementById('rngGap');
+        const valDpad = document.getElementById('valDpad');
+        const valOk = document.getElementById('valOk');
+        const valGap = document.getElementById('valGap');
+        const swTravaSoft = document.getElementById('swTravaSoft');
+        const swSemCentro = document.getElementById('swSemCentro');
+        const swMostrarFps = document.getElementById('swMostrarFps');
+        const swModoLeve = document.getElementById('swModoLeve');
+
+        // ===== Contador de FPS real (canvas do jogo + tela do navegador) =====
+        const METODOS_DRAW = ['drawImage', 'putImageData', 'fillRect', 'clearRect', 'fill', 'stroke', 'fillText', 'strokeText'];
+        let emuladorLigado = false;
+        let canvasHookado = false;
+        let quadroJogoSujo = false;
+        let hookTimer = null;
+        let rafId = null;
+        let fpsUltimoCheck = 0;
+        let framesTela = 0;
+        let framesJogo = 0;
+
+        function tentarHookCanvas() {
+            if (canvasHookado || !emuladorLigado) return;
+            try {
+                const doc = emuFrame.contentDocument;
+                if (!doc) return;
+                const canvas = doc.getElementById('display');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                if (!ctx.__lucyFpsHook) {
+                    ctx.__lucyFpsHook = true;
+                    for (const nome of METODOS_DRAW) {
+                        const orig = ctx[nome];
+                        if (typeof orig !== 'function') continue;
+                        ctx[nome] = function () {
+                            if (canvas.style.display !== 'none') {
+                                quadroJogoSujo = true;
+                            }
+                            return orig.apply(this, arguments);
+                        };
+                    }
+                }
+                canvasHookado = true;
+                if (hookTimer) {
+                    clearInterval(hookTimer);
+                    hookTimer = null;
+                }
+            } catch {}
         }
+
+        function atualizarCorFps(valorJogo) {
+            badgeFps.classList.remove('fps-bom', 'fps-medio', 'fps-baixo');
+            if (!canvasHookado || valorJogo === null) return;
+            if (valorJogo >= 24) badgeFps.classList.add('fps-bom');
+            else if (valorJogo >= 12) badgeFps.classList.add('fps-medio');
+            else badgeFps.classList.add('fps-baixo');
+        }
+
+        function loopFps(agora) {
+            if (!cfg.mostrarFps) {
+                rafId = null;
+                return;
+            }
+            if (!fpsUltimoCheck) fpsUltimoCheck = agora;
+            framesTela++;
+            if (quadroJogoSujo) {
+                framesJogo++;
+                quadroJogoSujo = false;
+            }
+
+            const dt = agora - fpsUltimoCheck;
+            if (dt >= 500) {
+                const tFps = Math.round((framesTela * 1000) / dt);
+                if (canvasHookado && emuladorLigado) {
+                    const jFps = Math.round((framesJogo * 1000) / dt);
+                    fpsJogoEl.textContent = `${jFps} FPS`;
+                    atualizarCorFps(jFps);
+                } else {
+                    fpsJogoEl.textContent = '-- FPS';
+                    atualizarCorFps(null);
+                }
+                fpsTelaEl.textContent = `/ ${tFps}`;
+                framesTela = 0;
+                framesJogo = 0;
+                fpsUltimoCheck = agora;
+            }
+            rafId = requestAnimationFrame(loopFps);
+        }
+
+        function sincronizarLoopFps() {
+            badgeFps.classList.toggle('oculto', !cfg.mostrarFps);
+            if (cfg.mostrarFps && !rafId && !document.hidden) {
+                fpsUltimoCheck = 0;
+                framesTela = 0;
+                framesJogo = 0;
+                rafId = requestAnimationFrame(loopFps);
+            } else if ((!cfg.mostrarFps || document.hidden) && rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+        document.addEventListener('visibilitychange', sincronizarLoopFps);
+
+        function notificarResizeIframe() {
+            setTimeout(() => {
+                try { emuFrame.contentWindow?.dispatchEvent(new Event('resize')); } catch {}
+            }, 90);
+        }
+
+        function aplicarConfig() {
+            const t = TEMAS[cfg.tema] || TEMAS.crimson;
+            const root = document.documentElement.style;
+            for (const [k, v] of Object.entries(t.css)) root.setProperty(k, v);
+            document.body.classList.toggle('modo-rgb', Boolean(t.dinamico));
+            document.body.classList.toggle('modo-leve', Boolean(cfg.modoLeve));
+
+            const dpad = Number(cfg.dpad) || 60;
+            const ok = Number(cfg.ok) || 90;
+            const gap = Number(cfg.gap) || 6;
+
+            root.setProperty('--dpad-btn', `${dpad}px`);
+            root.setProperty('--dpad-h', `${Math.round(dpad * 0.9)}px`);
+            root.setProperty('--dpad-gap', `${gap}px`);
+            root.setProperty('--ok-btn', `${ok}px`);
+            root.setProperty('--mini-w', `${Math.max(42, Math.round(ok * 0.54))}px`);
+
+            document.body.classList.toggle('layout-canhoto', cfg.layout === 'canhoto');
+            document.body.classList.toggle('layout-menu-topo', cfg.layout === 'menu_topo');
+            document.body.classList.toggle('sem-centro', Boolean(cfg.semCentro));
+
+            document.querySelectorAll('#gridTemas .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.tema === cfg.tema);
+            });
+            document.querySelectorAll('#gridLayout .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.layout === cfg.layout);
+            });
+
+            rngDpad.value = dpad;
+            rngOk.value = ok;
+            rngGap.value = gap;
+            valDpad.textContent = `${dpad}px`;
+            valOk.textContent = `${ok}px`;
+            valGap.textContent = `${gap}px`;
+            swTravaSoft.classList.toggle('on', Boolean(cfg.travaSoft));
+            swSemCentro.classList.toggle('on', Boolean(cfg.semCentro));
+            swMostrarFps.classList.toggle('on', Boolean(cfg.mostrarFps));
+            swModoLeve.classList.toggle('on', Boolean(cfg.modoLeve));
+
+            sincronizarLoopFps();
+            notificarResizeIframe();
+        }
+        aplicarConfig();
+
+        spinner.style.display = 'none';
 
         function iniciarEmulador() {
             emuladorLigado = true;
+            canvasHookado = false;
+            quadroJogoSujo = false;
+            if (hookTimer) clearInterval(hookTimer);
+            hookTimer = setInterval(tentarHookCanvas, 400);
+
             btnLigarEmu.style.display = 'none';
             spinner.style.display = 'block';
             stTitulo.textContent = 'Carregando Java...';
-            stTexto.textContent = 'Iniciando FreeJ2ME (CheerpJ). Na primeira vez leva cerca de 10 a 20 segundos.';
+            stTexto.textContent = 'Iniciando FreeJ2ME (CheerpJ). A primeira carga pode levar até 45 segundos.';
             overlayStatus.classList.remove('oculto');
 
             emuFrame.onload = () => {
+                tentarHookCanvas();
                 setTimeout(() => {
                     overlayStatus.classList.add('oculto');
+                    notificarResizeIframe();
                     try { emuFrame.contentWindow?.focus(); } catch {}
                 }, 1200);
             };
-            emuFrame.src = montarUrlEmulador();
+            emuFrame.src = `j2me/run.html?app=${encodeURIComponent(appId)}`;
         }
 
         btnLigarEmu.addEventListener('click', iniciarEmulador);
+
+        // Tela cheia instantânea SEM recarregar o emulador
+        let telaCheia = false;
+        function alternarTelaCheia(forcar) {
+            telaCheia = typeof forcar === 'boolean' ? forcar : !telaCheia;
+            document.body.classList.toggle('modo-cheio', telaCheia);
+            btnTelaCheia.classList.toggle('ativo', telaCheia);
+            if (telaCheia && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (!telaCheia && document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+            notificarResizeIframe();
+        }
+        btnTelaCheia.addEventListener('click', () => alternarTelaCheia());
+        document.getElementById('btnFlutSair').addEventListener('click', () => alternarTelaCheia(false));
+        document.getElementById('btnFlutCfg').addEventListener('click', () => modalBackdrop.classList.add('visivel'));
 
         function enviarTecla(tipo, key, code, keyCode) {
             try {
@@ -647,8 +1091,9 @@
         const teclasAtivas = new Set();
         function soltarTodasTeclas() {
             for (const item of Array.from(teclasAtivas)) {
-                enviarTecla('keyup', item.key, item.code, item.kc);
-                item.el.classList.remove('ativo');
+                if (item.timer) clearTimeout(item.timer);
+                if (item.enviada) enviarTecla('keyup', item.key, item.code, item.kc);
+                item.el.classList.remove('ativo', 'segurando');
             }
             teclasAtivas.clear();
         }
@@ -658,26 +1103,46 @@
             const key = el.dataset.key;
             const code = el.dataset.code;
             const kc = Number(el.dataset.kc);
+            const ehSoft = el.dataset.soft === '1';
             let registro = null;
 
             const apertar = (e) => {
                 e.preventDefault();
                 if (registro) return;
-                el.classList.add('ativo');
                 el.setPointerCapture?.(e.pointerId);
-                registro = { el, key, code, kc };
-                teclasAtivas.add(registro);
-                enviarTecla('keydown', key, code, kc);
-                navigator.vibrate?.(8);
+
+                if (ehSoft && cfg.travaSoft) {
+                    el.classList.add('segurando');
+                    registro = { el, key, code, kc, enviada: false, timer: null };
+                    teclasAtivas.add(registro);
+                    registro.timer = setTimeout(() => {
+                        if (!registro) return;
+                        registro.enviada = true;
+                        el.classList.remove('segurando');
+                        el.classList.add('ativo');
+                        enviarTecla('keydown', key, code, kc);
+                        navigator.vibrate?.(16);
+                    }, 350);
+                } else {
+                    el.classList.add('ativo');
+                    registro = { el, key, code, kc, enviada: true, timer: null };
+                    teclasAtivas.add(registro);
+                    enviarTecla('keydown', key, code, kc);
+                    navigator.vibrate?.(8);
+                }
             };
 
             const soltar = (e) => {
                 if (!registro) return;
                 e?.preventDefault?.();
-                el.classList.remove('ativo');
-                teclasAtivas.delete(registro);
+                const atual = registro;
                 registro = null;
-                enviarTecla('keyup', key, code, kc);
+                if (atual.timer) clearTimeout(atual.timer);
+                el.classList.remove('ativo', 'segurando');
+                teclasAtivas.delete(atual);
+                if (atual.enviada) {
+                    enviarTecla('keyup', key, code, kc);
+                }
             };
 
             el.addEventListener('pointerdown', apertar);
@@ -691,32 +1156,61 @@
             deckPrincipal.style.display = mostrandoNum ? 'none' : 'flex';
             tecladoNum.classList.toggle('visivel', mostrandoNum);
             btnToggleNum.textContent = mostrandoNum ? '🎮 D-Pad' : '🔢 0-9';
+            notificarResizeIframe();
         });
 
-        btnModoNativo.addEventListener('click', () => {
-            modoNativo = !modoNativo;
-            telaShell.classList.toggle('modo-nativo', modoNativo);
-            controleDeck.classList.toggle('oculto', modoNativo);
-            btnModoNativo.classList.toggle('ativo', modoNativo);
-            if (emuladorLigado) {
-                emuFrame.src = montarUrlEmulador();
-            }
-        });
-
+        // Configurações
         document.getElementById('btnConfig').addEventListener('click', () => modalBackdrop.classList.add('visivel'));
         document.getElementById('btnFecharModal').addEventListener('click', () => modalBackdrop.classList.remove('visivel'));
-        document.getElementById('btnSalvarCfg').addEventListener('click', () => {
-            localStorage.setItem(CHAVE_TEMA, temaAtual);
-            modalBackdrop.classList.remove('visivel');
-        });
         modalBackdrop.addEventListener('click', (e) => {
             if (e.target === modalBackdrop) modalBackdrop.classList.remove('visivel');
         });
+
         document.querySelectorAll('#gridTemas .chip').forEach((c) => {
             c.addEventListener('click', () => {
-                temaAtual = c.dataset.tema;
-                aplicarTema(temaAtual);
+                cfg.tema = c.dataset.tema;
+                aplicarConfig();
             });
+        });
+
+        document.querySelectorAll('#gridLayout .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                cfg.layout = c.dataset.layout;
+                if (cfg.layout === 'tela_maior') {
+                    cfg.dpad = 50;
+                    cfg.ok = 74;
+                    cfg.gap = 4;
+                } else if (cfg.dpad < 56 && cfg.layout === 'padrao') {
+                    cfg.dpad = 60;
+                    cfg.ok = 90;
+                    cfg.gap = 6;
+                }
+                aplicarConfig();
+            });
+        });
+
+        rngDpad.addEventListener('input', () => { cfg.dpad = Number(rngDpad.value); aplicarConfig(); });
+        rngOk.addEventListener('input', () => { cfg.ok = Number(rngOk.value); aplicarConfig(); });
+        rngGap.addEventListener('input', () => { cfg.gap = Number(rngGap.value); aplicarConfig(); });
+
+        swTravaSoft.addEventListener('click', () => { cfg.travaSoft = !cfg.travaSoft; aplicarConfig(); });
+        swSemCentro.addEventListener('click', () => { cfg.semCentro = !cfg.semCentro; aplicarConfig(); });
+        swMostrarFps.addEventListener('click', () => { cfg.mostrarFps = !cfg.mostrarFps; aplicarConfig(); });
+        swModoLeve.addEventListener('click', () => { cfg.modoLeve = !cfg.modoLeve; aplicarConfig(); });
+
+        document.getElementById('btnResetCfg').addEventListener('click', () => {
+            cfg = { ...CFG_PADRAO, tema: cfg.tema };
+            aplicarConfig();
+        });
+
+        document.getElementById('btnSalvarCfg').addEventListener('click', () => {
+            localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg));
+            modalBackdrop.classList.remove('visivel');
+        });
+
+        document.getElementById('btnRecarregarEmu').addEventListener('click', () => {
+            modalBackdrop.classList.remove('visivel');
+            iniciarEmulador();
         });
     </script>
 </body>
