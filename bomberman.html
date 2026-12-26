@@ -23,7 +23,7 @@
             --dpad-btn: 60px;
             --dpad-h: 54px;
             --dpad-gap: 6px;
-            --bomb-btn: 88px;
+            --bomb-btn: 86px;
         }
 
         * {
@@ -532,7 +532,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
         }
 
         .btn-bomba {
@@ -557,31 +557,49 @@
             color: #14090d;
             box-shadow: 0 8px 24px rgba(245, 185, 66, 0.55);
         }
-        .btn-bomba span { font-size: 1.55rem; line-height: 1; }
-        .btn-bomba small { font-size: 0.62rem; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; }
+        .btn-bomba span { font-size: 1.5rem; line-height: 1; }
+        .btn-bomba small { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; }
         .btn-bomba.ativo, .btn-bomba:active { transform: scale(0.91); }
 
-        .btn-detonar {
-            min-width: 96px;
+        .mini-acoes {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-sub {
+            min-width: 68px;
             height: 36px;
-            padding: 0 12px;
+            padding: 0 8px;
             border-radius: 10px;
             background: var(--bg-panel);
-            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
             color: var(--muted);
-            font-size: 0.66rem;
+            font-size: 0.62rem;
             font-weight: 900;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
             text-transform: uppercase;
             touch-action: none;
             cursor: pointer;
+            white-space: nowrap;
         }
-        .btn-detonar.pronto {
+        .btn-sub.pronto {
             border-color: var(--accent-2);
             color: var(--accent-2-soft);
             background: rgba(var(--accent-2-rgb), 0.16);
         }
-        .btn-detonar:active { transform: scale(0.94); }
+        .btn-sub.pronto-chute {
+            border-color: #38bdf8;
+            color: #e0f2fe;
+            background: rgba(2, 132, 199, 0.35);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+        }
+        .btn-sub.equipado {
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+        .btn-sub:active { transform: scale(0.93); }
 
         .barra-acoes-inf {
             display: grid;
@@ -772,7 +790,7 @@
                             <button class="btn-modo" data-modo="caos">💀 Caos</button>
                         </div>
                         <div class="modo-desc" id="modoDesc">
-                            Vença 10 mundos temáticos e enfrente o Mecha-Bomber Rei na Fase 11! Inclui Luva 🥊 e Bota 🥾!
+                            10 mundos + Chefão na Fase 11! 🥊 Luva joga por cima e 🥾 Bota chuta rasteira!
                         </div>
                     </div>
 
@@ -816,7 +834,10 @@
                         <span id="icoBomba">💣</span>
                         <small id="txtBomba">BOMBA</small>
                     </button>
-                    <button class="btn-detonar" id="btnDetonar">🎯 Remoto</button>
+                    <div class="mini-acoes">
+                        <button class="btn-sub" id="btnChutar" aria-label="Chutar Bomba">🥾 Chutar</button>
+                        <button class="btn-sub" id="btnDetonar" aria-label="Detonador Remoto">🎯 Remoto</button>
+                    </div>
                 </div>
             </div>
 
@@ -874,8 +895,8 @@
                         <input type="range" id="rngDpad" min="48" max="74" step="2" value="60" />
                     </div>
                     <div class="slider-row">
-                        <div class="slider-top"><span>Tamanho do Botão Bomba</span><strong id="valBomb">88px</strong></div>
-                        <input type="range" id="rngBomb" min="68" max="112" step="2" value="88" />
+                        <div class="slider-top"><span>Tamanho do Botão Bomba</span><strong id="valBomb">86px</strong></div>
+                        <input type="range" id="rngBomb" min="68" max="110" step="2" value="86" />
                     </div>
                 </div>
 
@@ -991,7 +1012,7 @@
         const MODOS_INFO = {
             classico: {
                 id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
-                desc: '10 mundos + Chefão na Fase 11! Pegue Luva 🥊 para arremessar e Bota 🥾 para chutar bombas!',
+                desc: '10 mundos + Chefão! 🥊 Luva joga por cima de blocos e 🥾 Bota chuta rasteira (andando ou no botão)!',
                 vidas: 3, maxBombas: 1, fogo: 2, vel: 1, fuse: 2.3, velMult: 1.0, ptsMult: 1.0, bossHp: 10, hordas: false, agressivo: false
             },
             turbo: {
@@ -1045,7 +1066,7 @@
             modo: 'classico',
             layout: 'padrao',
             dpad: 60,
-            bomb: 88,
+            bomb: 86,
             crt: true,
             som: true,
             leve: false
@@ -1101,6 +1122,7 @@
         const btnBomba = document.getElementById('btnBomba');
         const icoBomba = document.getElementById('icoBomba');
         const txtBomba = document.getElementById('txtBomba');
+        const btnChutar = document.getElementById('btnChutar');
         const btnDetonar = document.getElementById('btnDetonar');
         const btnPausa = document.getElementById('btnPausa');
         const btnSomTopo = document.getElementById('btnSomTopo');
@@ -1152,7 +1174,7 @@
             document.body.classList.toggle('layout-canhoto', cfg.layout === 'canhoto');
 
             const dpad = Number(cfg.dpad) || 60;
-            const bomb = Number(cfg.bomb) || 88;
+            const bomb = Number(cfg.bomb) || 86;
             root.setProperty('--dpad-btn', `${dpad}px`);
             root.setProperty('--dpad-h', `${Math.round(dpad * 0.88)}px`);
             root.setProperty('--bomb-btn', `${bomb}px`);
@@ -1237,7 +1259,7 @@
         const SFX = {
             plant() { playTone(210, 120, 0.07, 'triangle', 0.09); },
             throwBomb() { playTone(260, 620, 0.12, 'triangle', 0.09); },
-            kickBomb() { playTone(180, 390, 0.08, 'square', 0.065); },
+            kickBomb() { playTone(160, 440, 0.09, 'square', 0.075); },
             bounce() { playTone(300, 190, 0.055, 'sine', 0.07); },
             boom() { playExplosionNoise(false); playTone(115, 38, 0.24, 'sawtooth', 0.09); },
             bossHit() {
@@ -1291,7 +1313,7 @@
             { type: 'bomb',   label: '+1 BOMBA',       icon: '💣', bg: '#2563eb', peso: 22 },
             { type: 'fire',   label: '+1 FOGO',        icon: '🔥', bg: '#ea580c', peso: 22 },
             { type: 'glove',  label: 'LUVA (JOGAR)!',  icon: '🥊', bg: '#d97706', peso: 17 },
-            { type: 'kick',   label: 'BOTA (CHUTAR)!', icon: '🥾', bg: '#0284c7', peso: 16 },
+            { type: 'kick',   label: 'BOTA (CHUTAR)!', icon: '🥾', bg: '#0284c7', peso: 17 },
             { type: 'speed',  label: 'PATINS+',        icon: '⚡', bg: '#0891b2', peso: 14 },
             { type: 'remote', label: 'REMOTO!',        icon: '🎯', bg: '#9333ea', peso: 10 },
             { type: 'shield', label: 'ESCUDO!',        icon: '🛡️', bg: '#16a34a', peso: 9 },
@@ -1322,6 +1344,7 @@
         let shakeTimer = 0;
         let doorBlastCount = 0;
         let ultimoEstadoBtnJogar = false;
+        let ultimoEstadoBtnChute = '';
 
         let grid = [];
         let hiddenItems = {};
@@ -1342,18 +1365,35 @@
             return DIRS.find((d) => d.name === name) || DIRS[1];
         }
 
-        function encontrarBombaParaJogar() {
-            if (!player.glove) return null;
+        function encontrarBombaPerto() {
             const rc = Math.round(player.x);
             const rr = Math.round(player.y);
-            // 1) Bomba embaixo do jogador (planta + aperta de novo pra jogar!)
+            // 1) Bomba exatamente embaixo do jogador
             const sob = bombs.find((b) => !b.flying && !b.sliding && b.c === rc && b.r === rr);
             if (sob) return sob;
             // 2) Bomba exatamente à frente do jogador
             const d = getDirObj(player.dir);
             const frente = bombs.find((b) => !b.flying && !b.sliding && b.c === rc + d.x && b.r === rr + d.y);
-            if (frente && Math.hypot(player.x - frente.x, player.y - frente.y) <= 1.28) return frente;
+            if (frente && Math.hypot(player.x - frente.x, player.y - frente.y) <= 1.32) return frente;
             return null;
+        }
+
+        function encontrarBombaParaJogar() {
+            if (!player.glove) return null;
+            return encontrarBombaPerto();
+        }
+
+        function encontrarBombaParaChutar() {
+            if (!player.kick) return null;
+            const b = encontrarBombaPerto();
+            if (!b) return null;
+            const d = getDirObj(player.dir);
+            const destC = b.c + d.x;
+            const destR = b.r + d.y;
+            if (destC <= 0 || destC >= COLS - 1 || destR <= 0 || destR >= ROWS - 1) return null;
+            if (grid[destR][destC] !== CELL_EMPTY) return null;
+            if (bombAt(destC, destR, b)) return null;
+            return b;
         }
 
         function atualizarHud() {
@@ -1389,7 +1429,7 @@
 
             const playerBombs = bombs.filter((b) => b.owner === 'player' && !b.flying);
             btnDetonar.classList.toggle('pronto', Boolean(player.remote && playerBombs.length > 0));
-            btnDetonar.textContent = player.remote ? '💥 DETONAR' : '🎯 Remoto';
+            btnDetonar.textContent = player.remote ? '💥 Detonar' : '🎯 Remoto';
 
             const podeJogar = state === 'playing' && Boolean(encontrarBombaParaJogar());
             if (podeJogar !== ultimoEstadoBtnJogar) {
@@ -1397,6 +1437,15 @@
                 btnBomba.classList.toggle('modo-jogar', podeJogar);
                 icoBomba.textContent = podeJogar ? '🥊' : '💣';
                 txtBomba.textContent = podeJogar ? 'JOGAR!' : 'BOMBA';
+            }
+
+            const podeChutar = state === 'playing' && Boolean(encontrarBombaParaChutar());
+            const estadoChute = podeChutar ? 'pronto' : (player.kick ? 'equipado' : 'off');
+            if (estadoChute !== ultimoEstadoBtnChute) {
+                ultimoEstadoBtnChute = estadoChute;
+                btnChutar.classList.toggle('pronto-chute', estadoChute === 'pronto');
+                btnChutar.classList.toggle('equipado', estadoChute === 'equipado');
+                btnChutar.textContent = estadoChute === 'pronto' ? '🥾 CHUTAR!' : '🥾 Chutar';
             }
         }
 
@@ -1582,7 +1631,6 @@
             const qtdPoderes = Math.min(softCoords.length - cursor, 5 + Math.min(4, Math.floor(level / 2)));
             for (let i = 0; i < qtdPoderes; i++) {
                 const pos = softCoords[cursor++];
-                // Garante pelo menos 1 Luva ou Bota nas primeiras fases se o jogador ainda não tiver
                 if (i === 0 && level === 1 && !player.glove) {
                     hiddenItems[`${pos.c},${pos.r}`] = POWERUP_CATALOG.find((p) => p.type === 'glove');
                 } else if (i === 1 && level === 1 && !player.kick) {
@@ -1728,7 +1776,7 @@
 
         function iniciarVooBomba(bomb, sx, sy, tx, ty, dx, dy, bouncesLeft = 5) {
             const dist = Math.max(1, Math.hypot(tx - sx, ty - sy));
-            bomb.owner = 'player'; // Se jogar bomba do chefe de volta, vira sua!
+            bomb.owner = 'player';
             bomb.sliding = null;
             bomb.passableByPlayer = false;
             bomb.flying = {
@@ -1745,11 +1793,9 @@
             let tx = bomb.c + d.x * 3;
             let ty = bomb.r + d.y * 3;
 
-            // Mantém dentro das paredes externas da arena
             tx = Math.max(1, Math.min(COLS - 2, tx));
             ty = Math.max(1, Math.min(ROWS - 2, ty));
 
-            // Se já está encostado na parede nessa direção, joga 1 bloco só ou pula pro outro lado
             if (tx === bomb.c && ty === bomb.r) {
                 tx = Math.max(1, Math.min(COLS - 2, bomb.c - d.x * 2));
                 ty = Math.max(1, Math.min(ROWS - 2, bomb.r - d.y * 2));
@@ -1760,10 +1806,41 @@
             navigator.vibrate?.(14);
         }
 
+        function iniciarChuteBomba(b, d) {
+            const destC = b.c + d.x;
+            const destR = b.r + d.y;
+            if (destC <= 0 || destC >= COLS - 1 || destR <= 0 || destR >= ROWS - 1) return false;
+            if (grid[destR][destC] !== CELL_EMPTY) return false;
+            if (bombAt(destC, destR, b)) return false;
+
+            b.x = b.c;
+            b.y = b.r;
+            b.owner = 'player'; // Chutar bomba do chefe vira contra ele!
+            b.sliding = { dx: d.x, dy: d.y };
+            // Se o jogador chutou de cima dela, deixa sair suave sem travar
+            if (Math.hypot(player.x - b.c, player.y - b.r) < 0.7) {
+                b.passableByPlayer = true;
+            }
+            spawnDebris(b.c, b.r, '#38bdf8', 5);
+            SFX.kickBomb();
+            navigator.vibrate?.(14);
+            return true;
+        }
+
+        function acaoChutarBotao() {
+            if (state !== 'playing' || !player.kick) return;
+            const b = encontrarBombaParaChutar();
+            if (!b) {
+                SFX.bounce();
+                return;
+            }
+            iniciarChuteBomba(b, getDirObj(player.dir));
+            atualizarHud();
+        }
+
         function acaoBombaOuJogar() {
             if (state !== 'playing') return;
 
-            // Se tiver a Luva e houver uma bomba embaixo/na frente, ARREMESSA ela!
             const alvoJogar = encontrarBombaParaJogar();
             if (alvoJogar) {
                 arremessarBomba(alvoJogar);
@@ -1771,7 +1848,6 @@
                 return;
             }
 
-            // Caso contrário, planta uma nova bomba
             const minhasBombas = bombs.filter((b) => b.owner === 'player').length;
             if (minhasBombas >= player.maxBombs) return;
             const c = Math.round(player.x);
@@ -1808,7 +1884,7 @@
                 owner: 'boss',
                 fuse,
                 range,
-                passableByPlayer: Math.hypot(player.x - c, player.y - r) < 0.75,
+                passableByPlayer: Math.hypot(player.x - c, player.y - r) < 0.7,
                 sliding: null,
                 flying: null,
                 exploded: false
@@ -1923,10 +1999,9 @@
 
                         if (tileLivreParaPouso(b.c, b.r, b) && !ocupadaPorMonstro) {
                             b.flying = null;
-                            b.passableByPlayer = Math.hypot(player.x - b.c, player.y - b.r) < 0.72;
+                            b.passableByPlayer = Math.hypot(player.x - b.c, player.y - b.r) < 0.62;
                             SFX.bounce();
                         } else if (fl.bouncesLeft > 0) {
-                            // Quica 1 bloco adiante (ou inverte se bateu na borda) igual no Super Bomberman!
                             let ndx = fl.dx;
                             let ndy = fl.dy;
                             let nx = b.c + ndx;
@@ -1936,7 +2011,6 @@
                             SFX.bounce();
                             iniciarVooBomba(b, b.c, b.r, nx, ny, ndx, ndy, fl.bouncesLeft - 1);
                         } else {
-                            // Achou nenhum livre após vários quiques -> procura célula livre vizinha ou explode!
                             let pousou = false;
                             for (const d of DIRS) {
                                 if (tileLivreParaPouso(b.c + d.x, b.r + d.y, b)) {
@@ -1957,22 +2031,30 @@
 
                 // 2) Bomba deslizando (chutada com a Bota 🥾)
                 if (b.sliding) {
-                    const spd = 7.4;
+                    const spd = 8.2;
                     const nx = b.x + b.sliding.dx * spd * dt;
                     const ny = b.y + b.sliding.dy * spd * dt;
                     const lookC = Math.round(nx + b.sliding.dx * 0.45);
                     const lookR = Math.round(ny + b.sliding.dy * 0.45);
 
                     const bateuMonstro =
-                        enemies.some((e) => Math.hypot(e.x - nx, e.y - ny) < 0.75) ||
-                        (boss && Math.hypot(boss.x - nx, boss.y - ny) < 0.92);
+                        enemies.some((e) => Math.hypot(e.x - nx, e.y - ny) < 0.78) ||
+                        (boss && Math.hypot(boss.x - nx, boss.y - ny) < 0.96);
 
                     const bateuBloco =
                         lookC <= 0 || lookC >= COLS - 1 || lookR <= 0 || lookR >= ROWS - 1 ||
                         grid[lookR][lookC] !== CELL_EMPTY ||
                         Boolean(bombAt(lookC, lookR, b));
 
-                    if (bateuBloco || bateuMonstro) {
+                    if (bateuMonstro) {
+                        b.c = Math.max(1, Math.min(COLS - 2, Math.round(b.x)));
+                        b.r = Math.max(1, Math.min(ROWS - 2, Math.round(b.y)));
+                        b.x = b.c;
+                        b.y = b.r;
+                        b.sliding = null;
+                        b.fuse = Math.min(b.fuse, 0.35); // Acelera o pavio ao bater num monstro/chefe!
+                        SFX.bounce();
+                    } else if (bateuBloco) {
                         b.c = Math.max(1, Math.min(COLS - 2, Math.round(b.x)));
                         b.r = Math.max(1, Math.min(ROWS - 2, Math.round(b.y)));
                         b.x = b.c;
@@ -1987,13 +2069,18 @@
                     }
                 }
 
+                // Libera solidez assim que o jogador sai de cima da bomba
+                if (b.passableByPlayer && (Math.abs(player.x - b.x) > 0.62 || Math.abs(player.y - b.y) > 0.62)) {
+                    b.passableByPlayer = false;
+                }
+
                 // 3) Contagem do pavio
                 b.fuse -= dt;
                 if (b.fuse <= 0) explodirBomba(b);
             }
         }
 
-        // ===== Movimento com Corner Assist + Chute (Bota 🥾) =====
+        // ===== Movimento com Corner Assist + Chute Automático (Bota 🥾) =====
         function tileBloqueadoPlayer(c, r) {
             if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return true;
             if (grid[r][c] !== CELL_EMPTY) return true;
@@ -2018,24 +2105,14 @@
             return true;
         }
 
-        function tentarChutarBomba(d) {
+        function tentarChutarAoAndar(d) {
             if (!player.kick) return false;
-            const tc = Math.round(player.x + d.x * 0.65);
-            const tr = Math.round(player.y + d.y * 0.65);
-            const b = bombAt(tc, tr);
+            const rc = Math.round(player.x);
+            const rr = Math.round(player.y);
+            const b = bombAt(rc + d.x, rr + d.y);
             if (!b || b.passableByPlayer || b.sliding || b.flying) return false;
-
-            const destC = b.c + d.x;
-            const destR = b.r + d.y;
-            if (destC <= 0 || destC >= COLS - 1 || destR <= 0 || destR >= ROWS - 1) return false;
-            if (grid[destR][destC] !== CELL_EMPTY) return false;
-            if (bombAt(destC, destR, b)) return false;
-
-            b.owner = 'player'; // Chutar bomba do chefe vira contra ele!
-            b.sliding = { dx: d.x, dy: d.y };
-            SFX.kickBomb();
-            navigator.vibrate?.(12);
-            return true;
+            if (Math.hypot(player.x - b.x, player.y - b.y) > 1.28) return false;
+            return iniciarChuteBomba(b, d);
         }
 
         function movePlayer(dt) {
@@ -2056,8 +2133,8 @@
                 player.y = ny;
                 player.moving = true;
             } else {
-                // Tenta chutar bomba se tiver a Bota 🥾
-                tentarChutarBomba(d);
+                // Se tiver a Bota 🥾 e encostar andando numa bomba, chuta automaticamente!
+                tentarChutarAoAndar(d);
 
                 const rc = Math.round(player.x);
                 const rr = Math.round(player.y);
@@ -2083,13 +2160,6 @@
                     }
                 }
                 player.moving = deslizou;
-            }
-
-            for (const b of bombs) {
-                if (!b.passableByPlayer) continue;
-                if (Math.abs(player.x - b.c) > 0.82 || Math.abs(player.y - b.r) > 0.82) {
-                    b.passableByPlayer = false;
-                }
             }
         }
 
@@ -2659,7 +2729,6 @@
             const r = 11 * pulse * scaleFly;
             const ehChefe = b.owner === 'boss';
 
-            // Sombra no chão (fica no groundY mesmo quando a bomba voa alto!)
             const shadowScale = Math.max(0.45, 1 - (b.z || 0) / 55);
             ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
             ctx.beginPath();
@@ -2675,7 +2744,11 @@
             ctx.arc(cx, cy + 1, r, 0, Math.PI * 2);
             ctx.fill();
 
-            if (ehChefe) {
+            if (b.sliding) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (ehChefe) {
                 ctx.strokeStyle = '#ff2557';
                 ctx.lineWidth = 2;
                 ctx.stroke();
@@ -2751,6 +2824,15 @@
                 ctx.beginPath();
                 ctx.arc(cx, cy, 14.5, 0, Math.PI * 2);
                 ctx.stroke();
+            }
+
+            // Botinhas azuis visíveis nos pés se tiver a Bota 🥾
+            if (player.kick) {
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.ellipse(cx - 4.5, cy + 11.5 + bob * 0.5, 3.8, 2.6, 0, 0, Math.PI * 2);
+                ctx.ellipse(cx + 4.5, cy + 11.5 - bob * 0.5, 3.8, 2.6, 0, 0, Math.PI * 2);
+                ctx.fill();
             }
 
             ctx.fillStyle = '#2563eb';
@@ -2962,7 +3044,7 @@
             drawEnemies();
             drawBoss();
             drawPlayer();
-            drawFlyingBombs(); // Bombas arremessadas passam por cima de tudo!
+            drawFlyingBombs();
             drawEffects();
             ctx.restore();
         }
@@ -3016,6 +3098,11 @@
         btnBomba.addEventListener('pointerup', releaseBomb);
         btnBomba.addEventListener('pointercancel', releaseBomb);
 
+        btnChutar.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            acaoChutarBotao();
+        });
+
         btnDetonar.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             detonarRemoto();
@@ -3037,6 +3124,7 @@
         window.addEventListener('keydown', (e) => {
             if (KEY_DIR[e.key]) { e.preventDefault(); pushDir(KEY_DIR[e.key]); }
             else if (e.key === ' ' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); acaoBombaOuJogar(); }
+            else if (e.key === 'c' || e.key === 'C' || e.key === 'q' || e.key === 'Q') { e.preventDefault(); acaoChutarBotao(); }
             else if (e.key === 'x' || e.key === 'X' || e.key === 'e' || e.key === 'E') { e.preventDefault(); detonarRemoto(); }
             else if (e.key === 'p' || e.key === 'Escape') { e.preventDefault(); alternarPausa(); }
         });
