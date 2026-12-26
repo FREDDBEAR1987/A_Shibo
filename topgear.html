@@ -275,11 +275,21 @@
             text-overflow: ellipsis;
         }
         .med-barra {
+            position: relative;
             width: 100%;
             height: 6px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.1);
             overflow: hidden;
+        }
+        .cp-tick {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(9, 7, 15, 0.72);
+            z-index: 2;
+            pointer-events: none;
         }
         .med-fill {
             height: 100%;
@@ -408,7 +418,6 @@
         .ov-mini span { display: block; font-size: 0.5rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
         .ov-mini strong { font-size: 0.84rem; font-weight: 900; color: var(--accent-2); }
 
-        /* Card de Próxima Fase / Mundo (estilo Top Gear SNES) */
         .prox-fase-card {
             display: none;
             width: 100%;
@@ -770,7 +779,7 @@
         <div class="hud-strip">
             <div class="hud-box destaque"><span>Pontos</span><strong id="hudPontos">0</strong></div>
             <div class="hud-box"><span>Fase</span><strong id="hudFase">1/5</strong></div>
-            <div class="hud-box" id="boxTempo"><span>Tempo</span><strong id="hudTempo">28s</strong></div>
+            <div class="hud-box" id="boxTempo"><span>Tempo</span><strong id="hudTempo">38s</strong></div>
             <div class="hud-box"><span>Veloc.</span><strong id="hudKmh">0 km/h</strong></div>
         </div>
 
@@ -781,7 +790,12 @@
             </div>
             <div class="med-item">
                 <div class="med-topo"><span id="txtStage">🌇 Las Vegas</span><span id="txtProg">0%</span></div>
-                <div class="med-barra"><div class="med-fill fill-prog" id="barProg" style="width:0%"></div></div>
+                <div class="med-barra">
+                    <span class="cp-tick" style="left:25%"></span>
+                    <span class="cp-tick" style="left:50%"></span>
+                    <span class="cp-tick" style="left:75%"></span>
+                    <div class="med-fill fill-prog" id="barProg" style="width:0%"></div>
+                </div>
             </div>
         </div>
 
@@ -821,7 +835,7 @@
                             <button class="btn-modo" data-modo="hardcore">💀 Hardcore</button>
                         </div>
                         <div class="modo-desc" id="modoDesc">
-                            Vença 5 fases pelo mundo! 1 Checkpoint no meio da pista, gasolina disputada e Pit Stop entre etapas!
+                            5 fases longas (~2 min cada) pelo mundo! 3 Checkpoints por etapa, gasolina disputada e Pit Stop entre mundos!
                         </div>
                     </div>
 
@@ -929,11 +943,11 @@
             ? `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`
             : `${nomeBot.toUpperCase()} • 5 FASES 16-BIT`;
 
-        // ===== 5 FASES / MUNDOS (Estilo Top Gear Clássico) =====
+        // ===== 5 FASES / MUNDOS LONGOS (~2 MINUTOS CADA) =====
         const FASES = [
             {
                 id: 1, nome: 'Las Vegas', pais: 'EUA', emoji: '🌇',
-                desc: 'Pôr do sol em Vegas! Retas rápidas e curvas suaves para aquecer os pneus.',
+                desc: 'Pôr do sol em Vegas! Retas rápidas e curvas suaves em 4 setores de alta velocidade.',
                 skyTop: '#1d0d36', skyMid: '#7c1d4c', skyBot: '#f97316',
                 sun: '#fde047', mountA: '#2e1042',
                 grassA: '#1d4d2f', grassB: '#163f26',
@@ -941,23 +955,18 @@
                 rumbleA: '#ff2557', rumbleB: '#f8fafc',
                 lane: 'rgba(255,255,255,0.75)',
                 spriteMain: 'palm', spriteAlt: 'neon', night: false,
-                startTime: 29, cpBonus: 24, fuelDrain: 2.35, fuelCans: 3, rivals: 24,
-                // [enter, hold, leave, curve, hill]
+                sectors: 4, startTime: 39, cpBonus: 32, fuelDrain: 1.88, fuelCans: 6, activeRivals: 14,
                 layout: [
-                    [15, 50, 15, 0, 0],
-                    [22, 70, 22, 2.0, 16],
-                    [20, 65, 20, -2.2, -14],
-                    [18, 55, 18, 0, 22],
-                    [22, 85, 22, 2.8, -22],
-                    [20, 65, 20, -2.5, 12],
-                    [18, 70, 18, 0, -12],
-                    [24, 90, 24, 3.1, 18],
-                    [22, 80, 22, -3.0, -18],
-                    [20, 70, 20, 2.4, 14],
-                    [20, 65, 20, 0, -14],
-                    [22, 85, 22, -2.8, 10],
-                    [20, 70, 20, 2.2, -10],
-                    [18, 60, 18, 0, 0]
+                    [16, 65, 16, 0, 0],
+                    [22, 82, 22, 2.0, 16],
+                    [20, 75, 20, -2.3, -14],
+                    [18, 65, 18, 0, 22],
+                    [22, 90, 22, 2.8, -22],
+                    [20, 72, 20, -2.6, 14],
+                    [24, 92, 24, 3.0, -14],
+                    [22, 82, 22, -2.8, 16],
+                    [20, 75, 20, 2.3, -16],
+                    [18, 68, 18, 0, 0]
                 ]
             },
             {
@@ -970,22 +979,18 @@
                 rumbleA: '#facc15', rumbleB: '#18181b',
                 lane: '#fde047',
                 spriteMain: 'cactus', spriteAlt: 'sign', night: false,
-                startTime: 30, cpBonus: 25, fuelDrain: 2.55, fuelCans: 3, rivals: 28,
+                sectors: 4, startTime: 39, cpBonus: 32, fuelDrain: 1.98, fuelCans: 6, activeRivals: 15,
                 layout: [
-                    [15, 45, 15, 0, 0],
-                    [20, 75, 20, -2.8, 26],
-                    [18, 70, 18, 3.2, -28],
-                    [20, 65, 20, 0, 32],
-                    [22, 90, 22, -3.5, -24],
-                    [20, 75, 20, 3.4, 18],
-                    [20, 60, 20, 0, -24],
-                    [22, 95, 22, 3.6, 22],
-                    [20, 80, 20, -3.3, -22],
-                    [20, 75, 20, 2.9, 24],
-                    [20, 75, 20, -3.2, -20],
-                    [22, 90, 22, 3.5, 16],
-                    [20, 75, 20, -2.6, -18],
-                    [20, 60, 20, 0, 0]
+                    [16, 60, 16, 0, 0],
+                    [20, 82, 20, -2.8, 26],
+                    [20, 78, 20, 3.2, -26],
+                    [18, 68, 18, 0, 30],
+                    [22, 95, 22, -3.5, -24],
+                    [20, 80, 20, 3.4, 18],
+                    [22, 95, 22, 3.6, -24],
+                    [20, 84, 20, -3.3, 22],
+                    [20, 82, 20, 2.9, -22],
+                    [18, 66, 18, 0, 0]
                 ]
             },
             {
@@ -998,22 +1003,18 @@
                 rumbleA: '#4ade80', rumbleB: '#facc15',
                 lane: '#ffffff',
                 spriteMain: 'palm', spriteAlt: 'sign', night: false,
-                startTime: 31, cpBonus: 26, fuelDrain: 2.7, fuelCans: 3, rivals: 32,
+                sectors: 4, startTime: 40, cpBonus: 33, fuelDrain: 2.08, fuelCans: 7, activeRivals: 16,
                 layout: [
-                    [15, 45, 15, 0, 0],
-                    [22, 85, 22, 3.5, 34],
-                    [20, 80, 20, -3.8, 22],
-                    [18, 60, 18, 0, -36],
-                    [24, 95, 24, 4.0, -20],
-                    [20, 80, 20, -3.6, 26],
-                    [22, 85, 22, 3.8, -22],
-                    [18, 55, 18, 0, 28],
-                    [24, 100, 24, -4.1, -28],
-                    [20, 85, 20, 3.7, 24],
-                    [20, 85, 20, -3.5, -24],
-                    [22, 90, 22, 3.9, 18],
-                    [20, 75, 20, -3.2, -18],
-                    [20, 65, 20, 0, 0]
+                    [16, 58, 16, 0, 0],
+                    [22, 90, 22, 3.4, 34],
+                    [20, 86, 20, -3.7, 20],
+                    [18, 65, 18, 0, -34],
+                    [24, 98, 24, 3.9, -20],
+                    [20, 84, 20, -3.6, 26],
+                    [22, 90, 22, 3.8, -24],
+                    [24, 100, 24, -4.0, 22],
+                    [20, 86, 20, 3.5, -24],
+                    [18, 66, 18, 0, 0]
                 ]
             },
             {
@@ -1026,22 +1027,18 @@
                 rumbleA: '#22d3ee', rumbleB: '#ffffff',
                 lane: 'rgba(255,255,255,0.88)',
                 spriteMain: 'pine', spriteAlt: 'sign', night: false,
-                startTime: 32, cpBonus: 27, fuelDrain: 2.85, fuelCans: 3, rivals: 35,
+                sectors: 4, startTime: 41, cpBonus: 34, fuelDrain: 2.16, fuelCans: 7, activeRivals: 17,
                 layout: [
-                    [15, 45, 15, 0, 0],
-                    [24, 95, 24, -4.0, 24],
-                    [22, 90, 22, 4.2, -22],
-                    [20, 60, 20, 0, 30],
-                    [26, 110, 26, -4.4, -30],
-                    [22, 90, 22, 4.1, 20],
-                    [22, 85, 22, -3.9, -20],
-                    [20, 65, 20, 0, 26],
-                    [26, 110, 26, 4.4, -26],
-                    [22, 95, 22, -4.2, 22],
-                    [22, 90, 22, 4.0, -22],
-                    [24, 100, 24, -4.3, 18],
-                    [20, 80, 20, 3.6, -18],
-                    [20, 65, 20, 0, 0]
+                    [16, 56, 16, 0, 0],
+                    [24, 98, 24, -3.9, 24],
+                    [22, 94, 22, 4.1, -22],
+                    [20, 65, 20, 0, 28],
+                    [26, 110, 26, -4.3, -28],
+                    [22, 92, 22, 4.0, 20],
+                    [22, 90, 22, -3.9, -20],
+                    [26, 108, 26, 4.3, 24],
+                    [22, 92, 22, -4.0, -24],
+                    [18, 68, 18, 0, 0]
                 ]
             },
             {
@@ -1054,22 +1051,18 @@
                 rumbleA: '#22d3ee', rumbleB: '#ff2557',
                 lane: '#38bdf8',
                 spriteMain: 'neon', spriteAlt: 'tower', night: true,
-                startTime: 33, cpBonus: 28, fuelDrain: 3.0, fuelCans: 3, rivals: 40,
+                sectors: 4, startTime: 42, cpBonus: 35, fuelDrain: 2.24, fuelCans: 7, activeRivals: 18,
                 layout: [
-                    [15, 50, 15, 0, 0],
-                    [24, 105, 24, 4.3, 20],
-                    [24, 100, 24, -4.5, -24],
-                    [20, 65, 20, 0, 28],
-                    [26, 115, 26, 4.6, -26],
-                    [24, 100, 24, -4.4, 24],
-                    [24, 105, 24, 4.5, -24],
-                    [20, 70, 20, 0, 26],
-                    [26, 120, 26, -4.7, -28],
-                    [24, 105, 24, 4.5, 22],
-                    [24, 100, 24, -4.3, -22],
-                    [26, 115, 26, 4.6, 18],
-                    [22, 90, 22, -4.0, -18],
-                    [20, 75, 20, 0, 0]
+                    [16, 60, 16, 0, 0],
+                    [24, 104, 24, 4.2, 22],
+                    [24, 100, 24, -4.4, -24],
+                    [20, 70, 20, 0, 28],
+                    [26, 116, 26, 4.5, -26],
+                    [24, 102, 24, -4.3, 24],
+                    [24, 104, 24, 4.4, -24],
+                    [26, 118, 26, -4.6, 22],
+                    [24, 104, 24, 4.3, -22],
+                    [20, 74, 20, 0, 0]
                 ]
             }
         ];
@@ -1077,12 +1070,12 @@
         const MODOS_INFO = {
             classico: {
                 id: 'classico', nome: 'World Tour', tag: 'WORLD TOUR',
-                desc: 'Campeonato com 5 fases pelo mundo! 1 Checkpoint no meio da pista, gasolina disputada e Pit Stop entre etapas.',
+                desc: '5 fases longas (~2 min cada) pelo mundo! 3 Checkpoints por etapa, gasolina disputada e Pit Stop entre mundos.',
                 speedMult: 1.0, timeMult: 1.0, fuelMult: 1.0, ptsMult: 1.0, forceNight: false, rain: false, hardcore: false
             },
             turbo: {
                 id: 'turbo', nome: 'Turbo x2', tag: 'TURBO x2',
-                desc: 'As 5 fases em velocidade máxima, relógio apertado e pontuação em DOBRO!',
+                desc: 'As 5 fases longas em velocidade máxima, relógio apertado e pontuação em DOBRO!',
                 speedMult: 1.22, timeMult: 0.88, fuelMult: 1.12, ptsMult: 2.0, forceNight: false, rain: false, hardcore: false
             },
             noite: {
@@ -1351,7 +1344,7 @@
             atualizarMusicaBassline(false);
         }
 
-        // ===== Engine Pseudo-3D (Top Gear / OutRun) =====
+        // ===== Engine Pseudo-3D =====
         const W = 390;
         const H = 430;
         canvas.width = W;
@@ -1366,8 +1359,9 @@
         const RUMBLE_LEN = 3;
 
         let segments = [];
-        let trackLength = 0;
-        let checkpointSegIdx = 0;
+        let dirtyCarSegs = [];
+        let checkpointIndices = [];
+        let nextCheckpointIdx = 0;
         let finishSegIdx = 0;
         let finishZ = 0;
 
@@ -1384,6 +1378,7 @@
                 clip: 0,
                 dark: Math.floor(n / RUMBLE_LEN) % 2 === 1,
                 isCheckpoint: false,
+                cpNumber: 0,
                 isFinish: false
             });
         }
@@ -1437,44 +1432,63 @@
         function construirPistaFase(idx) {
             const fase = obterFaseData(idx);
             segments = [];
+            dirtyCarSegs = [];
 
-            for (const [enter, hold, leave, curve, hill] of fase.layout) {
-                addRoadSection(enter, hold, leave, curve, hill);
-            }
-
-            // Linha de Chegada real + 110 segmentos extras de reta após a bandeira (pra não cortar o horizonte!)
-            finishSegIdx = segments.length - 1;
-            finishZ = finishSegIdx * SEG_LEN;
-            addRoadSection(10, 95, 10, 0, 0);
-            trackLength = segments.length * SEG_LEN;
-
-            // 1 único CHECKPOINT bem na metade (50%) da fase!
-            checkpointSegIdx = Math.floor(finishSegIdx * 0.5);
-            segments[checkpointSegIdx].isCheckpoint = true;
-            segments[finishSegIdx].isFinish = true;
-
-            // Decoração lateral (palmeiras, pinheiros, cactos, placas de curva)
-            for (let i = 6; i < segments.length - 5; i += 5) {
-                const seg = segments[i];
-                if (seg.isCheckpoint || seg.isFinish) continue;
-
-                if (Math.abs(seg.curve) > 2.5 && i % 15 === 0) {
-                    const lado = seg.curve > 0 ? -1.28 : 1.28;
-                    seg.sprites.push({ type: 'curveSign', offset: lado, dir: Math.sign(seg.curve) });
-                } else {
-                    const tipo = i % 20 === 0 ? 'alt' : 'main';
-                    seg.sprites.push({ type: tipo, offset: -1.34 - (i % 3) * 0.14 });
-                    seg.sprites.push({ type: tipo, offset: 1.34 + ((i + 1) % 3) * 0.14 });
+            // Constrói 4 setores encadeados (~5.700 a 6.200 segmentos -> ~2 minutos de corrida!)
+            const numSectors = fase.sectors || 4;
+            for (let sec = 0; sec < numSectors; sec++) {
+                const flip = sec % 2 === 1 ? -1 : 1; // Espelha curvas nos setores pares para variar o traçado!
+                const intens = 1 + sec * 0.04;
+                for (let k = 0; k < fase.layout.length; k++) {
+                    const [enter, hold, leave, curve, hill] = fase.layout[k];
+                    const hScaled = Math.round(hill * (sec % 2 === 1 ? 0.9 : 1.05));
+                    addRoadSection(enter, hold, leave, curve * flip * intens, hScaled);
                 }
             }
 
-            // Galões de combustível contados na fase (28%, 58%, 82%) — se errar eles, fica sem gasolina!
-            const fracoesFuel = [0.27, 0.58, 0.83];
-            fracoesFuel.slice(0, fase.fuelCans).forEach((frac, k) => {
-                const fIdx = Math.floor(finishSegIdx * frac);
-                const laneOff = [-0.58, 0, 0.58][(k + idx) % 3];
-                segments[fIdx].sprites.push({ type: 'fuel', offset: laneOff, collected: false });
+            // Nivela a reta final + 110 segmentos extras pós-chegada (horizonte limpo)
+            const curY = segments[segments.length - 1].p2.world.y;
+            addRoadSection(14, 30, 14, 0, -curY / SEG_LEN);
+            finishSegIdx = segments.length - 1;
+            finishZ = finishSegIdx * SEG_LEN;
+            addRoadSection(10, 95, 10, 0, 0);
+
+            // 3 Checkpoints espaçados a cada ~30 segundos (25%, 50%, 75%) + Linha de Chegada (100%)
+            checkpointIndices = [
+                Math.floor(finishSegIdx * 0.25),
+                Math.floor(finishSegIdx * 0.50),
+                Math.floor(finishSegIdx * 0.75)
+            ];
+            checkpointIndices.forEach((cIdx, n) => {
+                segments[cIdx].isCheckpoint = true;
+                segments[cIdx].cpNumber = n + 1;
             });
+            segments[finishSegIdx].isFinish = true;
+            nextCheckpointIdx = 0;
+
+            // Decoração lateral (palmeiras, pinheiros, cactos, placas de curva)
+            for (let i = 6; i < segments.length - 5; i += 6) {
+                const seg = segments[i];
+                if (seg.isCheckpoint || seg.isFinish) continue;
+
+                if (Math.abs(seg.curve) > 2.5 && i % 18 === 0) {
+                    const lado = seg.curve > 0 ? -1.3 : 1.3;
+                    seg.sprites.push({ type: 'curveSign', offset: lado, dir: Math.sign(seg.curve) });
+                } else {
+                    const tipo = i % 24 === 0 ? 'alt' : 'main';
+                    seg.sprites.push({ type: tipo, offset: -1.36 - (i % 3) * 0.14 });
+                    seg.sprites.push({ type: tipo, offset: 1.36 + ((i + 1) % 3) * 0.14 });
+                }
+            }
+
+            // 6 ou 7 Galões de combustível espalhados ao longo dos 2 minutos
+            const totalCans = fase.fuelCans || 6;
+            for (let k = 0; k < totalCans; k++) {
+                const frac = 0.13 + (k / (totalCans - 1)) * 0.77; // entre 13% e 90%
+                const fIdx = Math.floor(finishSegIdx * frac);
+                const laneOff = [-0.6, 0, 0.6][(k + idx) % 3];
+                segments[fIdx].sprites.push({ type: 'fuel', offset: laneOff, collected: false });
+            }
         }
 
         function findSegment(z) {
@@ -1493,30 +1507,53 @@
             p.screen.w = Math.round(p.screen.scale * ROAD_W * W / 2);
         }
 
-        // ===== Rivais na Pista =====
-        const RIVAL_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ec4899', '#a855f7', '#e2e8f0', '#ef4444'];
+        // ===== Rivais Dinâmicos na Pista (Sempre presentes durante os 2 minutos!) =====
+        const RIVAL_COLORS = [
+            { body: '#3b82f6', dark: '#1d4ed8', stripe: '#f8fafc' },
+            { body: '#22c55e', dark: '#15803d', stripe: '#fde047' },
+            { body: '#f59e0b', dark: '#b45309', stripe: '#18181b' },
+            { body: '#ec4899', dark: '#9d174d', stripe: '#fbcfe8' },
+            { body: '#a855f7', dark: '#6b21a8', stripe: '#22d3ee' },
+            { body: '#e2e8f0', dark: '#64748b', stripe: '#ef4444' },
+            { body: '#ef4444', dark: '#991b1b', stripe: '#ffffff' }
+        ];
         let rivals = [];
+
+        function gerarOffsetLivre(targetZ, ignorarRival) {
+            const lanes = [-0.64, 0, 0.64];
+            const ocupadas = new Set();
+            for (const o of rivals) {
+                if (o === ignorarRival) continue;
+                if (Math.abs(o.z - targetZ) < 2600) {
+                    const nearest = lanes.reduce((a, b) => (Math.abs(b - o.offset) < Math.abs(a - o.offset) ? b : a));
+                    ocupadas.add(nearest);
+                }
+            }
+            const livres = lanes.filter((l) => !ocupadas.has(l));
+            const pool = livres.length > 0 ? livres : lanes;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
 
         function popularRivaisFase(idx) {
             const fase = obterFaseData(idx);
             const mc = modoCfg();
             rivals = [];
-            const extraNoite = mc.forceNight ? 6 : 0;
-            const total = fase.rivals + extraNoite + (loopNum - 1) * 5;
-            const span = finishZ - 4200;
+            const extraNoite = mc.forceNight ? 3 : 0;
+            const total = fase.activeRivals + extraNoite;
 
             for (let i = 0; i < total; i++) {
-                const z = 3200 + (i / total) * span + Math.random() * 1400;
-                const lane = [-0.62, 0, 0.62][i % 3];
-                const speedBase = 4100 + idx * 380 + (loopNum - 1) * 500 + Math.random() * 2400;
+                const z = 4200 + i * 3200 + Math.random() * 1400;
+                const lane = [-0.64, 0, 0.64][i % 3];
+                const speedBase = 4400 + idx * 360 + (loopNum - 1) * 450 + Math.random() * 2300;
+                const pal = RIVAL_COLORS[i % RIVAL_COLORS.length];
                 rivals.push({
-                    z: Math.min(finishZ - 1400, z),
+                    z,
                     offset: lane,
                     speed: speedBase * mc.speedMult,
-                    color: RIVAL_COLORS[i % RIVAL_COLORS.length],
+                    pal,
                     passed: false,
                     weaveDir: Math.random() < 0.5 ? 1 : -1,
-                    weaveTimer: 1.8 + Math.random() * 2.8
+                    weaveTimer: 2.0 + Math.random() * 3.0
                 });
             }
         }
@@ -1533,7 +1570,7 @@
         let countdownVal = 3;
         let countdownTimer = 0;
 
-        let stageIdx = 0; // 0..4 (Fases 1 a 5)
+        let stageIdx = 0;
         let loopNum = 1;
         let posZ = 0;
         let playerX = 0;
@@ -1542,10 +1579,9 @@
         let distKm = 0;
         let overtakes = 0;
         let maxKmhReached = 0;
-        let cpReachedThisStage = false;
 
         let fuel = 100;
-        let timeLeft = 29;
+        let timeLeft = 39;
         let nitrosLeft = 3;
         let nitroTimer = 0;
         let skyOffset = 0;
@@ -1571,7 +1607,7 @@
             hudPontos.textContent = Math.floor(score).toLocaleString('pt-BR');
             hudFase.textContent = loopNum > 1 ? `L${loopNum}-${stageIdx + 1}/5` : `${stageIdx + 1}/5`;
             hudTempo.textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
-            boxTempo.classList.toggle('alerta', timeLeft <= 8 && state === 'playing');
+            boxTempo.classList.toggle('alerta', timeLeft <= 9 && state === 'playing');
             hudKmh.textContent = `${kmh} km/h`;
 
             const fPct = Math.max(0, Math.min(100, Math.round(fuel)));
@@ -1631,11 +1667,9 @@
             posZ = 0;
             playerX = 0;
             speed = 0;
-            cpReachedThisStage = false;
 
-            // Pit Stop completo entre as fases: tanque 100%, relógio da fase e nitros renovados!
             fuel = 100;
-            const loopTimeFactor = Math.max(0.82, 1 - (loopNum - 1) * 0.06);
+            const loopTimeFactor = Math.max(0.84, 1 - (loopNum - 1) * 0.05);
             timeLeft = Math.round(fase.startTime * mc.timeMult * loopTimeFactor);
             nitrosLeft = car.nitros;
             nitroTimer = 0;
@@ -1677,8 +1711,8 @@
             nitroTimer = 0;
 
             const bonusTempo = Math.round(timeLeft * 120 * mc.ptsMult);
-            const bonusFuel = Math.round(fuel * 15 * mc.ptsMult);
-            const bonusEtapa = Math.round((stageIdx + 1) * 800 * mc.ptsMult);
+            const bonusFuel = Math.round(fuel * 18 * mc.ptsMult);
+            const bonusEtapa = Math.round((stageIdx + 1) * 1200 * mc.ptsMult);
             addScore(bonusTempo + bonusFuel + bonusEtapa);
             salvarRecordes();
 
@@ -1688,11 +1722,10 @@
             const intScore = Math.floor(score);
             const rec = recordes[modoAtivo] || 0;
 
-            // Terminou a Fase 5 -> CAMPEÃO!
             if (stageIdx >= FASES.length - 1) {
                 state = 'victory';
                 atualizarMusicaBassline(false);
-                addScore(3500 * mc.ptsMult);
+                addScore(4000 * mc.ptsMult);
                 salvarRecordes();
 
                 ovBadge.textContent = `🏆 CAMPEÃO TOP GEAR • ${mc.tag}`;
@@ -1704,7 +1737,7 @@
 
                 pfLabel.textContent = '🎉 TOUR MUNDIAL COMPLETO';
                 pfMundo.textContent = `🏆 Todas as 5 Etapas Concluídas!`;
-                pfDesc.textContent = `Bônus de Tempo +${bonusTempo} • Distância: ${distKm.toFixed(1)}km • Máx: ${maxKmhReached} km/h`;
+                pfDesc.textContent = `Bônus +${bonusTempo + bonusEtapa} • Distância: ${distKm.toFixed(1)}km • Máx: ${maxKmhReached} km/h`;
                 pfPit.textContent = `🔥 Quer mais pontos pro Rank? Avance para o Loop ${loopNum + 1}!`;
                 proxFaseCard.classList.add('visivel');
 
@@ -1717,7 +1750,6 @@
                 return;
             }
 
-            // Tela de Transição para a Próxima Fase / Mundo!
             state = 'stageclear';
             atualizarMusicaBassline(false);
             const prox = obterFaseData(stageIdx + 1);
@@ -1732,7 +1764,7 @@
             pfLabel.textContent = `PRÓXIMA FASE (${stageIdx + 2}/5) • ${prox.pais.toUpperCase()}`;
             pfMundo.textContent = `${prox.emoji} ${prox.nome}`;
             pfDesc.textContent = prox.desc;
-            pfPit.textContent = `⛽ Pit Stop: Tanque 100% + Nitros recarregados (+${bonusTempo} pts de tempo)`;
+            pfPit.textContent = `⛽ Pit Stop: Tanque 100% + Nitros recarregados (+${bonusTempo + bonusEtapa} pts)`;
             proxFaseCard.classList.add('visivel');
 
             seletorModos.classList.add('oculto');
@@ -1813,9 +1845,8 @@
                 if (popups[i].life <= 0) popups.splice(i, 1);
             }
 
-            // Fundo animado no menu
             if (state === 'menu') {
-                posZ = (posZ + 4400 * dt) % (finishZ - 5000);
+                posZ = (posZ + 4400 * dt) % Math.max(10000, finishZ - 6000);
                 const seg = findSegment(posZ);
                 skyOffset += seg.curve * 16 * dt;
                 return;
@@ -1863,7 +1894,6 @@
                 basslineMusic.volume = nitroTimer > 0 ? 0.96 : 0.68;
             }
 
-            // Velocidade e Aceleração
             const loopSpdBonus = 1 + (loopNum - 1) * 0.08;
             const baseMaxSpeed = car.maxKmh * 40 * mc.speedMult * loopSpdBonus;
             const maxSpeed = nitroTimer > 0 ? baseMaxSpeed * 1.28 : baseMaxSpeed;
@@ -1885,7 +1915,6 @@
             const kmh = speedToKmh(speed);
             if (kmh > maxKmhReached) maxKmhReached = kmh;
 
-            // Avança pela pista da fase
             posZ += speed * dt;
             const curPlayerZ = posZ + PLAYER_DIST;
 
@@ -1914,7 +1943,7 @@
             // Distância, Pontos, Tempo e Combustível
             const kmStep = (speed * dt) / 28000;
             distKm += kmStep;
-            addScore(kmStep * 1350 * mc.ptsMult * (nitroTimer > 0 ? 1.6 : 1.0));
+            addScore(kmStep * 1200 * mc.ptsMult * (nitroTimer > 0 ? 1.6 : 1.0));
 
             timeLeft -= dt;
             if (timeLeft <= 0) {
@@ -1930,13 +1959,24 @@
                 return;
             }
 
-            // Checa o único CHECKPOINT no meio da fase (50%) — dá só tempo!
-            if (!cpReachedThisStage && playerSeg.index >= checkpointSegIdx) {
-                cpReachedThisStage = true;
+            // Checa os 3 Checkpoints da etapa (25%, 50%, 75%)
+            if (nextCheckpointIdx < checkpointIndices.length && playerSeg.index >= checkpointIndices[nextCheckpointIdx]) {
+                nextCheckpointIdx++;
                 const bonusSeg = Math.round(fase.cpBonus * mc.timeMult);
-                timeLeft = Math.min(55, timeLeft + bonusSeg);
-                addScore(500 * mc.ptsMult, W / 2, 148, '#4ade80');
-                popups.push({ text: `⏱️ CHECKPOINT! +${bonusSeg}s`, x: W / 2, y: 122, life: 1.5, color: '#fde047' });
+                timeLeft = Math.min(50, timeLeft + bonusSeg);
+                let msgExtra = '';
+                if (nextCheckpointIdx === 2) {
+                    nitrosLeft = Math.min(5, nitrosLeft + 1);
+                    msgExtra = '  +1🔥';
+                }
+                addScore(450 * mc.ptsMult, W / 2, 148, '#4ade80');
+                popups.push({
+                    text: `⏱️ CHECKPOINT ${nextCheckpointIdx}/3! +${bonusSeg}s${msgExtra}`,
+                    x: W / 2,
+                    y: 122,
+                    life: 1.5,
+                    color: '#fde047'
+                });
                 SFX.checkpoint();
                 navigator.vibrate?.(16);
             }
@@ -1944,11 +1984,11 @@
             // Galões de combustível e objetos fora da pista
             for (const sp of playerSeg.sprites) {
                 if (sp.type === 'fuel' && !sp.collected) {
-                    if (Math.abs(playerX - sp.offset) < 0.35) {
+                    if (Math.abs(playerX - sp.offset) < 0.38) {
                         sp.collected = true;
-                        fuel = Math.min(100, fuel + 32);
+                        fuel = Math.min(100, fuel + 34);
                         addScore(180 * mc.ptsMult, W / 2, 185, '#4ade80');
-                        popups.push({ text: '⛽ +32% GASOLINA!', x: W / 2, y: 162, life: 1.0, color: '#4ade80' });
+                        popups.push({ text: '⛽ +34% GASOLINA!', x: W / 2, y: 162, life: 1.0, color: '#4ade80' });
                         SFX.fuel();
                         navigator.vibrate?.(12);
                     }
@@ -1964,27 +2004,42 @@
                 }
             }
 
-            // Rivais
-            for (const s of segments) s.cars.length = 0;
+            // Limpa somente os segmentos que tinham rivais no frame anterior (O(rivais)!)
+            for (let i = 0; i < dirtyCarSegs.length; i++) dirtyCarSegs[i].cars.length = 0;
+            dirtyCarSegs.length = 0;
+
             for (const r of rivals) {
                 r.z += r.speed * dt;
-                if (r.z >= finishZ + 4000) continue;
+
+                // Recicla rivais que ficaram pra trás (mantém tráfego constante nos 2 min!)
+                if (r.z < curPlayerZ - 2400 && curPlayerZ + 17000 < finishZ - 2600) {
+                    const novoZ = Math.min(finishZ - 2400, curPlayerZ + 14500 + Math.random() * 14000);
+                    r.z = novoZ;
+                    r.offset = gerarOffsetLivre(novoZ, r);
+                    r.passed = false;
+                }
+
+                if (r.z >= finishZ + 3000) continue;
 
                 r.weaveTimer -= dt;
                 if (r.weaveTimer <= 0) {
-                    r.weaveTimer = 2.2 + Math.random() * 2.5;
+                    r.weaveTimer = 2.4 + Math.random() * 2.8;
                     r.weaveDir *= -1;
                 }
-                r.offset += r.weaveDir * 0.14 * dt;
-                if (r.offset < -0.72) { r.offset = -0.72; r.weaveDir = 1; }
-                if (r.offset > 0.72)  { r.offset = 0.72;  r.weaveDir = -1; }
+                r.offset += r.weaveDir * 0.12 * dt;
+                if (r.offset < -0.70) { r.offset = -0.70; r.weaveDir = 1; }
+                if (r.offset > 0.70)  { r.offset = 0.70;  r.weaveDir = -1; }
 
                 const rSeg = findSegment(r.z);
-                if (rSeg) rSeg.cars.push(r);
+                if (rSeg) {
+                    if (rSeg.cars.length === 0) dirtyCarSegs.push(rSeg);
+                    rSeg.cars.push(r);
+                }
 
                 const dz = r.z - curPlayerZ;
 
-                if (Math.abs(dz) < 175 && Math.abs(playerX - r.offset) < 0.32 && bumpCooldown <= 0) {
+                // Colisão ajustada exatamente ao tamanho maior dos rivais
+                if (Math.abs(dz) < 185 && Math.abs(playerX - r.offset) < 0.29 && bumpCooldown <= 0) {
                     if (mc.hardcore && kmh > 130) {
                         finalizarPartida('batida');
                         return;
@@ -1998,10 +2053,10 @@
                     popups.push({ text: '💥 BATIDA!', x: W / 2, y: 205, life: 0.75, color: '#fb7185' });
                 }
 
-                if (!r.passed && dz < -160 && dz > -520 && speed > r.speed) {
+                if (!r.passed && dz < -170 && dz > -520 && speed > r.speed) {
                     r.passed = true;
                     overtakes++;
-                    addScore(150 * mc.ptsMult * (nitroTimer > 0 ? 1.5 : 1.0), W / 2 + (r.offset - playerX) * 60, 210, '#67e8f9');
+                    addScore(150 * mc.ptsMult * (nitroTimer > 0 ? 1.5 : 1.0), W / 2 + (r.offset - playerX) * 65, 210, '#67e8f9');
                     SFX.pass();
                 }
             }
@@ -2084,7 +2139,8 @@
 
         function drawRoadSprite(sp, x, y, scale, clipY, bioma) {
             if (y >= clipY) return;
-            const size = scale * 92000;
+            const tipoReal = sp.type === 'main' ? bioma.spriteMain : (sp.type === 'alt' ? bioma.spriteAlt : sp.type);
+            const size = scale * (tipoReal === 'fuel' ? 128000 : 102000);
             if (size < 4) return;
 
             ctx.save();
@@ -2092,23 +2148,21 @@
             ctx.rect(0, 0, W, clipY);
             ctx.clip();
 
-            const tipoReal = sp.type === 'main' ? bioma.spriteMain : (sp.type === 'alt' ? bioma.spriteAlt : sp.type);
-
             if (tipoReal === 'fuel') {
                 if (sp.collected) { ctx.restore(); return; }
-                const w = size * 0.44;
-                const h = size * 0.48;
+                const w = size * 0.46;
+                const h = size * 0.50;
                 const bob = Math.sin(animClock * 9) * (size * 0.05);
                 ctx.fillStyle = '#16a34a';
                 ctx.beginPath();
                 ctx.roundRect(x - w / 2, y - h - bob, w, h, Math.max(2, w * 0.16));
                 ctx.fill();
                 ctx.strokeStyle = '#fde047';
-                ctx.lineWidth = Math.max(1, w * 0.08);
+                ctx.lineWidth = Math.max(1.5, w * 0.09);
                 ctx.stroke();
-                if (w > 12) {
+                if (w > 11) {
                     ctx.fillStyle = '#fde047';
-                    ctx.font = `900 ${Math.round(w * 0.52)}px sans-serif`;
+                    ctx.font = `900 ${Math.round(w * 0.54)}px sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillText('⛽', x, y - h * 0.48 - bob);
@@ -2184,10 +2238,11 @@
             ctx.restore();
         }
 
+        // Rivais em escala real Top Gear SNES (2.4x maiores e fáceis de enxergar de longe!)
         function drawRivalCar(car, x, y, scale, clipY) {
             if (y >= clipY) return;
-            const w = scale * 46000;
-            const h = w * 0.62;
+            const w = scale * 112000;
+            const h = w * 0.64;
             if (w < 6) return;
 
             ctx.save();
@@ -2195,33 +2250,83 @@
             ctx.rect(0, 0, W, clipY);
             ctx.clip();
 
-            ctx.fillStyle = 'rgba(0,0,0,0.45)';
-            ctx.fillRect(x - w * 0.54, y - h * 0.12, w * 1.08, h * 0.16);
+            const pal = car.pal;
 
-            ctx.fillStyle = '#09090b';
-            ctx.fillRect(x - w * 0.48, y - h * 0.36, w * 0.2, h * 0.36);
-            ctx.fillRect(x + w * 0.28, y - h * 0.36, w * 0.2, h * 0.36);
-
-            ctx.fillStyle = car.color;
+            // Sombra larga no asfalto
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
             ctx.beginPath();
-            ctx.roundRect(x - w * 0.5, y - h * 0.65, w, h * 0.5, Math.max(2, w * 0.08));
+            ctx.ellipse(x, y - h * 0.02, w * 0.58, Math.max(2, h * 0.14), 0, 0, Math.PI * 2);
             ctx.fill();
 
+            // Pneus traseiros largos
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.roundRect(x - w * 0.52, y - h * 0.38, w * 0.22, h * 0.38, Math.max(1, w * 0.04));
+            ctx.roundRect(x + w * 0.30, y - h * 0.38, w * 0.22, h * 0.38, Math.max(1, w * 0.04));
+            ctx.fill();
+
+            // Carroceria inferior com contorno de alto contraste
+            ctx.fillStyle = pal.body;
+            ctx.beginPath();
+            ctx.roundRect(x - w * 0.50, y - h * 0.64, w, h * 0.48, Math.max(2, w * 0.09));
+            ctx.fill();
+
+            // Para-choque inferior escuro
+            ctx.fillStyle = pal.dark;
+            ctx.fillRect(x - w * 0.47, y - h * 0.26, w * 0.94, h * 0.12);
+
+            // Faixa esportiva central
+            ctx.fillStyle = pal.stripe;
+            ctx.fillRect(x - w * 0.08, y - h * 0.64, w * 0.16, h * 0.48);
+
+            // Cabine + vidro traseiro inclinado
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
-            ctx.moveTo(x - w * 0.36, y - h * 0.64);
-            ctx.lineTo(x - w * 0.26, y - h);
-            ctx.lineTo(x + w * 0.26, y - h);
-            ctx.lineTo(x + w * 0.36, y - h * 0.64);
+            ctx.moveTo(x - w * 0.36, y - h * 0.62);
+            ctx.lineTo(x - w * 0.25, y - h);
+            ctx.lineTo(x + w * 0.25, y - h);
+            ctx.lineTo(x + w * 0.36, y - h * 0.62);
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = '#ff2557';
-            ctx.fillRect(x - w * 0.44, y - h * 0.52, w * 0.2, h * 0.16);
-            ctx.fillRect(x + w * 0.24, y - h * 0.52, w * 0.2, h * 0.16);
+            // Reflexo no vidro traseiro
+            if (w > 22) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.beginPath();
+                ctx.moveTo(x - w * 0.20, y - h * 0.94);
+                ctx.lineTo(x - w * 0.05, y - h * 0.94);
+                ctx.lineTo(x - w * 0.12, y - h * 0.67);
+                ctx.lineTo(x - w * 0.27, y - h * 0.67);
+                ctx.closePath();
+                ctx.fill();
+            }
 
+            // Aerofólio traseiro
+            ctx.fillStyle = pal.dark;
+            ctx.fillRect(x - w * 0.52, y - h * 0.69, w * 1.04, Math.max(2, h * 0.09));
+            ctx.fillStyle = pal.body;
+            ctx.fillRect(x - w * 0.52, y - h * 0.69, w * 1.04, Math.max(1, h * 0.04));
+
+            // Contorno externo sutil (destaca o rival mesmo à noite!)
+            ctx.strokeStyle = 'rgba(9, 9, 11, 0.85)';
+            ctx.lineWidth = Math.max(1, w * 0.02);
+            ctx.beginPath();
+            ctx.roundRect(x - w * 0.50, y - h * 0.64, w, h * 0.48, Math.max(2, w * 0.09));
+            ctx.stroke();
+
+            // Lanternas traseiras vermelhas brilhantes (ótimas pra ver de longe!)
+            ctx.fillStyle = '#ff2557';
+            ctx.fillRect(x - w * 0.45, y - h * 0.49, w * 0.21, h * 0.16);
+            ctx.fillRect(x + w * 0.24, y - h * 0.49, w * 0.21, h * 0.16);
+            if (w > 18) {
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x - w * 0.42, y - h * 0.45, w * 0.07, h * 0.08);
+                ctx.fillRect(x + w * 0.35, y - h * 0.45, w * 0.07, h * 0.08);
+            }
+
+            // Placa
             ctx.fillStyle = '#fde047';
-            ctx.fillRect(x - w * 0.1, y - h * 0.42, w * 0.2, h * 0.13);
+            ctx.fillRect(x - w * 0.11, y - h * 0.42, w * 0.22, h * 0.13);
 
             ctx.restore();
         }
@@ -2245,7 +2350,6 @@
 
             const barH = Math.max(8, archH * 0.24);
             if (isFinish) {
-                // Faixa quadriculada de CHEGADA!
                 const cells = 12;
                 const cw = (w * 2.12) / cells;
                 const leftX = x - w * 1.06;
@@ -2276,10 +2380,10 @@
                 ctx.strokeRect(x - w * 1.06, y - archH, w * 2.12, barH);
                 if (w > 54) {
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = `900 ${Math.round(barH * 0.62)}px sans-serif`;
+                    ctx.font = `900 ${Math.round(barH * 0.58)}px sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText('CHECKPOINT', x, y - archH + barH / 2 + 1);
+                    ctx.fillText(`CHECKPOINT ${seg.cpNumber}/3`, x, y - archH + barH / 2 + 1);
                 }
             }
             ctx.restore();
@@ -2484,7 +2588,7 @@
             const playerPercent = ((posZ + PLAYER_DIST) % SEG_LEN) / SEG_LEN;
             const playerY = playerSeg.p1.world.y + (playerSeg.p2.world.y - playerSeg.p1.world.y) * playerPercent;
 
-            const drawDist = cfg.leve ? 62 : 88;
+            const drawDist = cfg.leve ? 64 : 92;
             let maxy = H;
             let x = 0;
             let dx = -(baseSeg.curve * basePercent);
