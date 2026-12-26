@@ -779,7 +779,7 @@
         <div class="hud-strip">
             <div class="hud-box destaque"><span>Pontos</span><strong id="hudPontos">0</strong></div>
             <div class="hud-box"><span>Fase</span><strong id="hudFase">1/5</strong></div>
-            <div class="hud-box" id="boxTempo"><span>Tempo</span><strong id="hudTempo">38s</strong></div>
+            <div class="hud-box" id="boxTempo"><span>Tempo</span><strong id="hudTempo">39s</strong></div>
             <div class="hud-box"><span>Veloc.</span><strong id="hudKmh">0 km/h</strong></div>
         </div>
 
@@ -955,7 +955,7 @@
                 rumbleA: '#ff2557', rumbleB: '#f8fafc',
                 lane: 'rgba(255,255,255,0.75)',
                 spriteMain: 'palm', spriteAlt: 'neon', night: false,
-                sectors: 4, startTime: 39, cpBonus: 32, fuelDrain: 1.88, fuelCans: 6, activeRivals: 14,
+                sectors: 4, startTime: 39, cpBonus: 32, fuelDrain: 1.88, fuelCans: 6, activeRivals: 7,
                 layout: [
                     [16, 65, 16, 0, 0],
                     [22, 82, 22, 2.0, 16],
@@ -979,7 +979,7 @@
                 rumbleA: '#facc15', rumbleB: '#18181b',
                 lane: '#fde047',
                 spriteMain: 'cactus', spriteAlt: 'sign', night: false,
-                sectors: 4, startTime: 39, cpBonus: 32, fuelDrain: 1.98, fuelCans: 6, activeRivals: 15,
+                sectors: 4, startTime: 39, cpBonus: 32, fuelDrain: 1.98, fuelCans: 6, activeRivals: 8,
                 layout: [
                     [16, 60, 16, 0, 0],
                     [20, 82, 20, -2.8, 26],
@@ -1003,7 +1003,7 @@
                 rumbleA: '#4ade80', rumbleB: '#facc15',
                 lane: '#ffffff',
                 spriteMain: 'palm', spriteAlt: 'sign', night: false,
-                sectors: 4, startTime: 40, cpBonus: 33, fuelDrain: 2.08, fuelCans: 7, activeRivals: 16,
+                sectors: 4, startTime: 40, cpBonus: 33, fuelDrain: 2.08, fuelCans: 7, activeRivals: 8,
                 layout: [
                     [16, 58, 16, 0, 0],
                     [22, 90, 22, 3.4, 34],
@@ -1027,7 +1027,7 @@
                 rumbleA: '#22d3ee', rumbleB: '#ffffff',
                 lane: 'rgba(255,255,255,0.88)',
                 spriteMain: 'pine', spriteAlt: 'sign', night: false,
-                sectors: 4, startTime: 41, cpBonus: 34, fuelDrain: 2.16, fuelCans: 7, activeRivals: 17,
+                sectors: 4, startTime: 41, cpBonus: 34, fuelDrain: 2.16, fuelCans: 7, activeRivals: 9,
                 layout: [
                     [16, 56, 16, 0, 0],
                     [24, 98, 24, -3.9, 24],
@@ -1051,7 +1051,7 @@
                 rumbleA: '#22d3ee', rumbleB: '#ff2557',
                 lane: '#38bdf8',
                 spriteMain: 'neon', spriteAlt: 'tower', night: true,
-                sectors: 4, startTime: 42, cpBonus: 35, fuelDrain: 2.24, fuelCans: 7, activeRivals: 18,
+                sectors: 4, startTime: 42, cpBonus: 35, fuelDrain: 2.24, fuelCans: 7, activeRivals: 10,
                 layout: [
                     [16, 60, 16, 0, 0],
                     [24, 104, 24, 4.2, 22],
@@ -1434,10 +1434,9 @@
             segments = [];
             dirtyCarSegs = [];
 
-            // Constrói 4 setores encadeados (~5.700 a 6.200 segmentos -> ~2 minutos de corrida!)
             const numSectors = fase.sectors || 4;
             for (let sec = 0; sec < numSectors; sec++) {
-                const flip = sec % 2 === 1 ? -1 : 1; // Espelha curvas nos setores pares para variar o traçado!
+                const flip = sec % 2 === 1 ? -1 : 1;
                 const intens = 1 + sec * 0.04;
                 for (let k = 0; k < fase.layout.length; k++) {
                     const [enter, hold, leave, curve, hill] = fase.layout[k];
@@ -1446,14 +1445,12 @@
                 }
             }
 
-            // Nivela a reta final + 110 segmentos extras pós-chegada (horizonte limpo)
             const curY = segments[segments.length - 1].p2.world.y;
             addRoadSection(14, 30, 14, 0, -curY / SEG_LEN);
             finishSegIdx = segments.length - 1;
             finishZ = finishSegIdx * SEG_LEN;
             addRoadSection(10, 95, 10, 0, 0);
 
-            // 3 Checkpoints espaçados a cada ~30 segundos (25%, 50%, 75%) + Linha de Chegada (100%)
             checkpointIndices = [
                 Math.floor(finishSegIdx * 0.25),
                 Math.floor(finishSegIdx * 0.50),
@@ -1466,7 +1463,6 @@
             segments[finishSegIdx].isFinish = true;
             nextCheckpointIdx = 0;
 
-            // Decoração lateral (palmeiras, pinheiros, cactos, placas de curva)
             for (let i = 6; i < segments.length - 5; i += 6) {
                 const seg = segments[i];
                 if (seg.isCheckpoint || seg.isFinish) continue;
@@ -1481,12 +1477,11 @@
                 }
             }
 
-            // 6 ou 7 Galões de combustível espalhados ao longo dos 2 minutos
             const totalCans = fase.fuelCans || 6;
             for (let k = 0; k < totalCans; k++) {
-                const frac = 0.13 + (k / (totalCans - 1)) * 0.77; // entre 13% e 90%
+                const frac = 0.13 + (k / (totalCans - 1)) * 0.77;
                 const fIdx = Math.floor(finishSegIdx * frac);
-                const laneOff = [-0.6, 0, 0.6][(k + idx) % 3];
+                const laneOff = [-0.62, 0, 0.62][(k + idx) % 3];
                 segments[fIdx].sprites.push({ type: 'fuel', offset: laneOff, collected: false });
             }
         }
@@ -1507,7 +1502,8 @@
             p.screen.w = Math.round(p.screen.scale * ROAD_W * W / 2);
         }
 
-        // ===== Rivais Dinâmicos na Pista (Sempre presentes durante os 2 minutos!) =====
+        // ===== Rivais Bem Espaçados (Sem Fechar as 3 Faixas!) =====
+        const RIVAL_LANES = [-0.66, 0, 0.66];
         const RIVAL_COLORS = [
             { body: '#3b82f6', dark: '#1d4ed8', stripe: '#f8fafc' },
             { body: '#22c55e', dark: '#15803d', stripe: '#fde047' },
@@ -1519,18 +1515,17 @@
         ];
         let rivals = [];
 
-        function gerarOffsetLivre(targetZ, ignorarRival) {
-            const lanes = [-0.64, 0, 0.64];
-            const ocupadas = new Set();
+        function escolherFaixaSegura(targetZ, ignorarRival) {
+            const bloqueadas = new Set();
             for (const o of rivals) {
-                if (o === ignorarRival) continue;
-                if (Math.abs(o.z - targetZ) < 2600) {
-                    const nearest = lanes.reduce((a, b) => (Math.abs(b - o.offset) < Math.abs(a - o.offset) ? b : a));
-                    ocupadas.add(nearest);
+                if (o === ignorarRival || o.retired) continue;
+                if (Math.abs(o.z - targetZ) < 4200) {
+                    const nearest = RIVAL_LANES.reduce((a, b) => (Math.abs(b - o.offset) < Math.abs(a - o.offset) ? b : a));
+                    bloqueadas.add(nearest);
                 }
             }
-            const livres = lanes.filter((l) => !ocupadas.has(l));
-            const pool = livres.length > 0 ? livres : lanes;
+            const livres = RIVAL_LANES.filter((l) => !bloqueadas.has(l));
+            const pool = livres.length > 0 ? livres : RIVAL_LANES;
             return pool[Math.floor(Math.random() * pool.length)];
         }
 
@@ -1538,23 +1533,26 @@
             const fase = obterFaseData(idx);
             const mc = modoCfg();
             rivals = [];
-            const extraNoite = mc.forceNight ? 3 : 0;
+            const extraNoite = mc.forceNight ? 1 : 0;
             const total = fase.activeRivals + extraNoite;
 
+            let zCursor = 5400;
             for (let i = 0; i < total; i++) {
-                const z = 4200 + i * 3200 + Math.random() * 1400;
-                const lane = [-0.64, 0, 0.64][i % 3];
-                const speedBase = 4400 + idx * 360 + (loopNum - 1) * 450 + Math.random() * 2300;
+                const lane = RIVAL_LANES[(i + Math.floor(Math.random() * 2)) % 3];
+                const speedBase = 4800 + idx * 320 + (loopNum - 1) * 400 + Math.random() * 1150;
                 const pal = RIVAL_COLORS[i % RIVAL_COLORS.length];
                 rivals.push({
-                    z,
+                    z: zCursor,
+                    laneBase: lane,
                     offset: lane,
                     speed: speedBase * mc.speedMult,
+                    baseSpeed: speedBase * mc.speedMult,
                     pal,
                     passed: false,
-                    weaveDir: Math.random() < 0.5 ? 1 : -1,
-                    weaveTimer: 2.0 + Math.random() * 3.0
+                    retired: false,
+                    swayPhase: Math.random() * 6
                 });
+                zCursor += 4200 + Math.random() * 2400;
             }
         }
 
@@ -1918,7 +1916,6 @@
             posZ += speed * dt;
             const curPlayerZ = posZ + PLAYER_DIST;
 
-            // Cruzou a Linha de Chegada da Fase!
             if (curPlayerZ >= finishZ) {
                 concluirFase();
                 return;
@@ -1926,7 +1923,6 @@
 
             const playerSeg = findSegment(curPlayerZ);
 
-            // Direção + Força Centrífuga
             const speedRatio = speed / baseMaxSpeed;
             const gripMult = mc.rain ? 0.78 : 1.0;
             const steerDelta = dt * 1.95 * speedRatio * car.grip * gripMult;
@@ -1940,7 +1936,6 @@
 
             skyOffset += playerSeg.curve * speedRatio * 34 * dt;
 
-            // Distância, Pontos, Tempo e Combustível
             const kmStep = (speed * dt) / 28000;
             distKm += kmStep;
             addScore(kmStep * 1200 * mc.ptsMult * (nitroTimer > 0 ? 1.6 : 1.0));
@@ -1959,7 +1954,6 @@
                 return;
             }
 
-            // Checa os 3 Checkpoints da etapa (25%, 50%, 75%)
             if (nextCheckpointIdx < checkpointIndices.length && playerSeg.index >= checkpointIndices[nextCheckpointIdx]) {
                 nextCheckpointIdx++;
                 const bonusSeg = Math.round(fase.cpBonus * mc.timeMult);
@@ -1981,7 +1975,6 @@
                 navigator.vibrate?.(16);
             }
 
-            // Galões de combustível e objetos fora da pista
             for (const sp of playerSeg.sprites) {
                 if (sp.type === 'fuel' && !sp.collected) {
                     if (Math.abs(playerX - sp.offset) < 0.38) {
@@ -2004,31 +1997,53 @@
                 }
             }
 
-            // Limpa somente os segmentos que tinham rivais no frame anterior (O(rivais)!)
+            // Limpa somente segmentos que tinham carros
             for (let i = 0; i < dirtyCarSegs.length; i++) dirtyCarSegs[i].cars.length = 0;
             dirtyCarSegs.length = 0;
 
+            // Descobre qual é o rival mais à frente para nunca empilhar carros na reciclagem
+            let farthestZ = curPlayerZ + 17500;
+            for (const o of rivals) {
+                if (!o.retired && o.z > farthestZ) farthestZ = o.z;
+            }
+
             for (const r of rivals) {
+                if (r.retired) continue;
+
+                // Evita que um rival mais rápido encoste/cole em outro da mesma faixa
+                let targetSpd = r.baseSpeed;
+                for (const o of rivals) {
+                    if (o === r || o.retired) continue;
+                    const gap = o.z - r.z;
+                    if (gap > 0 && gap < 2200 && Math.abs(o.offset - r.offset) < 0.36) {
+                        targetSpd = Math.min(targetSpd, o.speed * 0.96);
+                    }
+                }
+                r.speed += (targetSpd - r.speed) * Math.min(1, dt * 4);
                 r.z += r.speed * dt;
 
-                // Recicla rivais que ficaram pra trás (mantém tráfego constante nos 2 min!)
-                if (r.z < curPlayerZ - 2400 && curPlayerZ + 17000 < finishZ - 2600) {
-                    const novoZ = Math.min(finishZ - 2400, curPlayerZ + 14500 + Math.random() * 14000);
+                // Oscilação bem leve dentro da própria faixa (sem atravessar na frente do jogador!)
+                r.offset = r.laneBase + Math.sin(animClock * 0.9 + r.swayPhase) * 0.04;
+
+                // Recicla rival que ficou para trás, sempre com folga real atrás do último
+                if (r.z < curPlayerZ - 2200) {
+                    const novoZ = Math.max(curPlayerZ + 18500, farthestZ + 3900 + Math.random() * 2600);
+                    if (novoZ >= finishZ - 2800) {
+                        r.retired = true;
+                        continue;
+                    }
                     r.z = novoZ;
-                    r.offset = gerarOffsetLivre(novoZ, r);
+                    farthestZ = novoZ;
+                    r.laneBase = escolherFaixaSegura(novoZ, r);
+                    r.offset = r.laneBase;
+                    r.speed = r.baseSpeed;
                     r.passed = false;
                 }
 
-                if (r.z >= finishZ + 3000) continue;
-
-                r.weaveTimer -= dt;
-                if (r.weaveTimer <= 0) {
-                    r.weaveTimer = 2.4 + Math.random() * 2.8;
-                    r.weaveDir *= -1;
+                if (r.z >= finishZ + 1800) {
+                    r.retired = true;
+                    continue;
                 }
-                r.offset += r.weaveDir * 0.12 * dt;
-                if (r.offset < -0.70) { r.offset = -0.70; r.weaveDir = 1; }
-                if (r.offset > 0.70)  { r.offset = 0.70;  r.weaveDir = -1; }
 
                 const rSeg = findSegment(r.z);
                 if (rSeg) {
@@ -2038,15 +2053,15 @@
 
                 const dz = r.z - curPlayerZ;
 
-                // Colisão ajustada exatamente ao tamanho maior dos rivais
-                if (Math.abs(dz) < 185 && Math.abs(playerX - r.offset) < 0.29 && bumpCooldown <= 0) {
+                // Colisão justa colada nas bordas reais do carro
+                if (Math.abs(dz) < 175 && Math.abs(playerX - r.offset) < 0.25 && bumpCooldown <= 0) {
                     if (mc.hardcore && kmh > 130) {
                         finalizarPartida('batida');
                         return;
                     }
                     bumpCooldown = 0.55;
                     speed = Math.min(speed, r.speed * 0.65);
-                    playerX += (playerX >= r.offset ? 0.26 : -0.26);
+                    playerX += (playerX >= r.offset ? 0.24 : -0.24);
                     shakeTimer = 0.3;
                     SFX.bump();
                     navigator.vibrate?.(28);
@@ -2238,10 +2253,10 @@
             ctx.restore();
         }
 
-        // Rivais em escala real Top Gear SNES (2.4x maiores e fáceis de enxergar de longe!)
+        // Rivais proporcionais ao carro do jogador (nítidos de longe e com folga limpa nas faixas)
         function drawRivalCar(car, x, y, scale, clipY) {
             if (y >= clipY) return;
-            const w = scale * 112000;
+            const w = scale * 98000;
             const h = w * 0.64;
             if (w < 6) return;
 
@@ -2252,34 +2267,28 @@
 
             const pal = car.pal;
 
-            // Sombra larga no asfalto
             ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
             ctx.beginPath();
             ctx.ellipse(x, y - h * 0.02, w * 0.58, Math.max(2, h * 0.14), 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Pneus traseiros largos
             ctx.fillStyle = '#09090b';
             ctx.beginPath();
             ctx.roundRect(x - w * 0.52, y - h * 0.38, w * 0.22, h * 0.38, Math.max(1, w * 0.04));
             ctx.roundRect(x + w * 0.30, y - h * 0.38, w * 0.22, h * 0.38, Math.max(1, w * 0.04));
             ctx.fill();
 
-            // Carroceria inferior com contorno de alto contraste
             ctx.fillStyle = pal.body;
             ctx.beginPath();
             ctx.roundRect(x - w * 0.50, y - h * 0.64, w, h * 0.48, Math.max(2, w * 0.09));
             ctx.fill();
 
-            // Para-choque inferior escuro
             ctx.fillStyle = pal.dark;
             ctx.fillRect(x - w * 0.47, y - h * 0.26, w * 0.94, h * 0.12);
 
-            // Faixa esportiva central
             ctx.fillStyle = pal.stripe;
             ctx.fillRect(x - w * 0.08, y - h * 0.64, w * 0.16, h * 0.48);
 
-            // Cabine + vidro traseiro inclinado
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
             ctx.moveTo(x - w * 0.36, y - h * 0.62);
@@ -2289,7 +2298,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Reflexo no vidro traseiro
             if (w > 22) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
                 ctx.beginPath();
@@ -2301,20 +2309,17 @@
                 ctx.fill();
             }
 
-            // Aerofólio traseiro
             ctx.fillStyle = pal.dark;
             ctx.fillRect(x - w * 0.52, y - h * 0.69, w * 1.04, Math.max(2, h * 0.09));
             ctx.fillStyle = pal.body;
             ctx.fillRect(x - w * 0.52, y - h * 0.69, w * 1.04, Math.max(1, h * 0.04));
 
-            // Contorno externo sutil (destaca o rival mesmo à noite!)
             ctx.strokeStyle = 'rgba(9, 9, 11, 0.85)';
             ctx.lineWidth = Math.max(1, w * 0.02);
             ctx.beginPath();
             ctx.roundRect(x - w * 0.50, y - h * 0.64, w, h * 0.48, Math.max(2, w * 0.09));
             ctx.stroke();
 
-            // Lanternas traseiras vermelhas brilhantes (ótimas pra ver de longe!)
             ctx.fillStyle = '#ff2557';
             ctx.fillRect(x - w * 0.45, y - h * 0.49, w * 0.21, h * 0.16);
             ctx.fillRect(x + w * 0.24, y - h * 0.49, w * 0.21, h * 0.16);
@@ -2324,7 +2329,6 @@
                 ctx.fillRect(x + w * 0.35, y - h * 0.45, w * 0.07, h * 0.08);
             }
 
-            // Placa
             ctx.fillStyle = '#fde047';
             ctx.fillRect(x - w * 0.11, y - h * 0.42, w * 0.22, h * 0.13);
 
