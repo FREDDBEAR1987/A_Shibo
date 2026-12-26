@@ -72,7 +72,7 @@
         let cabecalhoComando = '';
         if (tk && sk && ptsInt > 0) {
             const sig = gerarAssinaturaPlacar(tk, sk, jogoNorm, modoNorm, ptsInt);
-            cabecalhoComando = `${prefixo}salvar ${tk}.${jogoNorm}.${modoNorm}.${ptsInt}.${sig}\n`;
+            cabecalhoComando = `${prefixo}salvarjogo ${tk}.${jogoNorm}.${modoNorm}.${ptsInt}.${sig}\n`;
         }
 
         const extra = linhaExtra ? `\n${linhaExtra}` : '';
