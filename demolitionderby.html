@@ -1383,7 +1383,7 @@
         let hudThrottle = 0;
         const hudCache = { pts: '', vivos: '', kills: '', rec: '', hp: '', hpLow: false, turbo: '', btnOn: false, btnReady: false };
 
-        // ===== Networking Online (~11 Hz leve + Anti-TP) =====
+        // ===== Networking Online =====
         let mqttClient = null;
         let netConnected = false;
         let lobbyPeers = new Map();
@@ -1695,6 +1695,7 @@
                     existing.tipo = spec.tipo;
                     existing.stripe = spec.stripe;
                     existing.r = spec.tipo === 'truck' ? 20 : 17;
+                    existing.mass = spec.mass;
                     existing.spd = spec.spd * modoCfg().spdMult;
                     existing.turn = spec.turn;
                 } else {
@@ -1702,8 +1703,10 @@
                         id, name, carroKey, color, isBot: Boolean(isBot),
                         x: 0, y: 0, tx: 0, ty: 0, angle: 0, tAngle: 0, vx: 0, vy: 0, srvVx: 0, srvVy: 0,
                         r: spec.tipo === 'truck' ? 20 : 17,
+                        mass: spec.mass,
                         hp: maxHp, maxHp, spd: spec.spd * modoCfg().spdMult, turn: spec.turn,
                         turbo: 45, turboActive: false, shield: 0, alive: true,
+                        localBounceCd: 0,
                         score: 0, kills: 0, place: 0, tipo: spec.tipo, stripe: spec.stripe
                     });
                 }
@@ -1744,7 +1747,12 @@
                     if (ant) {
                         if (ant.hp - hp >= 5) {
                             spawnParticles(ant.x, ant.y, '#fde047', 6, 110);
-                            if (id === MY_PID) { shakeTimer = 0.2; SFX.smash(false); navigator.vibrate?.(16); }
+                            if (id === MY_PID) {
+                                popups.push({ text: `-${Math.round(ant.hp - hp)}`, x: ant.x, y: ant.y - 18, life: 0.75, color: '#ff8aa5' });
+                                shakeTimer = Math.max(shakeTimer, 0.2);
+                                SFX.smash(false);
+                                navigator.vibrate?.(16);
+                            }
                         } else if (id === MY_PID && hp - ant.hp >= 10) {
                             SFX.pickup();
                             popups.push({ text: '🔧 +LATARIA!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#4ade80' });
@@ -1797,9 +1805,11 @@
                             isBot: !peer && id !== MY_PID,
                             x, y, tx: x, ty: y, angle, tAngle: angle, vx, vy, srvVx: vx, srvVy: vy,
                             r: spec.tipo === 'truck' ? 20 : 17,
+                            mass: spec.mass,
                             hp, maxHp: Math.max(hp, Math.round(spec.hp * modoCfg().hpMult)),
                             spd: spec.spd * modoCfg().spdMult, turn: spec.turn,
                             turbo, turboActive, shield, alive,
+                            localBounceCd: 0,
                             score: sc, kills, place, tipo: spec.tipo, stripe: spec.stripe
                         });
                     }
@@ -1813,12 +1823,16 @@
                     for (const [pid, seq, dvx, dvy] of msg.kb) {
                         if (pid === MY_PID && seq > lastKbSeqApplied) {
                             lastKbSeqApplied = seq;
-                            me.vx += dvx;
-                            me.vy += dvy;
+                            // Se o cliente já deu o rebote físico local, aplica só um ajuste fino para não dobrar o impacto
+                            const fator = (me.localBounceCd > 0) ? 0.3 : 1.0;
+                            me.vx += dvx * fator;
+                            me.vy += dvy * fator;
                             clampCarToArena(me, false);
-                            shakeTimer = Math.max(shakeTimer, 0.22);
-                            SFX.smash(Math.hypot(dvx, dvy) > 190);
-                            navigator.vibrate?.(18);
+                            if (me.localBounceCd <= 0) {
+                                shakeTimer = Math.max(shakeTimer, 0.22);
+                                SFX.smash(Math.hypot(dvx, dvy) > 190);
+                                navigator.vibrate?.(18);
+                            }
                         }
                     }
                 }
@@ -2378,7 +2392,7 @@
                 return;
             }
 
-            // ===== MODO CLIENTE ONLINE (Movimento Local 0ms + Anti-TP) =====
+            // ===== MODO CLIENTE ONLINE (Movimento Local 0ms + Colisão Sólida Local!) =====
             if (IS_ONLINE && !IS_HOST) {
                 lastSnapAge += dt;
                 const canExtrap = lastSnapAge < 0.22;
@@ -2413,10 +2427,66 @@
                     }
                 }
 
+                // Colisão física local entre o meu carro e todos os outros (nunca mais passa por dentro!)
+                const meClient = getMyCar();
+                if (meClient && meClient.alive && state === 'playing') {
+                    if (meClient.localBounceCd > 0) meClient.localBounceCd = Math.max(0, meClient.localBounceCd - dt);
+                    let bateuLocal = false;
+
+                    for (let i = 0; i < cars.length; i++) {
+                        const o = cars[i];
+                        if (o.id === meClient.id) continue;
+
+                        const dx = o.x - meClient.x;
+                        const dy = o.y - meClient.y;
+                        const dist = Math.hypot(dx, dy) || 0.001;
+                        const minD = (meClient.r || 17) + (o.r || 17);
+
+                        if (dist < minD) {
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            const pen = minD - dist;
+
+                            // Separação física imediata na tela do convidado
+                            meClient.x -= nx * pen * 0.85;
+                            meClient.y -= ny * pen * 0.85;
+                            o.x += nx * pen * 0.15;
+                            o.y += ny * pen * 0.15;
+
+                            const rvx = meClient.vx - (o.vx || 0);
+                            const rvy = meClient.vy - (o.vy || 0);
+                            const closing = rvx * nx + rvy * ny;
+
+                            if (closing > 30) {
+                                const mA = meClient.mass || 1;
+                                const mB = o.mass || 1;
+                                const totalM = mA + mB;
+                                const impulse = Math.min(310, Math.max(95, closing * 1.1));
+                                const boostB = o.turboActive ? 1.35 : 1.0;
+
+                                meClient.vx -= nx * impulse * (mB / totalM) * boostB;
+                                meClient.vy -= ny * impulse * (mB / totalM) * boostB;
+
+                                if (meClient.localBounceCd <= 0 && closing > 65) {
+                                    spawnParticles((meClient.x + o.x) / 2, (meClient.y + o.y) / 2, '#fde047', 7, 130);
+                                    shakeTimer = Math.max(shakeTimer, closing > 180 ? 0.22 : 0.12);
+                                    SFX.smash(closing > 200);
+                                    navigator.vibrate?.(closing > 180 ? 18 : 10);
+                                }
+                                meClient.localBounceCd = 0.35;
+                                bateuLocal = true;
+                            }
+                            clampCarToArena(meClient, false);
+                        }
+                    }
+
+                    if (bateuLocal) clientPosSyncTimer = 0; // Avisa o Host imediatamente
+                }
+
                 if (state === 'playing') {
                     clientPosSyncTimer -= dt;
                     if (clientPosSyncTimer <= 0) {
-                        clientPosSyncTimer = 0.088; // ~11.3 Hz leve no 4G/5G
+                        clientPosSyncTimer = 0.088;
                         publicarPosicaoCliente();
                     }
                 }
@@ -2464,7 +2534,7 @@
                 }
             }
 
-            // 1) Movimento dos carros no Host (com Anti-TP para convidados com sinal fraco!)
+            // 1) Movimento dos carros no Host
             for (const c of cars) {
                 if (!c.alive) {
                     c.vx *= 0.9; c.vy *= 0.9;
@@ -2491,7 +2561,6 @@
                         c.x += c.vx * dt;
                         c.y += c.vy * dt;
                     } else {
-                        // Extrapola NO MÁXIMO por 0.22s sem pacote novo (acaba com o TP!)
                         if (rs.age < 0.22) {
                             rs.x += rs.vx * dt;
                             rs.y += rs.vy * dt;
@@ -2741,7 +2810,7 @@
             if (IS_ONLINE && IS_HOST) {
                 netSyncTimer -= dt;
                 if (netSyncTimer <= 0) {
-                    netSyncTimer = 0.088; // ~11.3 Hz — sem engasgar no broker nem no 5G fraco
+                    netSyncTimer = 0.088;
                     publicarEstadoHost();
                 }
                 metaSyncTimer -= dt;
@@ -3006,7 +3075,6 @@
                     }
                 }
 
-                // Aviso honesto de conexão: distingue queda da própria internet vs instabilidade
                 if (IS_ONLINE && (!netConnected || navigator.onLine === false)) {
                     ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
                     ctx.fillRect(W / 2 - 106, H - 32, 212, 22);
