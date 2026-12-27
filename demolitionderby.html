@@ -465,6 +465,41 @@
             color: var(--muted);
         }
 
+        /* Seletor Com Bots vs Só Players (Online) */
+        .bots-toggle-wrap {
+            display: none;
+            width: 100%;
+            max-width: 282px;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .bots-toggle-wrap.visivel { display: grid; }
+        .btn-bots-opt {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--border);
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 6px;
+            font-size: 0.64rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .btn-bots-opt.ativo {
+            background: rgba(34, 211, 238, 0.2);
+            border-color: #22d3ee;
+            color: #ffffff;
+        }
+        .btn-bots-opt.ativo-pvp {
+            background: rgba(250, 204, 21, 0.2);
+            border-color: #fde047;
+            color: #fde047;
+        }
+        .btn-bots-opt:disabled {
+            opacity: 0.72;
+            cursor: default;
+        }
+
         .seletor-modos {
             width: 100%;
             max-width: 286px;
@@ -810,6 +845,11 @@
                         <div class="lobby-nota" id="lobbyNota">Vagas restantes serão preenchidas por Bots!</div>
                     </div>
 
+                    <div class="bots-toggle-wrap" id="botsToggleWrap">
+                        <button class="btn-bots-opt ativo" id="btnOptComBots" data-bots="1">🤖 Com Bots (10)</button>
+                        <button class="btn-bots-opt" id="btnOptSoPlayers" data-bots="0">👥 Só Players</button>
+                    </div>
+
                     <div class="seletor-modos" id="seletorModos">
                         <div class="modos-grid" id="modosGrid">
                             <button class="btn-modo" data-modo="classico">💥 Clássico</button>
@@ -819,7 +859,7 @@
                             <button class="btn-modo" data-modo="hardcore">💀 Hardcore</button>
                         </div>
                         <div class="modo-desc" id="modoDesc">
-                            10 carros na arena fechada! Bata de frente na lateral dos rivais e seja o último inteiro!
+                            10 carros na arena fechada! Sem dano nas paredes — bata na lateral dos rivais e seja o último inteiro!
                         </div>
                     </div>
 
@@ -1046,6 +1086,10 @@
         const lobbyLista = document.getElementById('lobbyLista');
         const lobbyNota = document.getElementById('lobbyNota');
 
+        const botsToggleWrap = document.getElementById('botsToggleWrap');
+        const btnOptComBots = document.getElementById('btnOptComBots');
+        const btnOptSoPlayers = document.getElementById('btnOptSoPlayers');
+
         const seletorModos = document.getElementById('seletorModos');
         const modoDesc = document.getElementById('modoDesc');
         const btnJogar = document.getElementById('btnJogar');
@@ -1066,6 +1110,9 @@
 
         let modoAtivo = cfg.modo;
         const modoCfg = () => MODOS_INFO[modoAtivo] || MODOS_INFO.classico;
+
+        // Opção do Host no Online: true = completa com bots até 10 | false = só players (PvP puro)
+        let fillBots = true;
 
         // ===== Áudio Arcade + Música Bassline =====
         let audioCtx = null;
@@ -1161,6 +1208,15 @@
             });
         }
 
+        function atualizarUiBotsToggle() {
+            const mostrar = IS_ONLINE && (state === 'lobby' || state === 'gameover');
+            botsToggleWrap.classList.toggle('visivel', mostrar);
+            btnOptComBots.classList.toggle('ativo', fillBots);
+            btnOptSoPlayers.classList.toggle('ativo-pvp', !fillBots);
+            btnOptComBots.disabled = !IS_HOST;
+            btnOptSoPlayers.disabled = !IS_HOST;
+        }
+
         function aplicarConfig() {
             const t = TEMAS[cfg.tema] || TEMAS.crimson;
             const root = document.documentElement.style;
@@ -1245,21 +1301,45 @@
                 return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🏎️ '}${p.name.replace(/[<>&]/g, '')}${eu}</span>`;
             }).join('');
 
-            const botsCount = Math.max(0, TOTAL_CARS - lista.length);
-            lobbyNota.textContent = `${lista.length}/${EXPECTED_HUMANS} conectados • +${botsCount} Bots completarão a arena!`;
+            const botsCount = fillBots ? Math.max(0, TOTAL_CARS - lista.length) : 0;
+            lobbyNota.textContent = fillBots
+                ? `${lista.length}/${EXPECTED_HUMANS} conectados • +${botsCount} Bots completarão a arena!`
+                : `${lista.length}/${EXPECTED_HUMANS} conectados • Modo PvP Puro (sem nenhum Bot)!`;
 
-            if (IS_HOST) {
-                lobbyStatus.textContent = netConnected
-                    ? `🟢 Sala Online Pronta (${lista.length} piloto${lista.length > 1 ? 's' : ''})`
-                    : '🟡 Conectando ao servidor online...';
-                btnJogar.disabled = false;
-                btnJogar.textContent = `💥 Iniciar Arena (${lista.length}P + ${botsCount} Bots)`;
-            } else {
-                lobbyStatus.textContent = netConnected
-                    ? `🟢 Conectado! Aguardando Host iniciar...`
-                    : '🟡 Conectando à sala...';
-                btnJogar.disabled = true;
-                btnJogar.textContent = '⏳ Aguardando Host...';
+            atualizarUiBotsToggle();
+
+            if (state === 'lobby') {
+                if (IS_HOST) {
+                    lobbyStatus.textContent = netConnected
+                        ? `🟢 Sala Online Pronta (${lista.length} piloto${lista.length > 1 ? 's' : ''})`
+                        : '🟡 Conectando ao servidor online...';
+
+                    if (!fillBots && lista.length < 2) {
+                        btnJogar.disabled = true;
+                        btnJogar.textContent = '⏳ Aguardando +1 piloto...';
+                    } else {
+                        btnJogar.disabled = false;
+                        btnJogar.textContent = fillBots
+                            ? `💥 Iniciar (${lista.length}P + ${botsCount} Bots)`
+                            : `👥 Iniciar PvP (${lista.length} Players)`;
+                    }
+                } else {
+                    lobbyStatus.textContent = netConnected
+                        ? `🟢 Conectado! Aguardando Host iniciar...`
+                        : '🟡 Conectando à sala...';
+                    btnJogar.disabled = true;
+                    btnJogar.textContent = '⏳ Aguardando Host...';
+                }
+            } else if (state === 'gameover' && IS_HOST) {
+                if (!fillBots && lista.length < 2) {
+                    btnJogar.disabled = true;
+                    btnJogar.textContent = '⏳ Precisa de 2+ Players';
+                } else {
+                    btnJogar.disabled = false;
+                    btnJogar.textContent = fillBots
+                        ? `🔄 Nova Rodada (${lista.length}P + ${botsCount} Bots)`
+                        : `🔄 Nova Rodada PvP (${lista.length}P)`;
+                }
             }
         }
 
@@ -1267,10 +1347,16 @@
             IS_ONLINE = false;
             IS_HOST = true;
             ROOM_ID = '';
+            fillBots = true;
+            if (lobbyAutoStartTimer) {
+                clearTimeout(lobbyAutoStartTimer);
+                lobbyAutoStartTimer = null;
+            }
             try { mqttClient?.end(true); } catch {}
             mqttClient = null;
             tagOnline.classList.remove('visivel');
             lobbyBox.classList.remove('visivel');
+            botsToggleWrap.classList.remove('visivel');
             btnFallbackSolo.style.display = 'none';
             seletorModos.classList.remove('oculto');
             btnJogar.disabled = false;
@@ -1340,28 +1426,31 @@
                         carro: CARROS[msg.carro] ? msg.carro : 'muscle',
                         lastSeen: Date.now()
                     });
-                    if (IS_HOST && state === 'lobby') {
+                    if (IS_HOST) {
                         atualizarListaLobbyUi();
                         publicarLobbyHost();
-                        if (lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
-                            lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 3s...';
+                        if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
+                            lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
                             lobbyAutoStartTimer = setTimeout(() => {
                                 lobbyAutoStartTimer = null;
                                 if (state === 'lobby') iniciarPartidaHost();
-                            }, 3000);
+                            }, 5000);
                         }
                     }
                 } else if (topic.endsWith('/lobby') && !IS_HOST) {
                     if (Array.isArray(msg.peers)) {
                         lobbyPeers.clear();
                         for (const p of msg.peers) lobbyPeers.set(p.pid, p);
-                        atualizarListaLobbyUi();
+                    }
+                    if (typeof msg.bots !== 'undefined') {
+                        fillBots = Boolean(msg.bots);
                     }
                     if (msg.modo && MODOS_INFO[msg.modo]) {
                         cfg.modo = msg.modo;
                         modoAtivo = msg.modo;
                         atualizarUiModo();
                     }
+                    atualizarListaLobbyUi();
                 } else if (topic.endsWith('/in') && IS_HOST) {
                     if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
                         remoteInputs[msg.pid] = {
@@ -1391,6 +1480,7 @@
             if (!mqttClient || !netConnected || !IS_ONLINE || !IS_HOST) return;
             mqttClient.publish(`lucys/derby/${ROOM_ID}/lobby`, JSON.stringify({
                 modo: cfg.modo,
+                bots: fillBots ? 1 : 0,
                 peers: Array.from(lobbyPeers.values())
             }));
         }
@@ -1515,6 +1605,7 @@
                     bannerSpec.classList.remove('visivel');
                     overlayGame.classList.add('oculto');
                     lobbyBox.classList.remove('visivel');
+                    botsToggleWrap.classList.remove('visivel');
                     atualizarMusicaBassline(true);
                 }
                 state = msg.st;
@@ -1606,13 +1697,29 @@
                 peersMap.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro });
             }
 
-            for (let i = 0; i < TOTAL_CARS; i++) {
-                const angPos = (i / TOTAL_CARS) * Math.PI * 2;
+            // Decide se preenche com Bots até 10 ou joga PvP puro (Só Players)
+            const usarBots = !IS_ONLINE || fillBots || peersMap.size < 2;
+            const listaSlots = [];
+
+            if (usarBots) {
+                for (let i = 0; i < TOTAL_CARS; i++) {
+                    listaSlots.push({ id: i, human: peersMap.get(i) || null });
+                }
+            } else {
+                const humanosOrdenados = Array.from(peersMap.values()).sort((a, b) => a.pid - b.pid);
+                for (const h of humanosOrdenados) {
+                    listaSlots.push({ id: h.pid, human: h });
+                }
+            }
+
+            const totalNaArena = listaSlots.length;
+            for (let idx = 0; idx < totalNaArena; idx++) {
+                const { id: i, human } = listaSlots[idx];
+                const angPos = (idx / totalNaArena) * Math.PI * 2;
                 const sx = Math.cos(angPos) * (ARENA_RX * 0.74);
                 const sy = Math.sin(angPos) * (ARENA_RY * 0.74);
                 const angFace = Math.atan2(-sy, -sx);
 
-                const human = peersMap.get(i);
                 const isBot = !human;
                 const carroKey = human ? human.carro : carKeys[(i + Math.floor(Math.random() * 4)) % carKeys.length];
                 const spec = CARROS[carroKey] || CARROS.muscle;
@@ -1620,7 +1727,7 @@
 
                 cars.push({
                     id: i,
-                    name: human ? human.name : `Bot_${BOT_NOMES[i]}`,
+                    name: human ? human.name : `Bot_${BOT_NOMES[i % BOT_NOMES.length]}`,
                     carroKey,
                     tipo: spec.tipo,
                     color: carroKey === 'picape' ? '#f8fafc' : CAR_PALETTES[i % CAR_PALETTES.length],
@@ -1667,6 +1774,7 @@
             bannerSpec.classList.remove('visivel');
             ovResumo.classList.remove('visivel');
             lobbyBox.classList.remove('visivel');
+            botsToggleWrap.classList.remove('visivel');
             btnCopiarPlacar.style.display = 'none';
             overlayGame.classList.add('oculto');
             btnPausa.textContent = '⏸ Pausar';
@@ -1800,6 +1908,9 @@
                 btnJogar.textContent = IS_ONLINE ? '🔄 Nova Rodada Online' : '💥 Jogar Novamente';
             }
 
+            atualizarListaLobbyUi();
+            atualizarUiBotsToggle();
+
             btnCopiarPlacar.style.display = myFinalScore > 0 ? 'inline-block' : 'none';
             btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
             overlayGame.classList.remove('oculto');
@@ -1831,8 +1942,9 @@
 
         function atualizarHud() {
             const me = getMyCar();
-            const vivos = cars.length > 0 ? cars.filter((c) => c.alive).length : TOTAL_CARS;
-            hudVivos.textContent = `${vivos}/${TOTAL_CARS}`;
+            const totalArena = cars.length > 0 ? cars.length : TOTAL_CARS;
+            const vivos = cars.length > 0 ? cars.filter((c) => c.alive).length : totalArena;
+            hudVivos.textContent = `${vivos}/${totalArena}`;
             hudRecorde.textContent = (recordes[modoAtivo] || 0).toLocaleString('pt-BR');
 
             if (me) {
@@ -1938,16 +2050,18 @@
                 if (killFeed[i].life <= 0) killFeed.splice(i, 1);
             }
 
-            if (IS_ONLINE && state === 'lobby') {
+            if (IS_ONLINE && (state === 'lobby' || state === 'gameover')) {
                 helloTimer -= dt;
                 if (helloTimer <= 0) {
-                    helloTimer = 1.4;
+                    helloTimer = 1.6;
                     enviarHelloOnline();
                     if (IS_HOST) publicarLobbyHost();
                 }
-                cam.x = Math.cos(animClock * 0.3) * 120;
-                cam.y = Math.sin(animClock * 0.3) * 90;
-                return;
+                if (state === 'lobby') {
+                    cam.x = Math.cos(animClock * 0.3) * 120;
+                    cam.y = Math.sin(animClock * 0.3) * 90;
+                    return;
+                }
             }
 
             if (state === 'menu') {
@@ -2115,7 +2229,7 @@
 
             if (state !== 'playing') return;
 
-            // 2) Colisão CARRO x CARRO (Reequilibrada para batalhas mais longas!)
+            // 2) Colisão CARRO x CARRO
             for (let i = 0; i < cars.length; i++) {
                 const a = cars[i];
                 for (let j = i + 1; j < cars.length; j++) {
@@ -2149,7 +2263,6 @@
                             const maxHitCap = 24 * mc.dmgMult;
 
                             if (a.alive && b.alive) {
-                                // Dano que A causa em B
                                 let dmgToB = impBase * (a.mass / b.mass);
                                 if (aFront > 0.45) dmgToB *= 1.22;
                                 if (bFront < 0.2) dmgToB *= 1.20;
@@ -2157,7 +2270,6 @@
                                 if (a.shield > 0) dmgToB *= 1.30;
                                 if (b.shield > 0) dmgToB *= 0.25;
 
-                                // Dano que B causa em A
                                 let dmgToA = impBase * (b.mass / a.mass);
                                 if (bFront > 0.45) dmgToA *= 1.22;
                                 if (aFront < 0.2) dmgToA *= 1.20;
@@ -2165,7 +2277,6 @@
                                 if (b.shield > 0) dmgToA *= 1.30;
                                 if (a.shield > 0) dmgToA *= 0.25;
 
-                                // T-Bone limpo quase não dá dano em quem bateu de frente
                                 if (aFront > 0.55 && bFront < 0.15) dmgToA *= 0.22;
                                 if (bFront > 0.55 && aFront < 0.15) dmgToB *= 0.22;
 
@@ -2735,10 +2846,24 @@
             });
         });
 
+        // Alternar Com Bots vs Só Players (apenas Host no modo Online)
+        [btnOptComBots, btnOptSoPlayers].forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!IS_ONLINE || !IS_HOST) return;
+                fillBots = btn.dataset.bots === '1';
+                if (lobbyAutoStartTimer) {
+                    clearTimeout(lobbyAutoStartTimer);
+                    lobbyAutoStartTimer = null;
+                }
+                atualizarListaLobbyUi();
+                publicarLobbyHost();
+            });
+        });
+
         async function copiarMeuPlacar(botaoAlvo) {
             const modoNome = MODOS_INFO[modoAtivo]?.nome || 'Clássico';
             const recModo = recordes[modoAtivo] || 0;
-            const tipoSala = IS_ONLINE ? 'Online' : 'Solo';
+            const tipoSala = !IS_ONLINE ? 'Solo' : (cars.some((c) => c.isBot) ? 'Online + Bots' : 'Online PvP');
             let copiou = false;
 
             if (window.LucyRank && typeof window.LucyRank.copiarPlacar === 'function') {
