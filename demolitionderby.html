@@ -950,12 +950,13 @@
             }
         };
 
+        // Direção ~15% mais responsiva para curvas rápidas na arena
         const CARROS = {
-            muscle:   { body: '#ff2557', stripe: '#fde047', hp: 105, spd: 256, turn: 3.35, mass: 1.05, tipo: 'gt' },
-            picape:   { body: '#f8fafc', stripe: '#22d3ee', hp: 100, spd: 270, turn: 3.55, mass: 1.0,  tipo: 'picape' },
-            truck:    { body: '#f97316', stripe: '#18181b', hp: 125, spd: 234, turn: 2.95, mass: 1.32, tipo: 'truck' },
-            buggy:    { body: '#22c55e', stripe: '#fde047', hp: 90,  spd: 274, turn: 3.95, mass: 0.88, tipo: 'gt' },
-            blindado: { body: '#475569', stripe: '#facc15', hp: 138, spd: 224, turn: 2.8,  mass: 1.4,  tipo: 'truck' }
+            muscle:   { body: '#ff2557', stripe: '#fde047', hp: 105, spd: 260, turn: 3.85, mass: 1.05, tipo: 'gt' },
+            picape:   { body: '#f8fafc', stripe: '#22d3ee', hp: 100, spd: 274, turn: 4.05, mass: 1.0,  tipo: 'picape' },
+            truck:    { body: '#f97316', stripe: '#18181b', hp: 125, spd: 238, turn: 3.4,  mass: 1.32, tipo: 'truck' },
+            buggy:    { body: '#22c55e', stripe: '#fde047', hp: 90,  spd: 278, turn: 4.45, mass: 0.88, tipo: 'gt' },
+            blindado: { body: '#475569', stripe: '#facc15', hp: 138, spd: 228, turn: 3.25, mass: 1.4,  tipo: 'truck' }
         };
 
         const BOT_NOMES = [
@@ -1100,9 +1101,7 @@
             const rxEff = Math.max(40, ARENA_RX - margin);
             const ryEff = Math.max(40, ARENA_RY - margin);
             const dEll = Math.hypot(x / rxEff, y / ryEff);
-            if (dEll > 1) {
-                return { x: x / dEll, y: y / dEll, hit: true };
-            }
+            if (dEll > 1) return { x: x / dEll, y: y / dEll, hit: true };
             return { x, y, hit: false };
         }
 
@@ -1346,6 +1345,7 @@
         let animClock = 0;
         let shakeTimer = 0;
         let lastSnapAge = 0;
+        let lastKbSeqApplied = 0;
 
         let cars = [];
         let pickups = [];
@@ -1366,20 +1366,19 @@
         let spawnBarrelTimer = 4.5;
 
         let keys = { left: false, right: false, turbo: false, rev: false };
-        let remoteInputs = {};
+        let remoteStates = {}; // pid -> { x, y, a, vx, vy, ta, lastSeen }
 
         let hudThrottle = 0;
         const hudCache = { pts: '', vivos: '', kills: '', rec: '', hp: '', hpLow: false, turbo: '', btnOn: false, btnReady: false };
 
-        // ===== Networking Online =====
+        // ===== Networking Online (Movimento Local 0ms + Colisões no Host) =====
         let mqttClient = null;
         let netConnected = false;
         let lobbyPeers = new Map();
         let netSyncTimer = 0;
+        let clientPosSyncTimer = 0;
         let metaSyncTimer = 0;
         let helloTimer = 0;
-        let lastInputSent = '';
-        let clientInputHeartbeat = 0;
         let lobbyAutoStartTimer = null;
 
         function getMyCar() {
@@ -1497,7 +1496,7 @@
             mqttClient.on('connect', () => {
                 netConnected = true;
                 if (IS_HOST) {
-                    mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/in`]);
+                    mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/p`]);
                 } else {
                     mqttClient.subscribe([`${topicBase}/lobby`, `${topicBase}/meta`, `${topicBase}/st`]);
                 }
@@ -1546,13 +1545,17 @@
                         atualizarUiModo();
                     }
                     atualizarListaLobbyUi();
-                } else if (topic.endsWith('/in') && IS_HOST) {
+                } else if (topic.endsWith('/p') && IS_HOST) {
+                    // Posição enviada diretamente pelo convidado (zero delay na direção!)
                     if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
-                        remoteInputs[msg.pid] = {
-                            l: Boolean(msg.l),
-                            r: Boolean(msg.r),
-                            t: Boolean(msg.t),
-                            rev: Boolean(msg.rev),
+                        const cl = clampPointToArena(Number(msg.x), Number(msg.y), 18);
+                        remoteStates[msg.pid] = {
+                            x: cl.x,
+                            y: cl.y,
+                            a: Number(msg.a) || 0,
+                            vx: Math.max(-MAX_VEL, Math.min(MAX_VEL, Number(msg.vx) || 0)),
+                            vy: Math.max(-MAX_VEL, Math.min(MAX_VEL, Number(msg.vy) || 0)),
+                            ta: Boolean(msg.ta),
                             lastSeen: Date.now()
                         };
                     }
@@ -1570,7 +1573,7 @@
                 pid: MY_PID,
                 name: nomeJogador,
                 carro: cfg.carro
-            }));
+            }), { qos: 0 });
         }
 
         function publicarLobbyHost() {
@@ -1579,21 +1582,22 @@
                 modo: cfg.modo,
                 bots: fillBots ? 1 : 0,
                 peers: Array.from(lobbyPeers.values())
-            }));
+            }), { qos: 0 });
         }
 
-        function enviarInputCliente(forcar = false) {
-            if (!IS_ONLINE || IS_HOST || !mqttClient || !netConnected) return;
-            const pack = `${keys.left ? 1 : 0}${keys.right ? 1 : 0}${keys.turbo ? 1 : 0}${keys.rev ? 1 : 0}`;
-            if (!forcar && pack === lastInputSent) return;
-            lastInputSent = pack;
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/in`, JSON.stringify({
+        function publicarPosicaoCliente() {
+            if (!IS_ONLINE || IS_HOST || !mqttClient || !netConnected || state !== 'playing') return;
+            const me = getMyCar();
+            if (!me || !me.alive) return;
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/p`, JSON.stringify({
                 pid: MY_PID,
-                l: keys.left ? 1 : 0,
-                r: keys.right ? 1 : 0,
-                t: keys.turbo ? 1 : 0,
-                rev: keys.rev ? 1 : 0
-            }));
+                x: Math.round(me.x),
+                y: Math.round(me.y),
+                a: +(me.angle.toFixed(2)),
+                vx: Math.round(me.vx),
+                vy: Math.round(me.vy),
+                ta: me.turboActive ? 1 : 0
+            }), { qos: 0 });
         }
 
         function publicarMetaHost() {
@@ -1602,11 +1606,17 @@
                 v: matchVersion,
                 md: modoAtivo,
                 c: cars.map((c) => [c.id, c.name, c.carroKey, c.color, c.isBot ? 1 : 0, Math.round(c.maxHp)])
-            }));
+            }), { qos: 0 });
         }
 
         function publicarEstadoHost() {
             if (!IS_ONLINE || !IS_HOST || !mqttClient || !netConnected) return;
+            const kbList = [];
+            for (const c of cars) {
+                if (!c.isBot && c.id !== MY_PID && c.kbTimer > 0) {
+                    kbList.push([c.id, c.kbSeq, Math.round(c.kbVx), Math.round(c.kbVy)]);
+                }
+            }
             const snap = {
                 v: matchVersion,
                 st: state,
@@ -1626,12 +1636,13 @@
                     c.kills,
                     c.place
                 ]),
+                kb: kbList,
                 pk: pickups.map((p) => [Math.round(p.x), Math.round(p.y), p.type]),
                 br: barrels.map((b) => [Math.round(b.x), Math.round(b.y)]),
                 kf: killFeed.slice(0, 3).map((k) => k.text),
                 wn: state === 'gameover' ? (cars.find((c) => c.place === 1)?.name || '') : ''
             };
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap));
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap), { qos: 0 });
         }
 
         function aplicarMetaDoHost(msg) {
@@ -1678,6 +1689,11 @@
             }
 
             const prevState = state;
+            const novaRodada = (msg.st === 'countdown' || msg.st === 'playing') && (prevState === 'lobby' || prevState === 'gameover');
+            if (novaRodada) {
+                lastKbSeqApplied = 0;
+            }
+
             countdownVal = msg.cd || 0;
             if (Array.isArray(msg.cr)) {
                 crown.x = msg.cr[0]; crown.y = msg.cr[1]; crown.holderId = msg.cr[2];
@@ -1698,25 +1714,49 @@
                     const y = clamped.y;
 
                     if (ant) {
-                        if (ant.hp - hp >= 6) {
-                            spawnParticles(x, y, '#fde047', 6, 110);
+                        // Feedback local de dano, cura e explosão
+                        if (ant.hp - hp >= 5) {
+                            spawnParticles(ant.x, ant.y, '#fde047', 6, 110);
                             if (id === MY_PID) { shakeTimer = 0.2; SFX.smash(false); navigator.vibrate?.(16); }
+                        } else if (id === MY_PID && hp - ant.hp >= 10) {
+                            SFX.pickup();
+                            popups.push({ text: '🔧 +LATARIA!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#4ade80' });
                         }
                         if (ant.alive && !alive) {
-                            spawnParticles(x, y, '#ff2557', 18, 170);
-                            spawnParticles(x, y, '#fde047', 12, 140);
+                            spawnParticles(ant.x, ant.y, '#ff2557', 18, 170);
+                            spawnParticles(ant.x, ant.y, '#fde047', 12, 140);
                             SFX.smash(true);
                             if (id === MY_PID) { shakeTimer = 0.35; navigator.vibrate?.([35, 35, 65]); }
                         }
-                        ant.tx = x; ant.ty = y; ant.tAngle = angle;
-                        ant.srvVx = vx; ant.srvVy = vy;
+
                         if (id !== MY_PID) {
+                            // Outros carros: segue o Host suavemente
+                            ant.tx = x; ant.ty = y; ant.tAngle = angle;
+                            ant.srvVx = vx; ant.srvVy = vy;
                             ant.vx = vx; ant.vy = vy;
-                        } else if (!alive || Math.hypot(x - ant.x, y - ant.y) > 110) {
-                            ant.x = x; ant.y = y; ant.angle = angle; ant.vx = vx; ant.vy = vy;
+                            ant.turbo = turbo;
+                            ant.turboActive = turboActive;
+                        } else {
+                            // MEU CARRO: só pega posição inicial no countdown ou se morreu;
+                            // durante a partida o controle é 100% local (ZERO delay!)
+                            if (msg.st === 'countdown' || novaRodada || !alive) {
+                                ant.x = x; ant.y = y; ant.angle = angle;
+                                ant.vx = vx; ant.vy = vy;
+                                ant.turbo = turbo;
+                                ant.turboActive = turboActive;
+                            } else if (turbo - ant.turbo > 18) {
+                                // Pegou pickup de turbo ou ganhou bônus de abate no Host!
+                                ant.turbo = turbo;
+                                SFX.pickup();
+                                popups.push({ text: '⚡ +IMPACTO!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#38bdf8' });
+                            }
+                            if (shield > 0 && ant.shield <= 0) {
+                                SFX.pickup();
+                                popups.push({ text: '🛡️ AÇO!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#fde047' });
+                            }
                         }
+
                         ant.hp = hp;
-                        ant.turbo = turbo; ant.turboActive = turboActive;
                         ant.shield = shield;
                         ant.alive = alive;
                         ant.score = sc; ant.kills = kills; ant.place = place;
@@ -1744,12 +1784,30 @@
                 cars = novaLista;
             }
 
+            // Aplica empurrão de colisão (knockback) enviado pelo Host no meu carro!
+            if (Array.isArray(msg.kb)) {
+                const me = getMyCar();
+                if (me && me.alive && msg.st === 'playing') {
+                    for (const [pid, seq, dvx, dvy] of msg.kb) {
+                        if (pid === MY_PID && seq > lastKbSeqApplied) {
+                            lastKbSeqApplied = seq;
+                            me.vx += dvx;
+                            me.vy += dvy;
+                            clampCarToArena(me, false);
+                            shakeTimer = Math.max(shakeTimer, 0.22);
+                            SFX.smash(Math.hypot(dvx, dvy) > 190);
+                            navigator.vibrate?.(18);
+                        }
+                    }
+                }
+            }
+
             if (Array.isArray(msg.pk)) pickups = msg.pk.map(([x, y, type]) => ({ x, y, type, r: 15 }));
             if (Array.isArray(msg.br)) barrels = msg.br.map(([x, y]) => ({ x, y, r: 15 }));
             if (Array.isArray(msg.kf)) killFeed = msg.kf.map((text) => ({ text, life: 4 }));
 
             if (msg.st === 'countdown' || msg.st === 'playing') {
-                if (prevState === 'lobby' || prevState === 'gameover') {
+                if (novaRodada) {
                     myDeathHandled = false;
                     bannerSpec.classList.remove('visivel');
                     overlayGame.classList.add('oculto');
@@ -1814,6 +1872,14 @@
             if (killFeed.length > 3) killFeed.pop();
         }
 
+        function registrarKnockbackRemoto(c, dvx, dvy) {
+            if (c.isBot || c.id === MY_PID) return;
+            c.kbSeq = (c.kbSeq || 0) + 1;
+            c.kbVx = dvx;
+            c.kbVy = dvy;
+            c.kbTimer = 0.35;
+        }
+
         function iniciarPartidaHost() {
             if (lobbyAutoStartTimer) {
                 clearTimeout(lobbyAutoStartTimer);
@@ -1831,7 +1897,7 @@
             particles = [];
             popups = [];
             killFeed = [];
-            remoteInputs = {};
+            remoteStates = {};
             crown = { x: 0, y: 0, holderId: -1 };
             matchTime = 0;
             myDeathHandled = false;
@@ -1902,6 +1968,7 @@
                     hitCd: 0,
                     lastHitBy: -1,
                     lastHitTimer: 0,
+                    kbSeq: 0, kbVx: 0, kbVy: 0, kbTimer: 0,
                     aiTarget: -1,
                     aiTimer: 0
                 });
@@ -2143,6 +2210,19 @@
             }
         }
 
+        function atualizarTurboCarro(c, wantTurbo, dt, tocarSom) {
+            if (wantTurbo && c.turbo >= 25 && !c.turboActive) {
+                c.turboActive = true;
+                if (tocarSom) { SFX.turbo(); navigator.vibrate?.(16); }
+            }
+            if (c.turboActive) {
+                c.turbo -= 38 * dt;
+                if (c.turbo <= 0) { c.turbo = 0; c.turboActive = false; }
+            } else {
+                c.turbo = Math.min(100, c.turbo + (modoAtivo === 'turbo' ? 16 : 9) * dt);
+            }
+        }
+
         function aplicarMovimentoCarro(c, inp, dt, deixarRastro) {
             const steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
             const dirSign = inp.rev ? -1 : 1;
@@ -2150,13 +2230,13 @@
 
             const fx = Math.cos(c.angle);
             const fy = Math.sin(c.angle);
-            const targetSpd = inp.rev ? -135 : (c.spd * (c.turboActive ? 1.48 : 1.0));
+            const targetSpd = inp.rev ? -145 : (c.spd * (c.turboActive ? 1.48 : 1.0));
 
             const fwdVel = c.vx * fx + c.vy * fy;
             const latVel = -c.vx * fy + c.vy * fx;
 
-            const nextFwd = fwdVel + (targetSpd - fwdVel) * Math.min(1, dt * 4.6);
-            const grip = steer !== 0 ? 2.5 : 4.2;
+            const nextFwd = fwdVel + (targetSpd - fwdVel) * Math.min(1, dt * 5.2);
+            const grip = steer !== 0 ? 3.3 : 4.8; // Curva bem mais ágil sem perder o drift!
             const nextLat = latVel * Math.exp(-grip * dt);
 
             c.vx = fx * nextFwd - fy * nextLat;
@@ -2166,7 +2246,7 @@
             c.x += c.vx * dt;
             c.y += c.vy * dt;
 
-            if (deixarRastro && !cfg.leve && Math.abs(nextLat) > 70 && skids.length < 70) {
+            if (deixarRastro && !cfg.leve && Math.abs(nextLat) > 62 && skids.length < 70) {
                 skids.push({ x1: px, y1: py, x2: c.x, y2: c.y, life: 2.2 });
             }
 
@@ -2276,51 +2356,32 @@
                 return;
             }
 
-            // ===== MODO CLIENTE ONLINE (Extrapolação limitada + Trava Absoluta na Arena) =====
+            // ===== MODO CLIENTE ONLINE (Movimento 100% Local = ZERO delay!) =====
             if (IS_ONLINE && !IS_HOST) {
                 lastSnapAge += dt;
                 const canExtrap = lastSnapAge < 0.25;
 
-                if (state === 'playing') {
-                    clientInputHeartbeat -= dt;
-                    if (clientInputHeartbeat <= 0) {
-                        clientInputHeartbeat = 0.42;
-                        enviarInputCliente(true);
-                    }
-                }
-
                 for (const c of cars) {
-                    if (canExtrap) {
-                        const cl = clampPointToArena(
-                            c.tx + (c.srvVx || 0) * dt,
-                            c.ty + (c.srvVy || 0) * dt,
-                            c.r || 17
-                        );
-                        c.tx = cl.x;
-                        c.ty = cl.y;
-                    }
-
                     if (c.id === MY_PID && c.alive && state === 'playing') {
-                        aplicarMovimentoCarro(c, { l: keys.left, r: keys.right, t: keys.turbo, rev: keys.rev }, dt, true);
-
-                        if (lastSnapAge < 1.2) {
-                            const err = Math.hypot(c.tx - c.x, c.ty - c.y);
-                            if (err > 125) {
-                                c.x = c.tx; c.y = c.ty; c.angle = c.tAngle;
-                            } else {
-                                const pull = Math.min(1, dt * 5.8);
-                                c.x += (c.tx - c.x) * pull;
-                                c.y += (c.ty - c.y) * pull;
-                                let da = c.tAngle - c.angle;
-                                while (da > Math.PI) da -= Math.PI * 2;
-                                while (da < -Math.PI) da += Math.PI * 2;
-                                if (Math.abs(da) > 0.7) c.angle += da * Math.min(1, dt * 8);
-                            }
+                        // Controla o próprio carro na hora, idêntico ao modo Solo!
+                        atualizarTurboCarro(c, keys.turbo, dt, true);
+                        const wallRes = aplicarMovimentoCarro(c, { l: keys.left, r: keys.right, t: keys.turbo, rev: keys.rev }, dt, true);
+                        if (wallRes.hitWall > 175) {
+                            spawnParticles(c.x + wallRes.normX * c.r, c.y + wallRes.normY * c.r, '#fde047', 4, 85);
+                            shakeTimer = Math.max(shakeTimer, 0.1);
+                            SFX.smash(false);
                         }
-
-                        // Garantia final: jamais sai da arena após reconciliação!
-                        clampCarToArena(c, false);
                     } else {
+                        // Outros carros: interpolação suave com extrapolação limitada
+                        if (canExtrap) {
+                            const cl = clampPointToArena(
+                                c.tx + (c.srvVx || 0) * dt,
+                                c.ty + (c.srvVy || 0) * dt,
+                                c.r || 17
+                            );
+                            c.tx = cl.x;
+                            c.ty = cl.y;
+                        }
                         const lerp = Math.min(1, dt * 13);
                         c.x += (c.tx - c.x) * lerp;
                         c.y += (c.ty - c.y) * lerp;
@@ -2329,6 +2390,14 @@
                         while (da < -Math.PI) da += Math.PI * 2;
                         c.angle += da * lerp;
                         clampCarToArena(c, false);
+                    }
+                }
+
+                if (state === 'playing') {
+                    clientPosSyncTimer -= dt;
+                    if (clientPosSyncTimer <= 0) {
+                        clientPosSyncTimer = 0.066; // ~15Hz pro Host
+                        publicarPosicaoCliente();
                     }
                 }
 
@@ -2375,7 +2444,7 @@
                 }
             }
 
-            // 1) Movimento dos carros
+            // 1) Movimento dos carros no Host
             for (const c of cars) {
                 if (!c.alive) {
                     c.vx *= 0.9; c.vy *= 0.9;
@@ -2387,31 +2456,46 @@
                 if (c.hitCd > 0) c.hitCd = Math.max(0, c.hitCd - dt);
                 if (c.lastHitTimer > 0) c.lastHitTimer = Math.max(0, c.lastHitTimer - dt);
                 if (c.shield > 0) c.shield = Math.max(0, c.shield - dt);
+                if (c.kbTimer > 0) c.kbTimer = Math.max(0, c.kbTimer - dt);
 
-                let inp;
-                if (c.id === MY_PID) {
-                    inp = { l: keys.left, r: keys.right, t: keys.turbo, rev: keys.rev };
-                } else if (!c.isBot && remoteInputs[c.id] && Date.now() - remoteInputs[c.id].lastSeen < 4500) {
-                    inp = remoteInputs[c.id];
+                const rs = (!c.isBot && c.id !== MY_PID) ? remoteStates[c.id] : null;
+                const usandoPosRemota = Boolean(rs && Date.now() - rs.lastSeen < 3500);
+
+                if (usandoPosRemota) {
+                    // Aplica a posição enviada diretamente pelo convidado (mantendo física de batida!)
+                    c.turboActive = rs.ta;
+                    if (c.turboActive) c.turbo = Math.max(0, c.turbo - 38 * dt);
+                    else c.turbo = Math.min(100, c.turbo + (modoAtivo === 'turbo' ? 16 : 9) * dt);
+
+                    if (c.kbTimer > 0.14) {
+                        // Acabou de levar pancada: respeita o empurrão antes de retomar a posição do convidado
+                        c.x += c.vx * dt;
+                        c.y += c.vy * dt;
+                    } else {
+                        rs.x += rs.vx * dt;
+                        rs.y += rs.vy * dt;
+                        const cl = clampPointToArena(rs.x, rs.y, c.r);
+                        rs.x = cl.x; rs.y = cl.y;
+                        const blend = Math.min(1, dt * 18);
+                        c.x += (rs.x - c.x) * blend;
+                        c.y += (rs.y - c.y) * blend;
+                        c.angle = rs.a;
+                        c.vx = rs.vx;
+                        c.vy = rs.vy;
+                    }
+                    clampCarToArena(c, true);
                 } else {
-                    inp = calcularInputBot(c, dt);
-                }
+                    // Carro do Host ou Bot (ou convidado que perdeu conexão > 3.5s)
+                    const inp = (c.id === MY_PID)
+                        ? { l: keys.left, r: keys.right, t: keys.turbo, rev: keys.rev }
+                        : calcularInputBot(c, dt);
 
-                if (inp.t && c.turbo >= 25 && !c.turboActive) {
-                    c.turboActive = true;
-                    if (c.id === MY_PID) { SFX.turbo(); navigator.vibrate?.(16); }
-                }
-                if (c.turboActive) {
-                    c.turbo -= 38 * dt;
-                    if (c.turbo <= 0) { c.turbo = 0; c.turboActive = false; }
-                } else {
-                    c.turbo = Math.min(100, c.turbo + (modoAtivo === 'turbo' ? 16 : 9) * dt);
-                }
-
-                const wallRes = aplicarMovimentoCarro(c, inp, dt, true);
-                if (wallRes.hitWall > 175) {
-                    spawnParticles(c.x + wallRes.normX * c.r, c.y + wallRes.normY * c.r, '#fde047', 4, 85);
-                    if (c.id === MY_PID) { shakeTimer = Math.max(shakeTimer, 0.1); SFX.smash(false); }
+                    atualizarTurboCarro(c, inp.t, dt, c.id === MY_PID);
+                    const wallRes = aplicarMovimentoCarro(c, inp, dt, true);
+                    if (wallRes.hitWall > 175) {
+                        spawnParticles(c.x + wallRes.normX * c.r, c.y + wallRes.normY * c.r, '#fde047', 4, 85);
+                        if (c.id === MY_PID) { shakeTimer = Math.max(shakeTimer, 0.1); SFX.smash(false); }
+                    }
                 }
 
                 c.score += 12 * mc.ptsMult * dt;
@@ -2528,10 +2612,16 @@
                             const impulse = Math.min(340, Math.max(115, closing * 1.12));
                             const boostA = a.turboActive ? 1.4 : 1.0;
                             const boostB = b.turboActive ? 1.4 : 1.0;
-                            a.vx -= nx * impulse * (b.mass / totalMass) * boostB;
-                            a.vy -= ny * impulse * (b.mass / totalMass) * boostB;
-                            b.vx += nx * impulse * (a.mass / totalMass) * boostA;
-                            b.vy += ny * impulse * (a.mass / totalMass) * boostA;
+                            const dvxA = -nx * impulse * (b.mass / totalMass) * boostB;
+                            const dvyA = -ny * impulse * (b.mass / totalMass) * boostB;
+                            const dvxB =  nx * impulse * (a.mass / totalMass) * boostA;
+                            const dvyB =  ny * impulse * (a.mass / totalMass) * boostA;
+
+                            a.vx += dvxA; a.vy += dvyA;
+                            b.vx += dvxB; b.vy += dvyB;
+
+                            registrarKnockbackRemoto(a, dvxA, dvyA);
+                            registrarKnockbackRemoto(b, dvxB, dvyB);
 
                             if (a.alive && a.hp <= 0) eliminarCarro(a);
                             if (b.alive && b.hp <= 0) eliminarCarro(b);
@@ -2563,8 +2653,11 @@
                         if (d < 115) {
                             const ang = Math.atan2(c.y - br.y, c.x - br.x);
                             const f = (1 - d / 115);
-                            c.vx += Math.cos(ang) * 320 * f;
-                            c.vy += Math.sin(ang) * 320 * f;
+                            const dvx = Math.cos(ang) * 320 * f;
+                            const dvy = Math.sin(ang) * 320 * f;
+                            c.vx += dvx;
+                            c.vy += dvy;
+                            registrarKnockbackRemoto(c, dvx, dvy);
                             if (c.shield <= 0) {
                                 c.hp -= Math.round(26 * f * mc.dmgMult);
                                 if (c.hp <= 0) eliminarCarro(c);
@@ -2575,7 +2668,7 @@
                 }
             }
 
-            // Trava final pós-colisões/explosões: garante que nenhum carro seja empurrado pra fora da arena!
+            // Trava final pós-colisões/explosões
             for (let i = 0; i < cars.length; i++) {
                 clampCarToArena(cars[i], false);
             }
@@ -2890,7 +2983,6 @@
                     }
                 }
 
-                // Aviso discreto se o sinal do Host atrasar > 2.5s
                 if (IS_ONLINE && !IS_HOST && lastSnapAge > 2.5) {
                     ctx.fillStyle = 'rgba(180, 83, 9, 0.9)';
                     ctx.fillRect(W / 2 - 96, H - 32, 192, 22);
@@ -2936,13 +3028,11 @@
                 btn.setPointerCapture?.(e.pointerId);
                 keys[prop] = true;
                 btn.classList.add('ativo');
-                enviarInputCliente(false);
             };
             const up = (e) => {
                 e?.preventDefault?.();
                 keys[prop] = false;
                 btn.classList.remove('ativo');
-                enviarInputCliente(false);
             };
             btn.addEventListener('pointerdown', down);
             btn.addEventListener('pointerup', up);
@@ -2953,6 +3043,7 @@
         bindBtn(btnTurbo, 'turbo');
         bindBtn(btnRe, 'rev');
 
+        // Toque/arraste direto na tela também funciona liso
         const activePointers = new Map();
         function syncCanvasPointers() {
             let l = false, r = false;
@@ -2963,7 +3054,6 @@
             keys.left = l;
             keys.right = r;
             keys.turbo = l && r;
-            enviarInputCliente(false);
         }
         canvas.addEventListener('pointerdown', (e) => {
             if (state !== 'playing') return;
@@ -2972,6 +3062,16 @@
             const rect = canvas.getBoundingClientRect();
             activePointers.set(e.pointerId, (e.clientX - rect.left) < rect.width / 2 ? 'left' : 'right');
             syncCanvasPointers();
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const side = (e.clientX - rect.left) < rect.width / 2 ? 'left' : 'right';
+            if (activePointers.get(e.pointerId) !== side) {
+                activePointers.set(e.pointerId, side);
+                syncCanvasPointers();
+            }
         });
         const endPtr = (e) => {
             if (!activePointers.has(e.pointerId)) return;
@@ -2984,21 +3084,20 @@
         window.addEventListener('blur', () => {
             activePointers.clear();
             keys.left = keys.right = keys.turbo = keys.rev = false;
-            enviarInputCliente(false);
         });
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; enviarInputCliente(false); }
-            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; enviarInputCliente(false); }
-            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.rev = true; enviarInputCliente(false); }
-            else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); keys.turbo = true; enviarInputCliente(false); }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.rev = true;
+            else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); keys.turbo = true; }
             else if (e.key === 'p' || e.key === 'Escape') { e.preventDefault(); alternarPausa(); }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = false; enviarInputCliente(false); }
-            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = false; enviarInputCliente(false); }
-            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.rev = false; enviarInputCliente(false); }
-            else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { keys.turbo = false; enviarInputCliente(false); }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.rev = false;
+            else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') keys.turbo = false;
         });
 
         document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
