@@ -37,8 +37,7 @@
             overflow: hidden;
             overscroll-behavior: none;
             background:
-                radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.26), transparent 56%),
-                radial-gradient(circle at 85% 95%, rgba(var(--accent-2-rgb), 0.14), transparent 48%),
+                radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.24), transparent 56%),
                 var(--bg-deep);
             color: var(--ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -47,20 +46,7 @@
 
         body.modo-rgb { background: var(--bg-deep); }
 
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 26px 26px;
-            pointer-events: none;
-            z-index: 0;
-        }
-
         body.modo-leve { background: var(--bg-deep); }
-        body.modo-leve::before { display: none; }
         body.modo-leve .bg-rgb-layer { display: none !important; }
         body.modo-leve .barra-marca,
         body.modo-leve .hud-box,
@@ -81,18 +67,18 @@
         body.modo-rgb .bg-rgb-layer { display: block; }
         .rgb-glow { position: absolute; inset: 0; will-change: opacity; }
         .rgb-glow.g1 {
-            background: radial-gradient(circle at 25% 15%, rgba(255, 37, 87, 0.34), transparent 55%),
-                        radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.24), transparent 52%);
+            background: radial-gradient(circle at 25% 15%, rgba(255, 37, 87, 0.3), transparent 55%),
+                        radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.22), transparent 52%);
             animation: rgbFadeA 9s ease-in-out infinite;
         }
         .rgb-glow.g2 {
-            background: radial-gradient(circle at 75% 15%, rgba(34, 211, 238, 0.34), transparent 55%),
-                        radial-gradient(circle at 20% 85%, rgba(192, 132, 252, 0.26), transparent 52%);
+            background: radial-gradient(circle at 75% 15%, rgba(34, 211, 238, 0.3), transparent 55%),
+                        radial-gradient(circle at 20% 85%, rgba(192, 132, 252, 0.22), transparent 52%);
             animation: rgbFadeB 9s ease-in-out infinite;
         }
         .rgb-glow.g3 {
-            background: radial-gradient(circle at 50% 10%, rgba(192, 132, 252, 0.34), transparent 55%),
-                        radial-gradient(circle at 50% 90%, rgba(74, 222, 128, 0.24), transparent 52%);
+            background: radial-gradient(circle at 50% 10%, rgba(192, 132, 252, 0.3), transparent 55%),
+                        radial-gradient(circle at 50% 90%, rgba(74, 222, 128, 0.22), transparent 52%);
             animation: rgbFadeC 9s ease-in-out infinite;
         }
         @keyframes rgbFadeA { 0%, 100% { opacity: 1; } 33%, 66% { opacity: 0; } }
@@ -124,9 +110,8 @@
             background: var(--bg-panel);
             border: 1px solid rgba(var(--accent-rgb), 0.32);
             border-left: 3px solid var(--accent);
+            border-radius: 10px;
             padding: 6px 10px;
-            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
             flex-shrink: 0;
         }
         body.modo-cheio .barra-marca { display: none; }
@@ -145,7 +130,7 @@
             width: 34px;
             height: 34px;
             border-radius: 10px;
-            background: rgba(14, 10, 20, 0.86);
+            background: rgba(14, 10, 20, 0.88);
             border: 1px solid rgba(var(--accent-rgb), 0.55);
             color: #fff;
             font-size: 0.9rem;
@@ -154,7 +139,6 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
         }
         .btn-flut:active { transform: scale(0.92); }
 
@@ -165,7 +149,7 @@
             flex-shrink: 0;
             background: linear-gradient(145deg, var(--accent), var(--accent-dark));
             border: 1px solid rgba(var(--accent-2-rgb), 0.55);
-            clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -245,7 +229,6 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
         }
         .hud-box span { font-size: 0.5rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 800; }
         .hud-box strong { font-size: 0.82rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 1px; }
@@ -259,7 +242,7 @@
             flex-shrink: 0;
         }
         .med-item {
-            background: rgba(12, 9, 18, 0.86);
+            background: rgba(12, 9, 18, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
             padding: 4px 8px;
@@ -288,7 +271,6 @@
             height: 100%;
             width: 100%;
             border-radius: 999px;
-            transition: width 0.08s linear;
         }
         .fill-hp { background: linear-gradient(90deg, #ef4444, #f59e0b 45%, #4ade80); }
         .fill-hp.baixo { background: #ef4444; }
@@ -313,7 +295,6 @@
             padding: 5px;
             background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.36), rgba(10, 9, 16, 0.96) 38%, rgba(var(--accent-2-rgb), 0.26));
             border-radius: 14px;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
         }
 
         .canto { position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 9; }
@@ -338,7 +319,7 @@
             left: 50%;
             transform: translateX(-50%);
             width: calc(100% - 26px);
-            background: rgba(12, 9, 20, 0.9);
+            background: rgba(12, 9, 20, 0.92);
             border: 1.5px solid #ff2557;
             border-radius: 10px;
             padding: 6px 10px;
@@ -435,17 +416,8 @@
             flex-shrink: 0;
         }
         .lobby-box.visivel { display: flex; }
-        .lobby-status {
-            font-size: 0.66rem;
-            font-weight: 900;
-            color: #67e8f9;
-        }
-        .lobby-lista {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
-        }
+        .lobby-status { font-size: 0.66rem; font-weight: 900; color: #67e8f9; }
+        .lobby-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
         .pill-player {
             font-size: 0.6rem;
             font-weight: 800;
@@ -460,12 +432,8 @@
             border-color: #fde047;
             color: #fde047;
         }
-        .lobby-nota {
-            font-size: 0.6rem;
-            color: var(--muted);
-        }
+        .lobby-nota { font-size: 0.6rem; color: var(--muted); }
 
-        /* Seletor Com Bots vs Só Players (Online) */
         .bots-toggle-wrap {
             display: none;
             width: 100%;
@@ -495,10 +463,7 @@
             border-color: #fde047;
             color: #fde047;
         }
-        .btn-bots-opt:disabled {
-            opacity: 0.72;
-            cursor: default;
-        }
+        .btn-bots-opt:disabled { opacity: 0.72; cursor: default; }
 
         .seletor-modos {
             width: 100%;
@@ -510,13 +475,7 @@
         }
         .seletor-modos.oculto { display: none; }
 
-        .modos-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
-        }
-
+        .modos-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
         .btn-modo {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
@@ -557,13 +516,13 @@
             max-width: 234px;
             background: linear-gradient(135deg, var(--accent), var(--accent-dark));
             border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 9px;
             color: #fff;
             font-size: 0.78rem;
             font-weight: 900;
             letter-spacing: 0.8px;
             text-transform: uppercase;
             padding: 9px 14px;
-            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
             cursor: pointer;
         }
         .btn-jogar:active { transform: scale(0.96); }
@@ -625,7 +584,6 @@
             text-transform: uppercase;
             touch-action: none;
             cursor: pointer;
-            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
         }
         .btn-mover.turbo {
             border-color: rgba(56, 189, 248, 0.45);
@@ -635,7 +593,6 @@
             background: linear-gradient(145deg, #0284c7, #1d4ed8);
             border-color: #fde047;
             color: #fff;
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
         }
         .btn-mover.turbo.ativo-turbo {
             background: linear-gradient(145deg, #f97316, #dc2626);
@@ -704,7 +661,6 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
         }
         .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 14px; }
         .modal-header h3 { font-size: 0.86rem; font-weight: 900; text-transform: uppercase; }
@@ -926,8 +882,8 @@
                     </div>
                     <div class="toggle-row">
                         <div class="toggle-info">
-                            <span>Modo Leve</span>
-                            <small>Menos fumaça, sem brilho RGB e sombras pesadas</small>
+                            <span>Modo Leve (+FPS)</span>
+                            <small>Menos fumaça, sem brilho RGB e efeitos extras</small>
                         </div>
                         <button class="switch" id="swLeve" type="button"></button>
                     </div>
@@ -1057,7 +1013,7 @@
 
         // ===== Elementos UI =====
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         const tagModo = document.getElementById('tagModo');
         const tagOnline = document.getElementById('tagOnline');
         const hudPontos = document.getElementById('hudPontos');
@@ -1111,8 +1067,102 @@
         let modoAtivo = cfg.modo;
         const modoCfg = () => MODOS_INFO[modoAtivo] || MODOS_INFO.classico;
 
-        // Opção do Host no Online: true = completa com bots até 10 | false = só players (PvP puro)
         let fillBots = true;
+
+        // Helper 100% compatível com qualquer Android WebView (sem depender de ctx.roundRect!)
+        function pathRoundRect(c2d, x, y, w, h, r) {
+            const rad = Math.min(r, w * 0.5, h * 0.5);
+            c2d.beginPath();
+            c2d.moveTo(x + rad, y);
+            c2d.lineTo(x + w - rad, y);
+            c2d.quadraticCurveTo(x + w, y, x + w, y + rad);
+            c2d.lineTo(x + w, y + h - rad);
+            c2d.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            c2d.lineTo(x + rad, y + h);
+            c2d.quadraticCurveTo(x, y + h, x, y + h - rad);
+            c2d.lineTo(x, y + rad);
+            c2d.quadraticCurveTo(x, y, x + rad, y);
+            c2d.closePath();
+        }
+
+        // ===== Pré-renderização da Arena em Canvas Offscreen (ganho enorme de FPS!) =====
+        const W = 390;
+        const H = 490;
+        canvas.width = W;
+        canvas.height = H;
+
+        const ARENA_RX = 540;
+        const ARENA_RY = 430;
+        const TOTAL_CARS = 10;
+
+        const ARENA_PAD = 44;
+        const arenaCanvas = document.createElement('canvas');
+        arenaCanvas.width = (ARENA_RX + ARENA_PAD) * 2;
+        arenaCanvas.height = (ARENA_RY + ARENA_PAD) * 2;
+        const arenaOffX = ARENA_RX + ARENA_PAD;
+        const arenaOffY = ARENA_RY + ARENA_PAD;
+
+        (function buildArenaCache() {
+            const actx = arenaCanvas.getContext('2d');
+            actx.fillStyle = '#15121c';
+            actx.fillRect(0, 0, arenaCanvas.width, arenaCanvas.height);
+
+            actx.save();
+            actx.translate(arenaOffX, arenaOffY);
+
+            actx.fillStyle = '#334155';
+            actx.beginPath();
+            actx.ellipse(0, 0, ARENA_RX + 28, ARENA_RY + 28, 0, 0, Math.PI * 2);
+            actx.fill();
+
+            actx.fillStyle = '#3a2d24';
+            actx.beginPath();
+            actx.ellipse(0, 0, ARENA_RX, ARENA_RY, 0, 0, Math.PI * 2);
+            actx.fill();
+
+            actx.fillStyle = '#2d2623';
+            actx.beginPath();
+            actx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
+            actx.fill();
+
+            actx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+            actx.lineWidth = 4;
+            actx.setLineDash([18, 18]);
+            actx.beginPath();
+            actx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
+            actx.stroke();
+            actx.setLineDash([]);
+
+            actx.strokeStyle = 'rgba(255, 37, 87, 0.35)';
+            actx.lineWidth = 5;
+            actx.beginPath();
+            actx.arc(0, 0, 82, 0, Math.PI * 2);
+            actx.stroke();
+
+            actx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            actx.font = '900 22px sans-serif';
+            actx.textAlign = 'center';
+            actx.textBaseline = 'middle';
+            actx.fillText('DERBY', 0, -10);
+            actx.font = '900 13px sans-serif';
+            actx.fillText("LUCY'S ARENA", 0, 12);
+
+            actx.strokeStyle = '#ff2557';
+            actx.lineWidth = 10;
+            actx.beginPath();
+            actx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
+            actx.stroke();
+
+            actx.strokeStyle = '#f8fafc';
+            actx.lineWidth = 4;
+            actx.setLineDash([22, 22]);
+            actx.beginPath();
+            actx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
+            actx.stroke();
+            actx.setLineDash([]);
+
+            actx.restore();
+        })();
 
         // ===== Áudio Arcade + Música Bassline =====
         let audioCtx = null;
@@ -1147,7 +1197,7 @@
         function playNoiseBoom(forte = false) {
             const ac = ensureAudio();
             if (!ac) return;
-            const dur = forte ? 0.36 : 0.16;
+            const dur = forte ? 0.34 : 0.14;
             const len = Math.floor(ac.sampleRate * dur);
             const buf = ac.createBuffer(1, len, ac.sampleRate);
             const data = buf.getChannelData(0);
@@ -1168,8 +1218,8 @@
         }
 
         const SFX = {
-            smash(forte = false) { playNoiseBoom(forte); playTone(forte ? 140 : 190, 45, forte ? 0.24 : 0.12, 'sawtooth', forte ? 0.11 : 0.06); },
-            turbo() { playTone(165, 580, 0.22, 'sawtooth', 0.085); },
+            smash(forte = false) { playNoiseBoom(forte); playTone(forte ? 140 : 190, 45, forte ? 0.22 : 0.11, 'sawtooth', forte ? 0.11 : 0.06); },
+            turbo() { playTone(165, 580, 0.2, 'sawtooth', 0.08); },
             pickup() {
                 playTone(460, 740, 0.07, 'sine', 0.08, 0);
                 playTone(740, 1080, 0.11, 'sine', 0.08, 0.06);
@@ -1239,21 +1289,13 @@
             atualizarMusicaBassline(false);
         }
 
-        // ===== Constantes da Arena =====
-        const W = 390;
-        const H = 490;
-        canvas.width = W;
-        canvas.height = H;
-
-        const ARENA_RX = 540;
-        const ARENA_RY = 430;
-        const TOTAL_CARS = 10;
-
         // ===== Estado do Jogo =====
         let state = 'menu'; // menu | lobby | countdown | playing | paused | gameover
         let countdownVal = 3;
         let countdownTimer = 0;
         let matchTime = 0;
+        let matchVersion = 1;
+        let knownMetaVersion = 0;
         let animClock = 0;
         let shakeTimer = 0;
 
@@ -1278,11 +1320,16 @@
         let keys = { left: false, right: false, turbo: false, rev: false };
         let remoteInputs = {};
 
-        // ===== Networking Online (MQTT over WSS — Host-Authoritative) =====
+        // Cache da HUD para evitar mexer no DOM 60x por segundo
+        let hudThrottle = 0;
+        const hudCache = { pts: '', vivos: '', kills: '', rec: '', hp: '', hpLow: false, turbo: '', btnOn: false, btnReady: false };
+
+        // ===== Networking Online (MQTT over WSS — Otimizado) =====
         let mqttClient = null;
         let netConnected = false;
         let lobbyPeers = new Map();
         let netSyncTimer = 0;
+        let metaSyncTimer = 0;
         let helloTimer = 0;
         let lastInputSent = '';
         let clientInputHeartbeat = 0;
@@ -1375,9 +1422,7 @@
             ovTitulo.textContent = 'Lobby da Arena';
             state = 'lobby';
 
-            if (!IS_HOST) {
-                seletorModos.classList.add('oculto');
-            }
+            if (!IS_HOST) seletorModos.classList.add('oculto');
 
             lobbyPeers.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro, lastSeen: Date.now() });
             atualizarListaLobbyUi();
@@ -1404,7 +1449,12 @@
 
             mqttClient.on('connect', () => {
                 netConnected = true;
-                mqttClient.subscribe(`${topicBase}/#`);
+                // Assina SOMENTE os tópicos necessários (corta 80% do tráfego inútil!)
+                if (IS_HOST) {
+                    mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/in`]);
+                } else {
+                    mqttClient.subscribe([`${topicBase}/lobby`, `${topicBase}/meta`, `${topicBase}/st`]);
+                }
                 enviarHelloOnline();
                 atualizarListaLobbyUi();
             });
@@ -1419,32 +1469,31 @@
                 let msg;
                 try { msg = JSON.parse(raw); } catch { return; }
 
-                if (topic.endsWith('/hello')) {
+                if (topic.endsWith('/hello') && IS_HOST) {
+                    if (msg.pid === MY_PID) return;
                     lobbyPeers.set(msg.pid, {
                         pid: msg.pid,
                         name: String(msg.name || `Piloto ${msg.pid + 1}`).slice(0, 16),
                         carro: CARROS[msg.carro] ? msg.carro : 'muscle',
                         lastSeen: Date.now()
                     });
-                    if (IS_HOST) {
-                        atualizarListaLobbyUi();
-                        publicarLobbyHost();
-                        if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
-                            lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
-                            lobbyAutoStartTimer = setTimeout(() => {
-                                lobbyAutoStartTimer = null;
-                                if (state === 'lobby') iniciarPartidaHost();
-                            }, 5000);
-                        }
+                    atualizarListaLobbyUi();
+                    publicarLobbyHost();
+                    if (state === 'playing' || state === 'countdown') {
+                        publicarMetaHost();
+                    } else if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
+                        lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
+                        lobbyAutoStartTimer = setTimeout(() => {
+                            lobbyAutoStartTimer = null;
+                            if (state === 'lobby') iniciarPartidaHost();
+                        }, 5000);
                     }
                 } else if (topic.endsWith('/lobby') && !IS_HOST) {
                     if (Array.isArray(msg.peers)) {
                         lobbyPeers.clear();
                         for (const p of msg.peers) lobbyPeers.set(p.pid, p);
                     }
-                    if (typeof msg.bots !== 'undefined') {
-                        fillBots = Boolean(msg.bots);
-                    }
+                    if (typeof msg.bots !== 'undefined') fillBots = Boolean(msg.bots);
                     if (msg.modo && MODOS_INFO[msg.modo]) {
                         cfg.modo = msg.modo;
                         modoAtivo = msg.modo;
@@ -1461,6 +1510,8 @@
                             lastSeen: Date.now()
                         };
                     }
+                } else if (topic.endsWith('/meta') && !IS_HOST) {
+                    aplicarMetaDoHost(msg);
                 } else if (topic.endsWith('/st') && !IS_HOST) {
                     aplicarSnapshotDoHost(msg);
                 }
@@ -1499,31 +1550,34 @@
             }));
         }
 
+        // Metadata estática da rodada (nomes, cores, carros) enviada no início e a cada 2.5s
+        function publicarMetaHost() {
+            if (!IS_ONLINE || !IS_HOST || !mqttClient || !netConnected) return;
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/meta`, JSON.stringify({
+                v: matchVersion,
+                md: modoAtivo,
+                c: cars.map((c) => [c.id, c.name, c.carroKey, c.color, c.isBot ? 1 : 0, Math.round(c.maxHp)])
+            }));
+        }
+
+        // Snapshot super compacto de posição/física (~60% menor = muito menos lag no 4G!)
         function publicarEstadoHost() {
             if (!IS_ONLINE || !IS_HOST || !mqttClient || !netConnected) return;
             const snap = {
+                v: matchVersion,
                 st: state,
                 cd: countdownVal,
-                md: modoAtivo,
-                mt: Math.round(matchTime),
                 cr: [Math.round(crown.x), Math.round(crown.y), crown.holderId],
                 c: cars.map((c) => [
                     c.id,
-                    c.name,
-                    c.carroKey,
-                    c.color,
-                    c.isBot ? 1 : 0,
                     Math.round(c.x),
                     Math.round(c.y),
                     +(c.angle.toFixed(2)),
                     Math.round(c.vx),
                     Math.round(c.vy),
                     Math.round(c.hp),
-                    Math.round(c.maxHp),
                     Math.round(c.turbo),
-                    c.turboActive ? 1 : 0,
-                    c.shield > 0 ? 1 : 0,
-                    c.alive ? 1 : 0,
+                    (c.alive ? 1 : 0) | (c.turboActive ? 2 : 0) | (c.shield > 0 ? 4 : 0),
                     Math.round(c.score),
                     c.kills,
                     c.place
@@ -1536,14 +1590,51 @@
             mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap));
         }
 
-        function aplicarSnapshotDoHost(msg) {
+        function aplicarMetaDoHost(msg) {
             if (msg.md && MODOS_INFO[msg.md]) {
                 modoAtivo = msg.md;
                 tagModo.textContent = MODOS_INFO[msg.md].tag;
             }
+            knownMetaVersion = msg.v || 1;
+            if (!Array.isArray(msg.c)) return;
+
+            const mapAtual = new Map(cars.map((c) => [c.id, c]));
+            for (const arr of msg.c) {
+                const [id, name, carroKey, color, isBot, maxHp] = arr;
+                const spec = CARROS[carroKey] || CARROS.muscle;
+                const existing = mapAtual.get(id);
+                if (existing) {
+                    existing.name = name;
+                    existing.carroKey = carroKey;
+                    existing.color = color;
+                    existing.isBot = Boolean(isBot);
+                    existing.maxHp = maxHp;
+                    existing.tipo = spec.tipo;
+                    existing.stripe = spec.stripe;
+                    existing.r = spec.tipo === 'truck' ? 20 : 17;
+                    existing.spd = spec.spd * modoCfg().spdMult;
+                    existing.turn = spec.turn;
+                } else {
+                    cars.push({
+                        id, name, carroKey, color, isBot: Boolean(isBot),
+                        x: 0, y: 0, tx: 0, ty: 0, angle: 0, tAngle: 0, vx: 0, vy: 0,
+                        r: spec.tipo === 'truck' ? 20 : 17,
+                        hp: maxHp, maxHp, spd: spec.spd * modoCfg().spdMult, turn: spec.turn,
+                        turbo: 45, turboActive: false, shield: 0, alive: true,
+                        score: 0, kills: 0, place: 0, tipo: spec.tipo, stripe: spec.stripe
+                    });
+                }
+            }
+        }
+
+        function aplicarSnapshotDoHost(msg) {
+            if (msg.v && msg.v !== knownMetaVersion) {
+                // Garante receber nomes/cores se entrou no meio da rodada
+                enviarHelloOnline();
+            }
+
             const prevState = state;
             countdownVal = msg.cd || 0;
-            matchTime = msg.mt || 0;
             if (Array.isArray(msg.cr)) {
                 crown.x = msg.cr[0]; crown.y = msg.cr[1]; crown.holderId = msg.cr[2];
             }
@@ -1552,36 +1643,51 @@
                 const mapAtual = new Map(cars.map((c) => [c.id, c]));
                 const novaLista = [];
                 for (const arr of msg.c) {
-                    const [id, name, carroKey, color, isBot, x, y, angle, vx, vy, hp, maxHp, turbo, turboActive, shield, alive, sc, kills, place] = arr;
+                    const [id, x, y, angle, vx, vy, hp, turbo, flags, sc, kills, place] = arr;
+                    const alive = Boolean(flags & 1);
+                    const turboActive = Boolean(flags & 2);
+                    const shield = (flags & 4) ? 1 : 0;
                     const ant = mapAtual.get(id);
-                    const spec = CARROS[carroKey] || CARROS.muscle;
 
                     if (ant) {
                         if (ant.hp - hp >= 6) {
-                            spawnParticles(x, y, '#fde047', 8, 120);
+                            spawnParticles(x, y, '#fde047', 6, 110);
                             if (id === MY_PID) { shakeTimer = 0.2; SFX.smash(false); navigator.vibrate?.(16); }
                         }
                         if (ant.alive && !alive) {
-                            spawnParticles(x, y, '#ff2557', 22, 180);
-                            spawnParticles(x, y, '#fde047', 16, 150);
+                            spawnParticles(x, y, '#ff2557', 18, 170);
+                            spawnParticles(x, y, '#fde047', 12, 140);
                             SFX.smash(true);
                             if (id === MY_PID) { shakeTimer = 0.35; navigator.vibrate?.([35, 35, 65]); }
                         }
                         ant.tx = x; ant.ty = y; ant.tAngle = angle;
-                        ant.vx = vx; ant.vy = vy;
-                        ant.hp = hp; ant.maxHp = maxHp;
-                        ant.turbo = turbo; ant.turboActive = Boolean(turboActive);
-                        ant.shield = shield ? 1 : 0;
-                        ant.alive = Boolean(alive);
+                        ant.srvVx = vx; ant.srvVy = vy;
+                        if (id !== MY_PID) {
+                            ant.vx = vx; ant.vy = vy;
+                        } else if (!alive || Math.hypot(x - ant.x, y - ant.y) > 95) {
+                            ant.x = x; ant.y = y; ant.angle = angle; ant.vx = vx; ant.vy = vy;
+                        }
+                        ant.hp = hp;
+                        ant.turbo = turbo; ant.turboActive = turboActive;
+                        ant.shield = shield;
+                        ant.alive = alive;
                         ant.score = sc; ant.kills = kills; ant.place = place;
                         novaLista.push(ant);
                     } else {
+                        const peer = lobbyPeers.get(id);
+                        const carroKey = peer?.carro || (id === MY_PID ? cfg.carro : 'muscle');
+                        const spec = CARROS[carroKey] || CARROS.muscle;
                         novaLista.push({
-                            id, name, carroKey, color, isBot: Boolean(isBot),
-                            x, y, tx: x, ty: y, angle, tAngle: angle, vx, vy,
+                            id,
+                            name: peer?.name || (id === MY_PID ? nomeJogador : `Bot_${BOT_NOMES[id % BOT_NOMES.length]}`),
+                            carroKey,
+                            color: carroKey === 'picape' ? '#f8fafc' : CAR_PALETTES[id % CAR_PALETTES.length],
+                            isBot: !peer && id !== MY_PID,
+                            x, y, tx: x, ty: y, angle, tAngle: angle, vx, vy, srvVx: vx, srvVy: vy,
                             r: spec.tipo === 'truck' ? 20 : 17,
-                            hp, maxHp, turbo, turboActive: Boolean(turboActive),
-                            shield: shield ? 1 : 0, alive: Boolean(alive),
+                            hp, maxHp: Math.max(hp, Math.round(spec.hp * modoCfg().hpMult)),
+                            spd: spec.spd * modoCfg().spdMult, turn: spec.turn,
+                            turbo, turboActive, shield, alive,
                             score: sc, kills, place, tipo: spec.tipo, stripe: spec.stripe
                         });
                     }
@@ -1589,15 +1695,9 @@
                 cars = novaLista;
             }
 
-            if (Array.isArray(msg.pk)) {
-                pickups = msg.pk.map(([x, y, type]) => ({ x, y, type, r: 15 }));
-            }
-            if (Array.isArray(msg.br)) {
-                barrels = msg.br.map(([x, y]) => ({ x, y, r: 15 }));
-            }
-            if (Array.isArray(msg.kf)) {
-                killFeed = msg.kf.map((text) => ({ text, life: 4 }));
-            }
+            if (Array.isArray(msg.pk)) pickups = msg.pk.map(([x, y, type]) => ({ x, y, type, r: 15 }));
+            if (Array.isArray(msg.br)) barrels = msg.br.map(([x, y]) => ({ x, y, r: 15 }));
+            if (Array.isArray(msg.kf)) killFeed = msg.kf.map((text) => ({ text, life: 4 }));
 
             if (msg.st === 'countdown' || msg.st === 'playing') {
                 if (prevState === 'lobby' || prevState === 'gameover') {
@@ -1630,7 +1730,7 @@
                 mostrarTelaFim(msg.wn || '');
             }
 
-            atualizarHud();
+            atualizarHud(true);
         }
 
         // ===== Criação da Arena e Carros (Host / Solo) =====
@@ -1642,20 +1742,20 @@
             }
         }
 
-        function spawnParticles(x, y, color, count = 10, speed = 150) {
+        function spawnParticles(x, y, color, count = 8, speed = 140) {
             if (cfg.leve) return;
             for (let i = 0; i < count; i++) {
-                if (particles.length > 110) break;
+                if (particles.length > 75) break;
                 const ang = Math.random() * Math.PI * 2;
                 const spd = 25 + Math.random() * speed;
                 particles.push({
                     x, y,
                     vx: Math.cos(ang) * spd,
                     vy: Math.sin(ang) * spd,
-                    size: 2.5 + Math.random() * 3.8,
+                    size: 2.5 + Math.random() * 3.4,
                     color,
-                    life: 0.35 + Math.random() * 0.35,
-                    maxLife: 0.7
+                    life: 0.32 + Math.random() * 0.3,
+                    maxLife: 0.62
                 });
             }
         }
@@ -1670,6 +1770,8 @@
                 clearTimeout(lobbyAutoStartTimer);
                 lobbyAutoStartTimer = null;
             }
+            matchVersion++;
+            knownMetaVersion = matchVersion;
             modoAtivo = cfg.modo;
             const mc = modoCfg();
 
@@ -1697,7 +1799,6 @@
                 peersMap.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro });
             }
 
-            // Decide se preenche com Bots até 10 ou joga PvP puro (Só Players)
             const usarBots = !IS_ONLINE || fillBots || peersMap.size < 2;
             const listaSlots = [];
 
@@ -1766,6 +1867,7 @@
 
             spawnPickupTimer = 3.0;
             spawnBarrelTimer = 5.0;
+            metaSyncTimer = 2.0;
 
             state = 'countdown';
             countdownVal = 3;
@@ -1780,9 +1882,10 @@
             btnPausa.textContent = '⏸ Pausar';
 
             aplicarConfig();
-            atualizarHud();
+            atualizarHud(true);
             SFX.beep(false);
             atualizarMusicaBassline(true);
+            publicarMetaHost();
             publicarEstadoHost();
         }
 
@@ -1807,7 +1910,7 @@
             });
         }
 
-        function eliminarCarro(alvo, motivo = 'DESTRUÍDO') {
+        function eliminarCarro(alvo) {
             if (!alvo.alive) return;
             const vivosAntes = cars.filter((c) => c.alive).length;
             alvo.alive = false;
@@ -1832,9 +1935,9 @@
             }
 
             addKillFeed(killer ? `💥 ${killer.name} destruiu ${alvo.name}!` : `💥 ${alvo.name} explodiu!`);
-            spawnParticles(alvo.x, alvo.y, '#ff2557', 24, 190);
-            spawnParticles(alvo.x, alvo.y, '#fde047', 18, 160);
-            shakeTimer = Math.max(shakeTimer, alvo.id === MY_PID ? 0.38 : 0.2);
+            spawnParticles(alvo.x, alvo.y, '#ff2557', 20, 180);
+            spawnParticles(alvo.x, alvo.y, '#fde047', 14, 150);
+            shakeTimer = Math.max(shakeTimer, alvo.id === MY_PID ? 0.35 : 0.18);
             SFX.smash(true);
             if (alvo.id === MY_PID) navigator.vibrate?.([35, 35, 70]);
 
@@ -1914,7 +2017,7 @@
             btnCopiarPlacar.style.display = myFinalScore > 0 ? 'inline-block' : 'none';
             btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
             overlayGame.classList.remove('oculto');
-            atualizarHud();
+            atualizarHud(true);
         }
 
         function alternarPausa(forcar = null) {
@@ -1940,31 +2043,108 @@
             atualizarMusicaBassline(false);
         }
 
-        function atualizarHud() {
+        // HUD com cache: zero reflow de DOM à toa!
+        function atualizarHud(forcar = false) {
             const me = getMyCar();
             const totalArena = cars.length > 0 ? cars.length : TOTAL_CARS;
             const vivos = cars.length > 0 ? cars.filter((c) => c.alive).length : totalArena;
-            hudVivos.textContent = `${vivos}/${totalArena}`;
-            hudRecorde.textContent = (recordes[modoAtivo] || 0).toLocaleString('pt-BR');
+
+            const sVivos = `${vivos}/${totalArena}`;
+            if (forcar || sVivos !== hudCache.vivos) { hudCache.vivos = sVivos; hudVivos.textContent = sVivos; }
+
+            const sRec = (recordes[modoAtivo] || 0).toLocaleString('pt-BR');
+            if (forcar || sRec !== hudCache.rec) { hudCache.rec = sRec; hudRecorde.textContent = sRec; }
 
             if (me) {
-                hudPontos.textContent = Math.floor(me.score).toLocaleString('pt-BR');
-                hudKills.textContent = `💥 ${me.kills}`;
-                const hpPct = Math.max(0, Math.min(100, Math.round((me.hp / me.maxHp) * 100)));
-                txtHp.textContent = `${hpPct}%`;
-                barHp.style.width = `${hpPct}%`;
-                barHp.classList.toggle('baixo', hpPct <= 35);
+                const sPts = Math.floor(me.score).toLocaleString('pt-BR');
+                if (forcar || sPts !== hudCache.pts) { hudCache.pts = sPts; hudPontos.textContent = sPts; }
+
+                const sKills = `💥 ${me.kills}`;
+                if (forcar || sKills !== hudCache.kills) { hudCache.kills = sKills; hudKills.textContent = sKills; }
+
+                const hpPct = Math.max(0, Math.min(100, Math.round((me.hp / (me.maxHp || 100)) * 100)));
+                const sHp = `${hpPct}%`;
+                if (forcar || sHp !== hudCache.hp) {
+                    hudCache.hp = sHp;
+                    txtHp.textContent = sHp;
+                    barHp.style.width = sHp;
+                }
+                const hpLow = hpPct <= 35;
+                if (forcar || hpLow !== hudCache.hpLow) {
+                    hudCache.hpLow = hpLow;
+                    barHp.classList.toggle('baixo', hpLow);
+                }
 
                 const tPct = Math.max(0, Math.min(100, Math.round(me.turbo)));
-                txtTurbo.textContent = `${tPct}%`;
-                barTurbo.style.width = `${tPct}%`;
+                const sTurbo = `${tPct}%`;
+                if (forcar || sTurbo !== hudCache.turbo) {
+                    hudCache.turbo = sTurbo;
+                    txtTurbo.textContent = sTurbo;
+                    barTurbo.style.width = sTurbo;
+                }
 
-                btnTurbo.classList.toggle('ativo-turbo', me.turboActive);
-                btnTurbo.classList.toggle('pronto', !me.turboActive && me.turbo >= 25 && me.alive);
+                const btnOn = Boolean(me.turboActive);
+                const btnReady = !btnOn && me.turbo >= 25 && me.alive;
+                if (forcar || btnOn !== hudCache.btnOn || btnReady !== hudCache.btnReady) {
+                    hudCache.btnOn = btnOn;
+                    hudCache.btnReady = btnReady;
+                    btnTurbo.classList.toggle('ativo-turbo', btnOn);
+                    btnTurbo.classList.toggle('pronto', btnReady);
+                }
             }
         }
 
-        // ===== IA dos Bots de Demolition Derby =====
+        // Física de direção compartilhada (usada no Host E na Predição Local do Cliente -> ZERO lag pra virar!)
+        function aplicarMovimentoCarro(c, inp, dt, deixarRastro) {
+            const steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+            const dirSign = inp.rev ? -1 : 1;
+            c.angle += steer * c.turn * dirSign * dt;
+
+            const fx = Math.cos(c.angle);
+            const fy = Math.sin(c.angle);
+            const targetSpd = inp.rev ? -135 : (c.spd * (c.turboActive ? 1.48 : 1.0));
+
+            const fwdVel = c.vx * fx + c.vy * fy;
+            const latVel = -c.vx * fy + c.vy * fx;
+
+            const nextFwd = fwdVel + (targetSpd - fwdVel) * Math.min(1, dt * 4.6);
+            const grip = steer !== 0 ? 2.5 : 4.2;
+            const nextLat = latVel * Math.exp(-grip * dt);
+
+            c.vx = fx * nextFwd - fy * nextLat;
+            c.vy = fy * nextFwd + fx * nextLat;
+
+            const px = c.x, py = c.y;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+
+            if (deixarRastro && !cfg.leve && Math.abs(nextLat) > 70 && skids.length < 70) {
+                skids.push({ x1: px, y1: py, x2: c.x, y2: c.y, life: 2.2 });
+            }
+
+            // Parede oval da arena (apenas rebate, ZERO dano!)
+            const rxEff = ARENA_RX - c.r;
+            const ryEff = ARENA_RY - c.r;
+            const dEll = Math.hypot(c.x / rxEff, c.y / ryEff);
+            if (dEll > 1) {
+                c.x /= dEll;
+                c.y /= dEll;
+                const gx = c.x / (rxEff * rxEff);
+                const gy = c.y / (ryEff * ryEff);
+                const glen = Math.hypot(gx, gy) || 1;
+                const normX = gx / glen;
+                const normY = gy / glen;
+                const vn = c.vx * normX + c.vy * normY;
+                if (vn > 0) {
+                    c.vx -= 1.48 * vn * normX;
+                    c.vy -= 1.48 * vn * normY;
+                    return { hitWall: vn, normX, normY };
+                }
+            }
+            return { hitWall: 0, normX: 0, normY: 0 };
+        }
+
+        // ===== IA dos Bots =====
         function calcularInputBot(bot, dt) {
             bot.aiTimer -= dt;
             let goalX = 0, goalY = 0;
@@ -2003,10 +2183,8 @@
                 }
             }
 
-            const borderRatio = Math.hypot(bot.x / ARENA_RX, bot.y / ARENA_RY);
-            if (borderRatio > 0.85) {
-                goalX = 0;
-                goalY = 0;
+            if (Math.hypot(bot.x / ARENA_RX, bot.y / ARENA_RY) > 0.85) {
+                goalX = 0; goalY = 0;
             }
 
             const desired = Math.atan2(goalY - bot.y, goalX - bot.x);
@@ -2014,11 +2192,10 @@
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
 
-            const aligned = Math.abs(diff) < 0.35;
             return {
                 l: diff < -0.1,
                 r: diff > 0.1,
-                t: wantTurbo && aligned,
+                t: wantTurbo && Math.abs(diff) < 0.35,
                 rev: false
             };
         }
@@ -2070,27 +2247,58 @@
                 return;
             }
 
+            // ===== MODO CLIENTE ONLINE (Predição Local Instantânea + Extrapolação Suave!) =====
             if (IS_ONLINE && !IS_HOST) {
-                clientInputHeartbeat -= dt;
-                if (clientInputHeartbeat <= 0) {
-                    clientInputHeartbeat = 0.22;
-                    enviarInputCliente(true);
+                if (state === 'playing') {
+                    clientInputHeartbeat -= dt;
+                    if (clientInputHeartbeat <= 0) {
+                        clientInputHeartbeat = 0.42;
+                        enviarInputCliente(true);
+                    }
                 }
 
                 for (const c of cars) {
-                    c.x += (c.tx - c.x) * Math.min(1, dt * 15);
-                    c.y += (c.ty - c.y) * Math.min(1, dt * 15);
-                    let da = c.tAngle - c.angle;
-                    while (da > Math.PI) da -= Math.PI * 2;
-                    while (da < -Math.PI) da += Math.PI * 2;
-                    c.angle += da * Math.min(1, dt * 16);
+                    // Extrapola a posição do servidor usando a velocidade atual
+                    c.tx += (c.srvVx || 0) * dt;
+                    c.ty += (c.srvVy || 0) * dt;
+
+                    if (c.id === MY_PID && c.alive && state === 'playing') {
+                        // Vira e acelera INSTANTANEAMENTE na tela do jogador!
+                        aplicarMovimentoCarro(c, { l: keys.left, r: keys.right, t: keys.turbo, rev: keys.rev }, dt, true);
+
+                        // Reconcilia suavemente com a posição autoritativa do Host
+                        const err = Math.hypot(c.tx - c.x, c.ty - c.y);
+                        if (err > 105) {
+                            c.x = c.tx; c.y = c.ty; c.angle = c.tAngle;
+                        } else {
+                            const pull = Math.min(1, dt * 6.5);
+                            c.x += (c.tx - c.x) * pull;
+                            c.y += (c.ty - c.y) * pull;
+                            let da = c.tAngle - c.angle;
+                            while (da > Math.PI) da -= Math.PI * 2;
+                            while (da < -Math.PI) da += Math.PI * 2;
+                            if (Math.abs(da) > 0.65) c.angle += da * Math.min(1, dt * 8);
+                        }
+                    } else {
+                        // Outros carros deslizam liso sem engasgar entre snapshots
+                        const lerp = Math.min(1, dt * 13);
+                        c.x += (c.tx - c.x) * lerp;
+                        c.y += (c.ty - c.y) * lerp;
+                        let da = c.tAngle - c.angle;
+                        while (da > Math.PI) da -= Math.PI * 2;
+                        while (da < -Math.PI) da += Math.PI * 2;
+                        c.angle += da * lerp;
+                    }
                 }
 
                 atualizarCamera(dt);
+                hudThrottle -= dt;
+                if (hudThrottle <= 0) { hudThrottle = 0.1; atualizarHud(); }
                 atualizarMusicaBassline(false);
                 return;
             }
 
+            // ===== MODO HOST / SOLO =====
             if (state === 'countdown') {
                 countdownTimer -= dt;
                 if (countdownTimer <= 0) {
@@ -2126,7 +2334,7 @@
                 }
             }
 
-            // 1) Atualiza movimento de cada carro
+            // 1) Movimento dos carros
             for (const c of cars) {
                 if (!c.alive) {
                     c.vx *= 0.9; c.vy *= 0.9;
@@ -2158,27 +2366,11 @@
                     c.turbo = Math.min(100, c.turbo + (modoAtivo === 'turbo' ? 16 : 9) * dt);
                 }
 
-                const steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
-                const dirSign = inp.rev ? -1 : 1;
-                c.angle += steer * c.turn * dirSign * dt;
-
-                const fx = Math.cos(c.angle);
-                const fy = Math.sin(c.angle);
-                const targetSpd = inp.rev ? -135 : (c.spd * (c.turboActive ? 1.48 : 1.0));
-
-                const fwdVel = c.vx * fx + c.vy * fy;
-                const latVel = -c.vx * fy + c.vy * fx;
-
-                const nextFwd = fwdVel + (targetSpd - fwdVel) * Math.min(1, dt * 4.6);
-                const grip = steer !== 0 ? 2.5 : 4.2;
-                const nextLat = latVel * Math.exp(-grip * dt);
-
-                c.vx = fx * nextFwd - fy * nextLat;
-                c.vy = fy * nextFwd + fx * nextLat;
-
-                const px = c.x, py = c.y;
-                c.x += c.vx * dt;
-                c.y += c.vy * dt;
+                const wallRes = aplicarMovimentoCarro(c, inp, dt, true);
+                if (wallRes.hitWall > 175) {
+                    spawnParticles(c.x + wallRes.normX * c.r, c.y + wallRes.normY * c.r, '#fde047', 4, 85);
+                    if (c.id === MY_PID) { shakeTimer = Math.max(shakeTimer, 0.1); SFX.smash(false); }
+                }
 
                 c.score += 12 * mc.ptsMult * dt;
                 if (mc.crown && crown.holderId === c.id) {
@@ -2187,43 +2379,14 @@
                     crown.y = c.y;
                 }
 
-                if (Math.abs(nextLat) > 65 && skids.length < (cfg.leve ? 40 : 120)) {
-                    skids.push({ x1: px, y1: py, x2: c.x, y2: c.y, life: 2.8 });
-                }
-                if (!cfg.leve && c.hp < c.maxHp * 0.5 && Math.random() < 0.25) {
+                if (!cfg.leve && c.hp < c.maxHp * 0.5 && Math.random() < 0.18) {
                     particles.push({
-                        x: c.x + fx * 10, y: c.y + fy * 10,
+                        x: c.x + Math.cos(c.angle) * 10, y: c.y + Math.sin(c.angle) * 10,
                         vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30,
-                        size: 3 + Math.random() * 3,
-                        color: c.hp < c.maxHp * 0.28 ? '#f97316' : 'rgba(148,163,184,0.65)',
-                        life: 0.32, maxLife: 0.32
+                        size: 3 + Math.random() * 2.5,
+                        color: c.hp < c.maxHp * 0.28 ? '#f97316' : 'rgba(148,163,184,0.6)',
+                        life: 0.3, maxLife: 0.3
                     });
-                }
-
-                // Colisão com a parede oval da arena (apenas rebate, ZERO dano!)
-                const rxEff = ARENA_RX - c.r;
-                const ryEff = ARENA_RY - c.r;
-                const nx = c.x / rxEff;
-                const ny = c.y / ryEff;
-                const dEll = Math.hypot(nx, ny);
-                if (dEll > 1) {
-                    c.x /= dEll;
-                    c.y /= dEll;
-                    const gx = c.x / (rxEff * rxEff);
-                    const gy = c.y / (ryEff * ryEff);
-                    const glen = Math.hypot(gx, gy) || 1;
-                    const normX = gx / glen;
-                    const normY = gy / glen;
-                    const vn = c.vx * normX + c.vy * normY;
-                    if (vn > 0) {
-                        c.vx -= 1.48 * vn * normX;
-                        c.vy -= 1.48 * vn * normY;
-
-                        if (vn > 175) {
-                            spawnParticles(c.x + normX * c.r, c.y + normY * c.r, '#fde047', 5, 90);
-                            if (c.id === MY_PID) { shakeTimer = Math.max(shakeTimer, 0.11); SFX.smash(false); }
-                        }
-                    }
                 }
             }
 
@@ -2312,9 +2475,7 @@
                                     }
                                 }
 
-                                const midX = (a.x + b.x) / 2;
-                                const midY = (a.y + b.y) / 2;
-                                spawnParticles(midX, midY, '#fde047', 9, 140);
+                                spawnParticles((a.x + b.x) / 2, (a.y + b.y) / 2, '#fde047', 7, 130);
                                 if (a.id === MY_PID || b.id === MY_PID) {
                                     shakeTimer = Math.max(shakeTimer, closing > 190 ? 0.24 : 0.13);
                                     SFX.smash(closing > 210);
@@ -2338,23 +2499,20 @@
                 }
             }
 
-            // 3) Barris TNT Explosivos
+            // 3) Barris TNT
             for (let i = barrels.length - 1; i >= 0; i--) {
                 const br = barrels[i];
                 let explodiu = false;
                 for (const c of cars) {
                     if (!c.alive) continue;
-                    if (Math.hypot(c.x - br.x, c.y - br.y) < c.r + br.r) {
-                        explodiu = true;
-                        break;
-                    }
+                    if (Math.hypot(c.x - br.x, c.y - br.y) < c.r + br.r) { explodiu = true; break; }
                 }
                 if (explodiu) {
                     barrels.splice(i, 1);
                     SFX.smash(true);
-                    shakeTimer = 0.3;
-                    spawnParticles(br.x, br.y, '#ff2557', 24, 210);
-                    spawnParticles(br.x, br.y, '#fde047', 20, 180);
+                    shakeTimer = 0.28;
+                    spawnParticles(br.x, br.y, '#ff2557', 18, 200);
+                    spawnParticles(br.x, br.y, '#fde047', 14, 170);
                     popups.push({ text: '💣 BOOM!', x: br.x, y: br.y - 12, life: 0.9, color: '#facc15' });
 
                     for (const c of cars) {
@@ -2367,7 +2525,7 @@
                             c.vy += Math.sin(ang) * 320 * f;
                             if (c.shield <= 0) {
                                 c.hp -= Math.round(26 * f * mc.dmgMult);
-                                if (c.hp <= 0) eliminarCarro(c, 'TNT');
+                                if (c.hp <= 0) eliminarCarro(c);
                             }
                         }
                     }
@@ -2412,14 +2570,22 @@
             }
 
             atualizarCamera(dt);
-            atualizarHud();
+
+            hudThrottle -= dt;
+            if (hudThrottle <= 0) { hudThrottle = 0.1; atualizarHud(); }
             atualizarMusicaBassline(false);
 
+            // Sincronização leve a ~15 Hz (equilíbrio perfeito entre 4G e fluidez)
             if (IS_ONLINE && IS_HOST) {
                 netSyncTimer -= dt;
                 if (netSyncTimer <= 0) {
-                    netSyncTimer = 0.055;
+                    netSyncTimer = 0.066;
                     publicarEstadoHost();
+                }
+                metaSyncTimer -= dt;
+                if (metaSyncTimer <= 0) {
+                    metaSyncTimer = 2.5;
+                    publicarMetaHost();
                 }
             }
         }
@@ -2430,81 +2596,20 @@
                 alvo = cars.find((c) => c.alive) || alvo;
             }
             if (!alvo) return;
-            const lookX = alvo.x + (alvo.vx || 0) * 0.16;
-            const lookY = alvo.y + (alvo.vy || 0) * 0.16;
-            cam.x += (lookX - cam.x) * Math.min(1, dt * 6.5);
-            cam.y += (lookY - cam.y) * Math.min(1, dt * 6.5);
+            const lookX = alvo.x + (alvo.vx || 0) * 0.15;
+            const lookY = alvo.y + (alvo.vy || 0) * 0.15;
+            cam.x += (lookX - cam.x) * Math.min(1, dt * 7);
+            cam.y += (lookY - cam.y) * Math.min(1, dt * 7);
         }
 
-        // ===== Renderização da Arena =====
-        function drawArena() {
-            ctx.fillStyle = '#15121c';
-            ctx.fillRect(cam.x - W, cam.y - H, W * 2, H * 2);
-
-            ctx.fillStyle = '#334155';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, ARENA_RX + 28, ARENA_RY + 28, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#3a2d24';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, ARENA_RX, ARENA_RY, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#2d2623';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([18, 18]);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            ctx.strokeStyle = 'rgba(255, 37, 87, 0.35)';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.arc(0, 0, 82, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-            ctx.font = '900 22px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText("DERBY", 0, -10);
-            ctx.font = '900 13px sans-serif';
-            ctx.fillText("LUCY'S ARENA", 0, 12);
-
-            ctx.strokeStyle = '#ff2557';
-            ctx.lineWidth = 10;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#f8fafc';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([22, 22]);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            ctx.lineWidth = 4;
-            for (const s of skids) {
-                ctx.strokeStyle = `rgba(12, 10, 10, ${Math.min(0.45, s.life * 0.2)})`;
-                ctx.beginPath();
-                ctx.moveTo(s.x1, s.y1);
-                ctx.lineTo(s.x2, s.y2);
-                ctx.stroke();
-            }
-        }
-
+        // ===== Renderização Ultra-Rápida e 100% Compatível =====
         function drawDerbyCar(c) {
+            // Culling simples: não desenha carros muito fora da tela
+            if (Math.abs(c.x - cam.x) > W * 0.72 || Math.abs(c.y - cam.y) > H * 0.72) return;
+
             const len = c.tipo === 'truck' ? 42 : (c.tipo === 'picape' ? 40 : 36);
             const wid = c.tipo === 'truck' ? 24 : 21;
+            const rad = c.tipo === 'truck' ? 4 : 7;
 
             ctx.save();
             ctx.translate(c.x, c.y);
@@ -2512,8 +2617,7 @@
 
             if (!c.alive) {
                 ctx.fillStyle = '#18181b';
-                ctx.beginPath();
-                ctx.roundRect(-len / 2, -wid / 2, len, wid, 5);
+                pathRoundRect(ctx, -len / 2, -wid / 2, len, wid, 5);
                 ctx.fill();
                 ctx.strokeStyle = '#ea580c';
                 ctx.lineWidth = 1.5;
@@ -2524,14 +2628,14 @@
 
             if (c.tipo === 'picape' && !cfg.leve) {
                 const forte = c.turboActive;
-                const qtd = forte ? 3 : 1;
+                const qtd = forte ? 2 : 1;
                 for (let k = 0; k < qtd; k++) {
-                    const prog = ((animClock * (forte ? 2.5 : 1.3) + k / qtd) % 1);
-                    const rad = 16 + prog * (forte ? 40 : 22);
-                    ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - prog) * (forte ? 0.72 : 0.32)})`;
-                    ctx.lineWidth = forte ? 2.4 : 1.4;
+                    const prog = ((animClock * (forte ? 2.4 : 1.3) + k / qtd) % 1);
+                    const rWave = 16 + prog * (forte ? 36 : 20);
+                    ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - prog) * (forte ? 0.65 : 0.3)})`;
+                    ctx.lineWidth = forte ? 2.2 : 1.4;
                     ctx.beginPath();
-                    ctx.arc(-6, 0, rad, 0, Math.PI * 2);
+                    ctx.arc(-6, 0, rWave, 0, Math.PI * 2);
                     ctx.stroke();
                 }
             }
@@ -2553,24 +2657,28 @@
                 ctx.fill();
             }
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
-            ctx.beginPath();
-            ctx.roundRect(-len / 2 + 3, -wid / 2 + 4, len, wid, 6);
-            ctx.fill();
+            // Sombra
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.fillRect(-len / 2 + 3, -wid / 2 + 4, len, wid);
 
+            // Rodas
             ctx.fillStyle = '#09090b';
             ctx.fillRect(len / 2 - 11, -wid / 2 - 2.5, 9, 3.5);
             ctx.fillRect(len / 2 - 11,  wid / 2 - 1,   9, 3.5);
             ctx.fillRect(-len / 2 + 4, -wid / 2 - 2.5, 9, 3.5);
             ctx.fillRect(-len / 2 + 4,  wid / 2 - 1,   9, 3.5);
 
+            // Para-choque dianteiro (+X)
             ctx.fillStyle = '#cbd5e1';
             ctx.fillRect(len / 2 - 1, -wid / 2 + 1, 4, wid - 2);
 
-            ctx.fillStyle = c.color;
-            ctx.beginPath();
-            ctx.roundRect(-len / 2, -wid / 2, len, wid, c.tipo === 'truck' ? 4 : 7);
+            // Carroceria (100% compatível, sem ctx.roundRect nativo!)
+            ctx.fillStyle = c.color || '#ff2557';
+            pathRoundRect(ctx, -len / 2, -wid / 2, len, wid, rad);
             ctx.fill();
+            ctx.strokeStyle = c.id === MY_PID ? '#fde047' : 'rgba(9, 9, 11, 0.85)';
+            ctx.lineWidth = c.id === MY_PID ? 1.8 : 1.1;
+            ctx.stroke();
 
             if (c.tipo === 'picape') {
                 ctx.fillStyle = '#22d3ee';
@@ -2581,31 +2689,24 @@
                 ctx.fillStyle = '#090d16';
                 ctx.fillRect(-len / 2 + 2.5, -wid / 2 + 3, len * 0.54, wid - 6);
                 const beat = Math.abs(Math.sin(animClock * (c.turboActive ? 22 : 12)));
+                ctx.fillStyle = '#22d3ee';
                 for (const [sx, sy, sr] of [[-len/2+6.5,-4.2,2.3],[-len/2+6.5,4.2,2.3],[-len/2+12.8,0,3.3],[-len/2+18.6,-4.2,2.3],[-len/2+18.6,4.2,2.3]]) {
-                    ctx.fillStyle = '#22d3ee';
-                    ctx.beginPath(); ctx.arc(sx, sy, sr + beat * 0.6, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(sx, sy, sr + beat * 0.55, 0, Math.PI * 2); ctx.fill();
                 }
             } else {
-                ctx.fillStyle = c.stripe;
+                ctx.fillStyle = c.stripe || '#fde047';
                 ctx.fillRect(-len / 2 + 2, -2.5, len - 4, 5);
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(3, -wid / 2 + 3.5, 7, wid - 7);
                 ctx.fillRect(-len / 2 + 6, -wid / 2 + 4, 5, wid - 8);
             }
 
-            if (c.id === MY_PID) {
-                ctx.strokeStyle = '#fde047';
-                ctx.lineWidth = 1.6;
-                ctx.beginPath();
-                ctx.roundRect(-len / 2 - 1, -wid / 2 - 1, len + 2, wid + 2, 7);
-                ctx.stroke();
-            }
-
             ctx.restore();
 
-            const hpPct = Math.max(0, Math.min(1, c.hp / c.maxHp));
+            // Barra de vida + Nick
+            const hpPct = Math.max(0, Math.min(1, c.hp / (c.maxHp || 100)));
             const bw = 34;
-            ctx.fillStyle = 'rgba(9, 7, 15, 0.78)';
+            ctx.fillStyle = 'rgba(9, 7, 15, 0.8)';
             ctx.fillRect(c.x - bw / 2, c.y - 28, bw, 5);
             ctx.fillStyle = hpPct > 0.5 ? '#4ade80' : (hpPct > 0.25 ? '#facc15' : '#ff2557');
             ctx.fillRect(c.x - bw / 2 + 1, c.y - 27, (bw - 2) * hpPct, 3);
@@ -2619,29 +2720,43 @@
         }
 
         function render() {
-            ctx.save();
             ctx.fillStyle = '#15121c';
             ctx.fillRect(0, 0, W, H);
 
             let shx = 0, shy = 0;
             if (shakeTimer > 0 && !cfg.leve) {
-                const mag = shakeTimer * 22;
+                const mag = shakeTimer * 20;
                 shx = (Math.random() - 0.5) * mag;
                 shy = (Math.random() - 0.5) * mag;
             }
 
             ctx.save();
-            ctx.translate(W / 2 - cam.x + shx, H / 2 - cam.y + shy);
+            ctx.translate(Math.round(W / 2 - cam.x + shx), Math.round(H / 2 - cam.y + shy));
 
-            drawArena();
+            // 1 único drawImage para toda a arena (muito mais rápido no Android WebView!)
+            ctx.drawImage(arenaCanvas, -arenaOffX, -arenaOffY);
 
+            // Marcas de pneu
+            if (skids.length > 0) {
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(12, 10, 10, 0.32)';
+                ctx.beginPath();
+                for (let i = 0; i < skids.length; i++) {
+                    const s = skids[i];
+                    ctx.moveTo(s.x1, s.y1);
+                    ctx.lineTo(s.x2, s.y2);
+                }
+                ctx.stroke();
+            }
+
+            // Barris TNT
             for (const b of barrels) {
                 ctx.fillStyle = '#dc2626';
                 ctx.beginPath();
                 ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#fde047';
-                ctx.lineWidth = 2.5;
+                ctx.lineWidth = 2.2;
                 ctx.stroke();
                 ctx.fillStyle = '#fde047';
                 ctx.font = '900 9px sans-serif';
@@ -2650,6 +2765,7 @@
                 ctx.fillText('TNT', b.x, b.y + 0.5);
             }
 
+            // Pickups
             for (const pk of pickups) {
                 const bob = Math.sin(animClock * 7 + pk.x) * 2.5;
                 const bg = pk.type === 'repair' ? '#16a34a' : (pk.type === 'shield' ? '#d97706' : '#0284c7');
@@ -2679,25 +2795,29 @@
                 ctx.fillText('👑', crown.x, crown.y + bob);
             }
 
-            for (const c of cars) if (!c.alive) drawDerbyCar(c);
-            for (const c of cars) if (c.alive) drawDerbyCar(c);
+            for (let i = 0; i < cars.length; i++) if (!cars[i].alive) drawDerbyCar(cars[i]);
+            for (let i = 0; i < cars.length; i++) if (cars[i].alive) drawDerbyCar(cars[i]);
 
-            for (const p of particles) {
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
                 ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
                 ctx.fillStyle = p.color;
                 ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
             }
             ctx.globalAlpha = 1;
 
-            ctx.font = '900 12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            for (const pop of popups) {
-                ctx.globalAlpha = Math.max(0, Math.min(1, pop.life));
-                ctx.fillStyle = pop.color;
-                ctx.fillText(pop.text, pop.x, pop.y);
+            if (popups.length > 0) {
+                ctx.font = '900 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (let i = 0; i < popups.length; i++) {
+                    const pop = popups[i];
+                    ctx.globalAlpha = Math.max(0, Math.min(1, pop.life));
+                    ctx.fillStyle = pop.color;
+                    ctx.fillText(pop.text, pop.x, pop.y);
+                }
+                ctx.globalAlpha = 1;
             }
-            ctx.globalAlpha = 1;
 
             ctx.restore();
 
@@ -2713,25 +2833,26 @@
                 ctx.lineWidth = 1.4;
                 ctx.stroke();
 
-                for (const c of cars) {
+                for (let i = 0; i < cars.length; i++) {
+                    const c = cars[i];
                     if (!c.alive) continue;
                     const mx = rx + (c.x / ARENA_RX) * (rSize - 5);
                     const my = ry + (c.y / ARENA_RY) * (rSize * 0.8 - 4);
                     ctx.fillStyle = c.id === MY_PID ? '#fde047' : (c.isBot ? '#ff2557' : '#22d3ee');
-                    ctx.beginPath();
-                    ctx.arc(mx, my, c.id === MY_PID ? 3.2 : 2.3, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.fillRect(mx - 2, my - 2, c.id === MY_PID ? 5 : 4, c.id === MY_PID ? 5 : 4);
                 }
 
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'top';
-                ctx.font = '800 10px sans-serif';
-                killFeed.forEach((kf, idx) => {
-                    ctx.fillStyle = 'rgba(8, 6, 14, 0.68)';
-                    ctx.fillRect(8, 8 + idx * 17, 196, 15);
-                    ctx.fillStyle = '#fde047';
-                    ctx.fillText(kf.text, 12, 11 + idx * 17);
-                });
+                if (killFeed.length > 0) {
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.font = '800 10px sans-serif';
+                    for (let idx = 0; idx < killFeed.length; idx++) {
+                        ctx.fillStyle = 'rgba(8, 6, 14, 0.68)';
+                        ctx.fillRect(8, 8 + idx * 17, 196, 15);
+                        ctx.fillStyle = '#fde047';
+                        ctx.fillText(killFeed[idx].text, 12, 11 + idx * 17);
+                    }
+                }
             }
 
             if (state === 'countdown') {
@@ -2748,8 +2869,6 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText(String(countdownVal), W / 2, H / 2 + 2);
             }
-
-            ctx.restore();
         }
 
         // ===== Loop Principal =====
@@ -2846,7 +2965,6 @@
             });
         });
 
-        // Alternar Com Bots vs Só Players (apenas Host no modo Online)
         [btnOptComBots, btnOptSoPlayers].forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (!IS_ONLINE || !IS_HOST) return;
@@ -2958,7 +3076,7 @@
         if (IS_ONLINE) {
             conectarSalaOnline();
         }
-        atualizarHud();
+        atualizarHud(true);
         requestAnimationFrame(mainLoop);
     </script>
     <script src="rank.js?v=2"></script>
