@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Arcade • Demolition Derby</title>
+    <style>
+        :root {
+            --bg-deep: #07060a;
+            --bg-panel: rgba(20, 13, 24, 0.92);
+            --bg-modal: #140d18;
+            --accent: #ff2557;
+            --accent-dark: #9f1239;
+            --accent-soft: #ff8aa5;
+            --accent-rgb: 255, 37, 87;
+            --accent-2: #f5b942;
+            --accent-2-soft: #fde047;
+            --accent-2-rgb: 245, 185, 66;
+            --ink: #fff5f7;
+            --muted: #a194a8;
+            --border: rgba(255, 255, 255, 0.11);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(var(--accent-rgb), 0.26), transparent 56%),
+                radial-gradient(circle at 85% 95%, rgba(var(--accent-2-rgb), 0.14), transparent 48%),
+                var(--bg-deep);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+        }
+
+        body.modo-rgb { background: var(--bg-deep); }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 26px 26px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body.modo-leve { background: var(--bg-deep); }
+        body.modo-leve::before { display: none; }
+        body.modo-leve .bg-rgb-layer { display: none !important; }
+        body.modo-leve .barra-marca,
+        body.modo-leve .hud-box,
+        body.modo-leve .tela-shell,
+        body.modo-leve .btn-mover,
+        body.modo-leve .btn-flut {
+            box-shadow: none !important;
+        }
+
+        .bg-rgb-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            display: none;
+            overflow: hidden;
+        }
+        body.modo-rgb .bg-rgb-layer { display: block; }
+        .rgb-glow { position: absolute; inset: 0; will-change: opacity; }
+        .rgb-glow.g1 {
+            background: radial-gradient(circle at 25% 15%, rgba(255, 37, 87, 0.34), transparent 55%),
+                        radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.24), transparent 52%);
+            animation: rgbFadeA 9s ease-in-out infinite;
+        }
+        .rgb-glow.g2 {
+            background: radial-gradient(circle at 75% 15%, rgba(34, 211, 238, 0.34), transparent 55%),
+                        radial-gradient(circle at 20% 85%, rgba(192, 132, 252, 0.26), transparent 52%);
+            animation: rgbFadeB 9s ease-in-out infinite;
+        }
+        .rgb-glow.g3 {
+            background: radial-gradient(circle at 50% 10%, rgba(192, 132, 252, 0.34), transparent 55%),
+                        radial-gradient(circle at 50% 90%, rgba(74, 222, 128, 0.24), transparent 52%);
+            animation: rgbFadeC 9s ease-in-out infinite;
+        }
+        @keyframes rgbFadeA { 0%, 100% { opacity: 1; } 33%, 66% { opacity: 0; } }
+        @keyframes rgbFadeB { 0%, 66%, 100% { opacity: 0; } 33% { opacity: 1; } }
+        @keyframes rgbFadeC { 0%, 33%, 100% { opacity: 0; } 66% { opacity: 1; } }
+
+        .app {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 460px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 10px 10px;
+            gap: 6px;
+        }
+
+        body.modo-cheio .app { padding: 6px 8px 8px; gap: 5px; }
+
+        .barra-marca {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-panel);
+            border: 1px solid rgba(var(--accent-rgb), 0.32);
+            border-left: 3px solid var(--accent);
+            padding: 6px 10px;
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            flex-shrink: 0;
+        }
+        body.modo-cheio .barra-marca { display: none; }
+
+        .flutuante-cheio {
+            position: fixed;
+            top: 8px;
+            right: 8px;
+            z-index: 30;
+            display: none;
+            gap: 6px;
+        }
+        body.modo-cheio .flutuante-cheio { display: flex; }
+
+        .btn-flut {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(14, 10, 20, 0.86);
+            border: 1px solid rgba(var(--accent-rgb), 0.55);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+        }
+        .btn-flut:active { transform: scale(0.92); }
+
+        .marca-esq { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .emblema {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(var(--accent-2-rgb), 0.55);
+            clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .titulo-wrap { display: flex; flex-direction: column; min-width: 0; }
+        .titulo-linha { display: flex; align-items: center; gap: 5px; }
+        .titulo { font-size: 0.84rem; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+
+        .tag-modo {
+            font-size: 0.5rem;
+            font-weight: 900;
+            color: #14090d;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent-2-soft));
+            padding: 2px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .tag-online {
+            font-size: 0.5rem;
+            font-weight: 900;
+            color: #052e16;
+            background: #4ade80;
+            padding: 2px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            display: none;
+        }
+        .tag-online.visivel { display: inline-block; }
+
+        .subtitulo {
+            font-size: 0.63rem;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+        .subtitulo strong { color: var(--accent-soft); }
+
+        .acoes-topo { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+        .btn-icone {
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 900;
+        }
+        .btn-icone:active { transform: scale(0.92); border-color: var(--accent); background: rgba(var(--accent-rgb), 0.2); }
+        .btn-icone.ativo { border-color: var(--accent-2); color: var(--accent-2-soft); background: rgba(var(--accent-2-rgb), 0.16); }
+
+        .hud-strip {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr 0.8fr 0.85fr;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .hud-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+        }
+        .hud-box span { font-size: 0.5rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 800; }
+        .hud-box strong { font-size: 0.82rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 1px; }
+        .hud-box.destaque strong { color: var(--accent-2-soft); }
+
+        .medidores {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .med-item {
+            background: rgba(12, 9, 18, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 4px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .med-topo {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.58rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #e2d9e8;
+            font-variant-numeric: tabular-nums;
+        }
+        .med-barra {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        .med-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 999px;
+            transition: width 0.08s linear;
+        }
+        .fill-hp { background: linear-gradient(90deg, #ef4444, #f59e0b 45%, #4ade80); }
+        .fill-hp.baixo { background: #ef4444; }
+        .fill-turbo { background: linear-gradient(90deg, #0ea5e9, #38bdf8, #fde047); }
+
+        .tela-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tela-shell {
+            position: relative;
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            aspect-ratio: 390 / 490;
+            padding: 5px;
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.36), rgba(10, 9, 16, 0.96) 38%, rgba(var(--accent-2-rgb), 0.26));
+            border-radius: 14px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+        }
+
+        .canto { position: absolute; width: 14px; height: 14px; pointer-events: none; z-index: 9; }
+        .canto.tl { top: -1px; left: -1px; border-top: 2.5px solid var(--accent); border-left: 2.5px solid var(--accent); border-top-left-radius: 6px; }
+        .canto.tr { top: -1px; right: -1px; border-top: 2.5px solid var(--accent-2); border-right: 2.5px solid var(--accent-2); border-top-right-radius: 6px; }
+        .canto.bl { bottom: -1px; left: -1px; border-bottom: 2.5px solid var(--accent-2); border-left: 2.5px solid var(--accent-2); border-bottom-left-radius: 6px; }
+        .canto.br { bottom: -1px; right: -1px; border-bottom: 2.5px solid var(--accent); border-right: 2.5px solid var(--accent); border-bottom-right-radius: 6px; }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 9px;
+            background: #2b231e;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            touch-action: none;
+        }
+
+        /* Banner Espectador (Online quando morre antes do fim) */
+        .banner-spec {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 26px);
+            background: rgba(12, 9, 20, 0.9);
+            border: 1.5px solid #ff2557;
+            border-radius: 10px;
+            padding: 6px 10px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 10;
+        }
+        .banner-spec.visivel { display: flex; }
+        .banner-spec span { font-size: 0.66rem; font-weight: 900; color: #ff8aa5; }
+        .banner-spec button {
+            background: rgba(250, 204, 21, 0.2);
+            border: 1px solid #fde047;
+            color: #fde047;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .overlay-game {
+            position: absolute;
+            inset: 5px;
+            border-radius: 9px;
+            background: rgba(8, 6, 12, 0.94);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            padding: 11px 10px;
+            gap: 6px;
+            z-index: 12;
+            overflow-y: auto;
+            transition: opacity 0.18s ease;
+        }
+        .overlay-game > :first-child { margin-top: auto; }
+        .overlay-game > :last-child { margin-bottom: auto; }
+        .overlay-game.oculto { opacity: 0; pointer-events: none; }
+
+        .ov-badge {
+            font-size: 0.54rem;
+            font-weight: 900;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            color: var(--accent-2);
+            background: rgba(var(--accent-2-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-2-rgb), 0.35);
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .overlay-game h2 {
+            font-size: 1.08rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--ink);
+            flex-shrink: 0;
+        }
+
+        .ov-resumo {
+            display: none;
+            width: 100%;
+            max-width: 268px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .ov-resumo.visivel { display: grid; }
+
+        .ov-mini {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 4px 3px;
+        }
+        .ov-mini span { display: block; font-size: 0.5rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+        .ov-mini strong { font-size: 0.84rem; font-weight: 900; color: var(--accent-2); }
+
+        /* Painel do Lobby Online */
+        .lobby-box {
+            display: none;
+            width: 100%;
+            max-width: 282px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(34, 211, 238, 0.45);
+            border-radius: 10px;
+            padding: 8px 9px;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .lobby-box.visivel { display: flex; }
+        .lobby-status {
+            font-size: 0.66rem;
+            font-weight: 900;
+            color: #67e8f9;
+        }
+        .lobby-lista {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+        .pill-player {
+            font-size: 0.6rem;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.16);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            color: #e0f2fe;
+        }
+        .pill-player.host {
+            background: rgba(250, 204, 21, 0.18);
+            border-color: #fde047;
+            color: #fde047;
+        }
+        .lobby-nota {
+            font-size: 0.6rem;
+            color: var(--muted);
+        }
+
+        .seletor-modos {
+            width: 100%;
+            max-width: 286px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .seletor-modos.oculto { display: none; }
+
+        .modos-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-modo {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            border-radius: 6px;
+            padding: 4px 7px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-modo.ativo {
+            background: rgba(var(--accent-rgb), 0.24);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .modo-desc {
+            font-size: 0.63rem;
+            color: #cbd5e1;
+            line-height: 1.28;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 5px 8px;
+        }
+
+        .ov-botoes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .btn-jogar {
+            width: 100%;
+            max-width: 234px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 9px 14px;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            cursor: pointer;
+        }
+        .btn-jogar:active { transform: scale(0.96); }
+        .btn-jogar:disabled { opacity: 0.55; cursor: default; }
+
+        .ov-linha-sec {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            width: 100%;
+            max-width: 248px;
+        }
+
+        .btn-sec {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 6px 6px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .btn-sec.gold {
+            border-color: rgba(var(--accent-2-rgb), 0.45);
+            color: var(--accent-2-soft);
+            background: rgba(var(--accent-2-rgb), 0.12);
+        }
+        .btn-sec:active { transform: scale(0.95); }
+
+        /* Controles inferiores */
+        .controle-area {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .botoes-linha {
+            display: grid;
+            grid-template-columns: 1fr 0.86fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-mover {
+            height: 60px;
+            background: linear-gradient(160deg, var(--bg-panel), rgba(10, 9, 16, 0.96));
+            border: 1.5px solid rgba(var(--accent-rgb), 0.48);
+            border-radius: 14px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            touch-action: none;
+            cursor: pointer;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
+        }
+        .btn-mover.turbo {
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+        .btn-mover.turbo.pronto {
+            background: linear-gradient(145deg, #0284c7, #1d4ed8);
+            border-color: #fde047;
+            color: #fff;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+        }
+        .btn-mover.turbo.ativo-turbo {
+            background: linear-gradient(145deg, #f97316, #dc2626);
+            border-color: #fde047;
+            color: #fff;
+        }
+        .btn-mover.ativo, .btn-mover:active {
+            background: linear-gradient(160deg, var(--accent), var(--accent-dark));
+            border-color: var(--accent-2);
+            transform: scale(0.94);
+        }
+        .btn-mover svg {
+            width: 26px;
+            height: 26px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .barra-acoes-inf {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr 1fr;
+            gap: 6px;
+        }
+        .btn-inf {
+            height: 36px;
+            border-radius: 9px;
+            background: var(--bg-panel);
+            border: 1.2px solid var(--border);
+            color: var(--ink);
+            font-size: 0.67rem;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            touch-action: none;
+            cursor: pointer;
+        }
+        .btn-inf.re { border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+        .btn-inf.re.ativo { background: #dc2626; color: #fff; border-color: #fde047; }
+        .btn-inf.prim { border-color: rgba(var(--accent-2-rgb), 0.45); color: var(--accent-2-soft); }
+        .btn-inf:active { transform: scale(0.95); }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 3, 8, 0.65);
+            z-index: 60;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 12px 10px;
+        }
+        .modal-backdrop.visivel { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 410px;
+            max-height: 70dvh;
+            background: var(--bg-modal);
+            border: 1px solid rgba(var(--accent-rgb), 0.48);
+            border-top: 3px solid var(--accent);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+        }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 14px; }
+        .modal-header h3 { font-size: 0.86rem; font-weight: 900; text-transform: uppercase; }
+        .btn-fechar { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; }
+        .modal-body { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }
+        .modal-footer { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); background: #0d0914; }
+        .btn-salvar-cfg { flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; padding: 9px; border-radius: 9px; cursor: pointer; }
+        .btn-reset-cfg { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #e2d9e8; font-size: 0.74rem; font-weight: 800; padding: 9px 12px; border-radius: 9px; cursor: pointer; }
+
+        .grupo-cfg-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-2); font-weight: 900; margin-bottom: 7px; }
+        .grid-opcoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .chip { background: rgba(255, 255, 255, 0.04); border: 1.5px solid var(--border); color: #e2d9e8; border-radius: 9px; padding: 8px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+        .chip.selecionado { background: rgba(var(--accent-rgb), 0.24); border-color: var(--accent); color: #fff; }
+        .chip.span2 { grid-column: span 2; }
+        .chip.rgb-destaque { grid-column: span 2; background: linear-gradient(90deg, rgba(255, 37, 87, 0.18), rgba(34, 211, 238, 0.18), rgba(192, 132, 252, 0.18)); font-weight: 900; }
+        .dot-skin { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .dot-rgb { background: conic-gradient(#ff2557, #f5b942, #4ade80, #22d3ee, #c084fc, #ff2557); }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+        }
+        .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+        .toggle-info span { font-size: 0.73rem; font-weight: 800; color: #fff; }
+        .toggle-info small { font-size: 0.63rem; color: var(--muted); }
+        .switch {
+            width: 42px;
+            height: 24px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--border);
+            position: relative;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.18s ease;
+        }
+        .switch.on { background: var(--accent); border-color: var(--accent-2); }
+        .switch.on::after { transform: translateX(18px); }
+    </style>
+</head>
+<body>
+    <div class="bg-rgb-layer" aria-hidden="true">
+        <div class="rgb-glow g1"></div>
+        <div class="rgb-glow g2"></div>
+        <div class="rgb-glow g3"></div>
+    </div>
+
+    <div class="flutuante-cheio">
+        <button class="btn-flut" id="btnFlutPausa" title="Pausar">⏸</button>
+        <button class="btn-flut" id="btnFlutCfg" title="Ajustes">⚙️</button>
+        <button class="btn-flut" id="btnFlutSair" title="Sair da tela cheia">✕</button>
+    </div>
+
+    <div class="app">
+        <div class="barra-marca">
+            <div class="marca-esq">
+                <div class="emblema" aria-hidden="true">💥</div>
+                <div class="titulo-wrap">
+                    <div class="titulo-linha">
+                        <span class="titulo">DEMOLITION DERBY</span>
+                        <span class="tag-modo" id="tagModo">CLÁSSICO</span>
+                        <span class="tag-online" id="tagOnline">ONLINE</span>
+                    </div>
+                    <div class="subtitulo" id="subtituloBot">LUCY'S BOT • ARENA 10 CARROS</div>
+                </div>
+            </div>
+
+            <div class="acoes-topo">
+                <button class="btn-icone" id="btnSomTopo" title="Som">🔊</button>
+                <button class="btn-icone" id="btnTelaCheia" title="Tela cheia">⛶</button>
+                <button class="btn-icone" id="btnConfig" title="Garagem e Temas">⚙️</button>
+            </div>
+        </div>
+
+        <div class="hud-strip">
+            <div class="hud-box destaque"><span>Pontos</span><strong id="hudPontos">0</strong></div>
+            <div class="hud-box"><span>Vivos</span><strong id="hudVivos">10/10</strong></div>
+            <div class="hud-box"><span>Abates</span><strong id="hudKills">💥 0</strong></div>
+            <div class="hud-box"><span>Recorde</span><strong id="hudRecorde">0</strong></div>
+        </div>
+
+        <div class="medidores">
+            <div class="med-item">
+                <div class="med-topo"><span>🔧 Lataria</span><span id="txtHp">100%</span></div>
+                <div class="med-barra"><div class="med-fill fill-hp" id="barHp"></div></div>
+            </div>
+            <div class="med-item">
+                <div class="med-topo"><span>🔥 Impacto</span><span id="txtTurbo">40%</span></div>
+                <div class="med-barra"><div class="med-fill fill-turbo" id="barTurbo" style="width:40%"></div></div>
+            </div>
+        </div>
+
+        <div class="tela-wrap">
+            <div class="tela-shell">
+                <span class="canto tl"></span>
+                <span class="canto tr"></span>
+                <span class="canto bl"></span>
+                <span class="canto br"></span>
+
+                <canvas id="gameCanvas" width="390" height="490"></canvas>
+
+                <div class="banner-spec" id="bannerSpec">
+                    <span id="txtSpec">💀 Eliminado em 5º • Assistindo...</span>
+                    <button id="btnSpecRank">🏆 Salvar Rank</button>
+                </div>
+
+                <div class="overlay-game" id="overlayGame">
+                    <div class="ov-badge" id="ovBadge">ARENA • 10 CARROS</div>
+                    <h2 id="ovTitulo">Demolition Derby</h2>
+
+                    <div class="ov-resumo" id="ovResumo">
+                        <div class="ov-mini"><span>Posição</span><strong id="resPos">1º</strong></div>
+                        <div class="ov-mini"><span>Pontos</span><strong id="resPontos">0</strong></div>
+                        <div class="ov-mini"><span>Abates</span><strong id="resKills">0</strong></div>
+                    </div>
+
+                    <div class="lobby-box" id="lobbyBox">
+                        <div class="lobby-status" id="lobbyStatus">🌐 Conectando à sala online...</div>
+                        <div class="lobby-lista" id="lobbyLista"></div>
+                        <div class="lobby-nota" id="lobbyNota">Vagas restantes serão preenchidas por Bots!</div>
+                    </div>
+
+                    <div class="seletor-modos" id="seletorModos">
+                        <div class="modos-grid" id="modosGrid">
+                            <button class="btn-modo" data-modo="classico">💥 Clássico</button>
+                            <button class="btn-modo" data-modo="explosivo">💣 Barris TNT</button>
+                            <button class="btn-modo" data-modo="turbo">⚡ Turbo x2</button>
+                            <button class="btn-modo" data-modo="rei">👑 Coroa</button>
+                            <button class="btn-modo" data-modo="hardcore">💀 Hardcore</button>
+                        </div>
+                        <div class="modo-desc" id="modoDesc">
+                            10 carros na arena fechada! Bata de frente na lateral dos rivais e seja o último inteiro!
+                        </div>
+                    </div>
+
+                    <div class="ov-botoes">
+                        <button class="btn-jogar" id="btnJogar">💥 Entrar na Arena</button>
+                        <div class="ov-linha-sec">
+                            <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
+                            <button class="btn-sec" id="btnFallbackSolo" style="display:none;">🤖 Jogar c/ Bots</button>
+                            <button class="btn-sec" id="btnAbrirConfigOverlay">Garagem & HUD</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controle-area">
+            <div class="botoes-linha">
+                <button class="btn-mover" id="btnEsq" aria-label="Esquerda">
+                    <svg viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg>
+                </button>
+                <button class="btn-mover turbo" id="btnTurbo" aria-label="Turbo Impacto">
+                    <span>🔥</span>
+                    <small style="font-size:0.6rem;">IMPACTO</small>
+                </button>
+                <button class="btn-mover" id="btnDir" aria-label="Direita">
+                    <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+                </button>
+            </div>
+
+            <div class="barra-acoes-inf">
+                <button class="btn-inf re" id="btnRe">↩️ Ré</button>
+                <button class="btn-inf prim" id="btnPausa">⏸ Pausar</button>
+                <button class="btn-inf" id="btnReiniciar">🔄 Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Demolition Derby • Garagem</h3>
+                <button class="btn-fechar" id="btnFecharModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <div class="grupo-cfg-label">Escolha seu Carro</div>
+                    <div class="grid-opcoes" id="gridCarros">
+                        <button class="chip" data-carro="muscle">🔥 Muscle V8 (Equil.)</button>
+                        <button class="chip" data-carro="picape">🔊 Bassline (Rápida)</button>
+                        <button class="chip" data-carro="truck">🚛 Monster (Pesado)</button>
+                        <button class="chip" data-carro="buggy">⚡ Buggy (Ágil)</button>
+                        <button class="chip span2" data-carro="blindado">🛡️ Tanque Derby (+Lataria)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="grupo-cfg-label">Áudio & Desempenho</div>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span>Som Arcade + Música Bassline</span>
+                            <small>Batidas, explosões, turbo e trilha da Bassline</small>
+                        </div>
+                        <button class="switch" id="swSom" type="button"></button>
+                    </div>
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span>Modo Leve</span>
+                            <small>Menos fumaça, sem brilho RGB e sombras pesadas</small>
+                        </div>
+                        <button class="switch" id="swLeve" type="button"></button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="grupo-cfg-label">Paleta da Interface</div>
+                    <div class="grid-opcoes" id="gridTemas">
+                        <button class="chip rgb-destaque" data-tema="rgb_neon"><span class="dot-skin dot-rgb"></span>🌈 RGB Neon Vivo</button>
+                        <button class="chip" data-tema="crimson"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Real</button>
+                        <button class="chip" data-tema="arcade"><span class="dot-skin" style="background:#22d3ee;"></span>Neon Arcade</button>
+                        <button class="chip" data-tema="cyber"><span class="dot-skin" style="background:#c084fc;"></span>Cyber Vapor</button>
+                        <button class="chip" data-tema="retro"><span class="dot-skin" style="background:#4ade80;"></span>Esmeralda</button>
+                        <button class="chip" data-tema="ouro"><span class="dot-skin" style="background:#facc15;"></span>Ouro Imperial</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-reset-cfg" id="btnResetCfg">↺ Padrão</button>
+                <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const nomeJogador = (params.get('player') || 'Piloto').trim().slice(0, 18);
+        const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
+
+        // Parâmetros de sala Online (enviados pela bot quando 2+ pessoas aceitam!)
+        let ROOM_ID = (params.get('room') || '').trim();
+        const MY_PID = Math.max(0, Math.min(9, parseInt(params.get('pid') || '0', 10) || 0));
+        let IS_HOST = !ROOM_ID || params.get('host') === '1';
+        let IS_ONLINE = Boolean(ROOM_ID);
+        const EXPECTED_HUMANS = Math.max(1, Math.min(10, parseInt(params.get('expected') || '1', 10) || 1));
+
+        document.getElementById('subtituloBot').innerHTML = `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`;
+
+        const MODOS_INFO = {
+            classico: {
+                id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
+                desc: '10 carros na arena fechada! Bata de frente na lateral dos rivais e seja o último inteiro!',
+                hpMult: 1.0, spdMult: 1.0, dmgMult: 1.0, ptsMult: 1.0, barrels: false, crown: false, repairs: true
+            },
+            explosivo: {
+                id: 'explosivo', nome: 'Barris TNT', tag: 'BARRIS TNT',
+                desc: 'Barris explosivos surgem na arena! Jogue os rivais nos barris para explodir tudo (x1.5 pts)!',
+                hpMult: 1.0, spdMult: 1.05, dmgMult: 1.05, ptsMult: 1.5, barrels: true, crown: false, repairs: true
+            },
+            turbo: {
+                id: 'turbo', nome: 'Turbo x2', tag: 'TURBO x2',
+                desc: 'Velocidade alta, Turbo recarrega rápido e pancadas brutais — pontuação em DOBRO!',
+                hpMult: 1.0, spdMult: 1.24, dmgMult: 1.25, ptsMult: 2.0, barrels: false, crown: false, repairs: true
+            },
+            rei: {
+                id: 'rei', nome: 'Rei da Coroa', tag: 'COROA 👑',
+                desc: 'Pegue a 👑 Coroa no centro para pontuar 3x mais enquanto todos os outros tentam te destruir!',
+                hpMult: 1.15, spdMult: 1.06, dmgMult: 1.0, ptsMult: 1.5, barrels: false, crown: true, repairs: true
+            },
+            hardcore: {
+                id: 'hardcore', nome: 'Hardcore', tag: 'HARDCORE',
+                desc: 'Sem kits de reparo e dano dobrado! Qualquer pancada forte manda pro ferro-velho (x2 pts)!',
+                hpMult: 0.65, spdMult: 1.12, dmgMult: 1.55, ptsMult: 2.0, barrels: false, crown: false, repairs: false
+            }
+        };
+
+        const CARROS = {
+            muscle:   { body: '#ff2557', stripe: '#fde047', hp: 105, spd: 256, turn: 3.35, mass: 1.05, tipo: 'gt' },
+            picape:   { body: '#f8fafc', stripe: '#22d3ee', hp: 100, spd: 270, turn: 3.55, mass: 1.0,  tipo: 'picape' },
+            truck:    { body: '#f97316', stripe: '#18181b', hp: 125, spd: 234, turn: 2.95, mass: 1.32, tipo: 'truck' },
+            buggy:    { body: '#22c55e', stripe: '#fde047', hp: 90,  spd: 274, turn: 3.95, mass: 0.88, tipo: 'gt' },
+            blindado: { body: '#475569', stripe: '#facc15', hp: 138, spd: 224, turn: 2.8,  mass: 1.4,  tipo: 'truck' }
+        };
+
+        const BOT_NOMES = [
+            'Sucata', 'Fúria', 'Toretto', 'Martelo', 'Ferrugem',
+            'V8_Brabo', 'Demolidor', 'Blindão', 'Trovão', 'Caos'
+        ];
+        const CAR_PALETTES = [
+            '#ff2557', '#22d3ee', '#f59e0b', '#a855f7', '#22c55e',
+            '#ec4899', '#3b82f6', '#ef4444', '#14b8a6', '#eab308'
+        ];
+
+        const TEMAS = {
+            rgb_neon: {
+                dinamico: true,
+                css: { '--bg-deep': '#06050b', '--bg-panel': 'rgba(13,11,22,0.9)', '--bg-modal': '#110d1c', '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255,37,87', '--accent-2': '#22d3ee', '--accent-2-soft': '#67e8f9', '--accent-2-rgb': '34,211,238' }
+            },
+            crimson: {
+                css: { '--bg-deep': '#07060a', '--bg-panel': 'rgba(20,13,24,0.92)', '--bg-modal': '#140d18', '--accent': '#ff2557', '--accent-dark': '#9f1239', '--accent-soft': '#ff8aa5', '--accent-rgb': '255,37,87', '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245,185,66' }
+            },
+            arcade: {
+                css: { '--bg-deep': '#050814', '--bg-panel': 'rgba(11,18,34,0.92)', '--bg-modal': '#0b1224', '--accent': '#22d3ee', '--accent-dark': '#0e7490', '--accent-soft': '#67e8f9', '--accent-rgb': '34,211,238', '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245,185,66' }
+            },
+            cyber: {
+                css: { '--bg-deep': '#0a0514', '--bg-panel': 'rgba(22,12,36,0.92)', '--bg-modal': '#150c24', '--accent': '#c084fc', '--accent-dark': '#7e22ce', '--accent-soft': '#e9d5ff', '--accent-rgb': '192,132,252', '--accent-2': '#f43f5e', '--accent-2-soft': '#fda4af', '--accent-2-rgb': '244,63,94' }
+            },
+            retro: {
+                css: { '--bg-deep': '#040d0a', '--bg-panel': 'rgba(9,24,18,0.92)', '--bg-modal': '#091812', '--accent': '#4ade80', '--accent-dark': '#15803d', '--accent-soft': '#86efac', '--accent-rgb': '74,222,128', '--accent-2': '#f5b942', '--accent-2-soft': '#fde047', '--accent-2-rgb': '245,185,66' }
+            },
+            ouro: {
+                css: { '--bg-deep': '#080705', '--bg-panel': 'rgba(22,19,12,0.94)', '--bg-modal': '#15120b', '--accent': '#f5b942', '--accent-dark': '#a16207', '--accent-soft': '#fef08a', '--accent-rgb': '245,185,66', '--accent-2': '#fde047', '--accent-2-soft': '#fef9c3', '--accent-2-rgb': '253,224,71' }
+            }
+        };
+
+        const CHAVE_CFG = 'lucys_derby_cfg_v1';
+        const CHAVE_RECORDES = 'lucys_derby_recordes_v1';
+        const CFG_PADRAO = { tema: 'crimson', modo: 'classico', carro: 'muscle', som: true, leve: false };
+
+        let cfg = { ...CFG_PADRAO };
+        try {
+            const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+            if (s && typeof s === 'object') cfg = { ...CFG_PADRAO, ...s };
+        } catch {}
+        if (!TEMAS[cfg.tema]) cfg.tema = 'crimson';
+        if (!MODOS_INFO[cfg.modo]) cfg.modo = 'classico';
+        if (!CARROS[cfg.carro]) cfg.carro = 'muscle';
+
+        let recordes = { classico: 0, explosivo: 0, turbo: 0, rei: 0, hardcore: 0 };
+        try {
+            const r = JSON.parse(localStorage.getItem(CHAVE_RECORDES) || 'null');
+            if (r && typeof r === 'object') recordes = { ...recordes, ...r };
+        } catch {}
+
+        const salvarConfig = () => { try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {} };
+        const salvarRecordes = () => { try { localStorage.setItem(CHAVE_RECORDES, JSON.stringify(recordes)); } catch {} };
+
+        // ===== Elementos UI =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const tagModo = document.getElementById('tagModo');
+        const tagOnline = document.getElementById('tagOnline');
+        const hudPontos = document.getElementById('hudPontos');
+        const hudVivos = document.getElementById('hudVivos');
+        const hudKills = document.getElementById('hudKills');
+        const hudRecorde = document.getElementById('hudRecorde');
+        const txtHp = document.getElementById('txtHp');
+        const barHp = document.getElementById('barHp');
+        const txtTurbo = document.getElementById('txtTurbo');
+        const barTurbo = document.getElementById('barTurbo');
+
+        const bannerSpec = document.getElementById('bannerSpec');
+        const txtSpec = document.getElementById('txtSpec');
+        const btnSpecRank = document.getElementById('btnSpecRank');
+
+        const overlayGame = document.getElementById('overlayGame');
+        const ovBadge = document.getElementById('ovBadge');
+        const ovTitulo = document.getElementById('ovTitulo');
+        const ovResumo = document.getElementById('ovResumo');
+        const resPos = document.getElementById('resPos');
+        const resPontos = document.getElementById('resPontos');
+        const resKills = document.getElementById('resKills');
+
+        const lobbyBox = document.getElementById('lobbyBox');
+        const lobbyStatus = document.getElementById('lobbyStatus');
+        const lobbyLista = document.getElementById('lobbyLista');
+        const lobbyNota = document.getElementById('lobbyNota');
+
+        const seletorModos = document.getElementById('seletorModos');
+        const modoDesc = document.getElementById('modoDesc');
+        const btnJogar = document.getElementById('btnJogar');
+        const btnCopiarPlacar = document.getElementById('btnCopiarPlacar');
+        const btnFallbackSolo = document.getElementById('btnFallbackSolo');
+        const btnAbrirConfigOverlay = document.getElementById('btnAbrirConfigOverlay');
+
+        const btnEsq = document.getElementById('btnEsq');
+        const btnDir = document.getElementById('btnDir');
+        const btnTurbo = document.getElementById('btnTurbo');
+        const btnRe = document.getElementById('btnRe');
+        const btnPausa = document.getElementById('btnPausa');
+        const btnSomTopo = document.getElementById('btnSomTopo');
+        const btnTelaCheia = document.getElementById('btnTelaCheia');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const swSom = document.getElementById('swSom');
+        const swLeve = document.getElementById('swLeve');
+
+        let modoAtivo = cfg.modo;
+        const modoCfg = () => MODOS_INFO[modoAtivo] || MODOS_INFO.classico;
+
+        // ===== Áudio Arcade + Música Bassline =====
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!cfg.som) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+
+        function playTone(freq, freqEnd, dur, type = 'triangle', vol = 0.07, delay = 0) {
+            const ac = ensureAudio();
+            if (!ac) return;
+            const now = ac.currentTime + delay;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (freqEnd !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), now + dur);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        function playNoiseBoom(forte = false) {
+            const ac = ensureAudio();
+            if (!ac) return;
+            const dur = forte ? 0.36 : 0.16;
+            const len = Math.floor(ac.sampleRate * dur);
+            const buf = ac.createBuffer(1, len, ac.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            const filter = ac.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(forte ? 820 : 540, ac.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(90, ac.currentTime + dur);
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(forte ? 0.2 : 0.11, ac.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ac.destination);
+            src.start();
+        }
+
+        const SFX = {
+            smash(forte = false) { playNoiseBoom(forte); playTone(forte ? 140 : 190, 45, forte ? 0.24 : 0.12, 'sawtooth', forte ? 0.11 : 0.06); },
+            turbo() { playTone(165, 580, 0.22, 'sawtooth', 0.085); },
+            pickup() {
+                playTone(460, 740, 0.07, 'sine', 0.08, 0);
+                playTone(740, 1080, 0.11, 'sine', 0.08, 0.06);
+            },
+            beep(high = false) { playTone(high ? 880 : 440, high ? 940 : 440, high ? 0.2 : 0.1, 'square', 0.07); },
+            win() {
+                [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, f, 0.11, 'square', 0.07, i * 0.085));
+            }
+        };
+
+        const basslineMusic = new Audio('bassline.mp3');
+        basslineMusic.loop = true;
+        basslineMusic.preload = 'auto';
+        basslineMusic.volume = 0.65;
+
+        function atualizarMusicaBassline(reiniciar = false) {
+            const deveTocar = (state === 'playing' || state === 'countdown') && cfg.carro === 'picape' && cfg.som && !document.hidden;
+            if (deveTocar) {
+                if (reiniciar) { try { basslineMusic.currentTime = 0; } catch {} }
+                const me = getMyCar();
+                basslineMusic.volume = me?.turboActive ? 0.95 : 0.65;
+                basslineMusic.play().catch(() => {});
+            } else {
+                basslineMusic.pause();
+            }
+        }
+        document.addEventListener('visibilitychange', () => atualizarMusicaBassline(false));
+
+        function atualizarUiModo() {
+            const m = MODOS_INFO[cfg.modo] || MODOS_INFO.classico;
+            tagModo.textContent = m.tag;
+            modoDesc.textContent = m.desc;
+            hudRecorde.textContent = (recordes[cfg.modo] || 0).toLocaleString('pt-BR');
+            document.querySelectorAll('#modosGrid .btn-modo').forEach((b) => {
+                b.classList.toggle('ativo', b.dataset.modo === cfg.modo);
+            });
+        }
+
+        function aplicarConfig() {
+            const t = TEMAS[cfg.tema] || TEMAS.crimson;
+            const root = document.documentElement.style;
+            for (const [k, v] of Object.entries(t.css)) root.setProperty(k, v);
+            document.body.classList.toggle('modo-rgb', Boolean(t.dinamico));
+            document.body.classList.toggle('modo-leve', Boolean(cfg.leve));
+
+            btnSomTopo.textContent = cfg.som ? '🔊' : '🔇';
+            btnSomTopo.classList.toggle('ativo', cfg.som);
+            swSom.classList.toggle('on', Boolean(cfg.som));
+            swLeve.classList.toggle('on', Boolean(cfg.leve));
+
+            document.querySelectorAll('#gridCarros .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.carro === cfg.carro);
+            });
+            document.querySelectorAll('#gridTemas .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.tema === cfg.tema);
+            });
+            atualizarUiModo();
+            atualizarMusicaBassline(false);
+        }
+
+        // ===== Constantes da Arena =====
+        const W = 390;
+        const H = 490;
+        canvas.width = W;
+        canvas.height = H;
+
+        const ARENA_RX = 540;
+        const ARENA_RY = 430;
+        const TOTAL_CARS = 10;
+
+        // ===== Estado do Jogo =====
+        let state = 'menu'; // menu | lobby | countdown | playing | paused | gameover
+        let countdownVal = 3;
+        let countdownTimer = 0;
+        let matchTime = 0;
+        let animClock = 0;
+        let shakeTimer = 0;
+
+        let cars = [];
+        let pickups = [];
+        let barrels = [];
+        let skids = [];
+        let particles = [];
+        let popups = [];
+        let killFeed = [];
+        let crown = { x: 0, y: 0, holderId: -1 };
+
+        let cam = { x: 0, y: 0 };
+        let myFinalPos = 0;
+        let myFinalScore = 0;
+        let myFinalKills = 0;
+        let myDeathHandled = false;
+
+        let spawnPickupTimer = 3.5;
+        let spawnBarrelTimer = 4.5;
+
+        let keys = { left: false, right: false, turbo: false, rev: false };
+        let remoteInputs = {}; // pid -> { l, r, t, rev, lastSeen }
+
+        // ===== Networking Online (MQTT over WSS — Host-Authoritative) =====
+        let mqttClient = null;
+        let netConnected = false;
+        let lobbyPeers = new Map(); // pid -> { pid, name, carro, lastSeen }
+        let netSyncTimer = 0;
+        let helloTimer = 0;
+        let lastInputSent = '';
+        let clientInputHeartbeat = 0;
+        let lobbyAutoStartTimer = null;
+
+        function getMyCar() {
+            return cars.find((c) => c.id === MY_PID) || cars[0] || null;
+        }
+
+        function atualizarListaLobbyUi() {
+            if (!IS_ONLINE) return;
+            const lista = Array.from(lobbyPeers.values()).sort((a, b) => a.pid - b.pid);
+            lobbyLista.innerHTML = lista.map((p) => {
+                const ehHost = p.pid === 0;
+                const eu = p.pid === MY_PID ? ' (Você)' : '';
+                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🏎️ '}${p.name.replace(/[<>&]/g, '')}${eu}</span>`;
+            }).join('');
+
+            const botsCount = Math.max(0, TOTAL_CARS - lista.length);
+            lobbyNota.textContent = `${lista.length}/${EXPECTED_HUMANS} conectados • +${botsCount} Bots completarão a arena!`;
+
+            if (IS_HOST) {
+                lobbyStatus.textContent = netConnected
+                    ? `🟢 Sala Online Pronta (${lista.length} piloto${lista.length > 1 ? 's' : ''})`
+                    : '🟡 Conectando ao servidor online...';
+                btnJogar.disabled = false;
+                btnJogar.textContent = `💥 Iniciar Arena (${lista.length}P + ${botsCount} Bots)`;
+            } else {
+                lobbyStatus.textContent = netConnected
+                    ? `🟢 Conectado! Aguardando Host iniciar...`
+                    : '🟡 Conectando à sala...';
+                btnJogar.disabled = true;
+                btnJogar.textContent = '⏳ Aguardando Host...';
+            }
+        }
+
+        function ativarFallbackSolo() {
+            IS_ONLINE = false;
+            IS_HOST = true;
+            ROOM_ID = '';
+            try { mqttClient?.end(true); } catch {}
+            mqttClient = null;
+            tagOnline.classList.remove('visivel');
+            lobbyBox.classList.remove('visivel');
+            btnFallbackSolo.style.display = 'none';
+            seletorModos.classList.remove('oculto');
+            btnJogar.disabled = false;
+            btnJogar.textContent = '💥 Entrar na Arena';
+            ovBadge.textContent = 'MODO SOLO • 10 CARROS';
+            ovTitulo.textContent = 'Demolition Derby';
+            state = 'menu';
+        }
+
+        function conectarSalaOnline() {
+            if (!IS_ONLINE) return;
+            tagOnline.classList.add('visivel');
+            lobbyBox.classList.add('visivel');
+            btnFallbackSolo.style.display = 'inline-block';
+            ovBadge.textContent = IS_HOST ? 'SALA ONLINE • VOCÊ É O HOST' : 'SALA ONLINE • CONVIDADO';
+            ovTitulo.textContent = 'Lobby da Arena';
+            state = 'lobby';
+
+            if (!IS_HOST) {
+                seletorModos.classList.add('oculto');
+            }
+
+            lobbyPeers.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro, lastSeen: Date.now() });
+            atualizarListaLobbyUi();
+
+            if (typeof window.mqtt === 'undefined') {
+                lobbyStatus.textContent = '❌ Sem conexão para modo online.';
+                return;
+            }
+
+            const cid = `lucy_derby_${ROOM_ID}_${MY_PID}_${Math.random().toString(16).slice(2, 6)}`;
+            const topicBase = `lucys/derby/${ROOM_ID}`;
+
+            try {
+                mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                    clientId: cid,
+                    clean: true,
+                    connectTimeout: 7000,
+                    reconnectPeriod: 2500
+                });
+            } catch {
+                lobbyStatus.textContent = '❌ Falha ao conectar. Use "Jogar c/ Bots".';
+                return;
+            }
+
+            mqttClient.on('connect', () => {
+                netConnected = true;
+                mqttClient.subscribe(`${topicBase}/#`);
+                enviarHelloOnline();
+                atualizarListaLobbyUi();
+            });
+
+            mqttClient.on('error', () => {
+                netConnected = false;
+                atualizarListaLobbyUi();
+            });
+
+            mqttClient.on('message', (topic, payload) => {
+                const raw = typeof payload === 'string' ? payload : new TextDecoder().decode(payload);
+                let msg;
+                try { msg = JSON.parse(raw); } catch { return; }
+
+                if (topic.endsWith('/hello')) {
+                    lobbyPeers.set(msg.pid, {
+                        pid: msg.pid,
+                        name: String(msg.name || `Piloto ${msg.pid + 1}`).slice(0, 16),
+                        carro: CARROS[msg.carro] ? msg.carro : 'muscle',
+                        lastSeen: Date.now()
+                    });
+                    if (IS_HOST && state === 'lobby') {
+                        atualizarListaLobbyUi();
+                        publicarLobbyHost();
+                        // Se todos os esperados entraram, avisa que está pronto!
+                        if (lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
+                            lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 3s...';
+                            lobbyAutoStartTimer = setTimeout(() => {
+                                lobbyAutoStartTimer = null;
+                                if (state === 'lobby') iniciarPartidaHost();
+                            }, 3000);
+                        }
+                    }
+                } else if (topic.endsWith('/lobby') && !IS_HOST) {
+                    if (Array.isArray(msg.peers)) {
+                        lobbyPeers.clear();
+                        for (const p of msg.peers) lobbyPeers.set(p.pid, p);
+                        atualizarListaLobbyUi();
+                    }
+                    if (msg.modo && MODOS_INFO[msg.modo]) {
+                        cfg.modo = msg.modo;
+                        modoAtivo = msg.modo;
+                        atualizarUiModo();
+                    }
+                } else if (topic.endsWith('/in') && IS_HOST) {
+                    if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
+                        remoteInputs[msg.pid] = {
+                            l: Boolean(msg.l),
+                            r: Boolean(msg.r),
+                            t: Boolean(msg.t),
+                            rev: Boolean(msg.rev),
+                            lastSeen: Date.now()
+                        };
+                    }
+                } else if (topic.endsWith('/st') && !IS_HOST) {
+                    aplicarSnapshotDoHost(msg);
+                }
+            });
+        }
+
+        function enviarHelloOnline() {
+            if (!mqttClient || !netConnected || !IS_ONLINE) return;
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/hello`, JSON.stringify({
+                pid: MY_PID,
+                name: nomeJogador,
+                carro: cfg.carro
+            }));
+        }
+
+        function publicarLobbyHost() {
+            if (!mqttClient || !netConnected || !IS_ONLINE || !IS_HOST) return;
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/lobby`, JSON.stringify({
+                modo: cfg.modo,
+                peers: Array.from(lobbyPeers.values())
+            }));
+        }
+
+        function enviarInputCliente(forcar = false) {
+            if (!IS_ONLINE || IS_HOST || !mqttClient || !netConnected) return;
+            const pack = `${keys.left ? 1 : 0}${keys.right ? 1 : 0}${keys.turbo ? 1 : 0}${keys.rev ? 1 : 0}`;
+            if (!forcar && pack === lastInputSent) return;
+            lastInputSent = pack;
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/in`, JSON.stringify({
+                pid: MY_PID,
+                l: keys.left ? 1 : 0,
+                r: keys.right ? 1 : 0,
+                t: keys.turbo ? 1 : 0,
+                rev: keys.rev ? 1 : 0
+            }));
+        }
+
+        function publicarEstadoHost() {
+            if (!IS_ONLINE || !IS_HOST || !mqttClient || !netConnected) return;
+            const snap = {
+                st: state,
+                cd: countdownVal,
+                md: modoAtivo,
+                mt: Math.round(matchTime),
+                cr: [Math.round(crown.x), Math.round(crown.y), crown.holderId],
+                c: cars.map((c) => [
+                    c.id,
+                    c.name,
+                    c.carroKey,
+                    c.color,
+                    c.isBot ? 1 : 0,
+                    Math.round(c.x),
+                    Math.round(c.y),
+                    +(c.angle.toFixed(2)),
+                    Math.round(c.vx),
+                    Math.round(c.vy),
+                    Math.round(c.hp),
+                    Math.round(c.maxHp),
+                    Math.round(c.turbo),
+                    c.turboActive ? 1 : 0,
+                    c.shield > 0 ? 1 : 0,
+                    c.alive ? 1 : 0,
+                    Math.round(c.score),
+                    c.kills,
+                    c.place
+                ]),
+                pk: pickups.map((p) => [Math.round(p.x), Math.round(p.y), p.type]),
+                br: barrels.map((b) => [Math.round(b.x), Math.round(b.y)]),
+                kf: killFeed.slice(0, 3).map((k) => k.text),
+                wn: state === 'gameover' ? (cars.find((c) => c.place === 1)?.name || '') : ''
+            };
+            mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap));
+        }
+
+        function aplicarSnapshotDoHost(msg) {
+            if (msg.md && MODOS_INFO[msg.md]) {
+                modoAtivo = msg.md;
+                tagModo.textContent = MODOS_INFO[msg.md].tag;
+            }
+            const prevState = state;
+            countdownVal = msg.cd || 0;
+            matchTime = msg.mt || 0;
+            if (Array.isArray(msg.cr)) {
+                crown.x = msg.cr[0]; crown.y = msg.cr[1]; crown.holderId = msg.cr[2];
+            }
+
+            if (Array.isArray(msg.c)) {
+                const mapAtual = new Map(cars.map((c) => [c.id, c]));
+                const novaLista = [];
+                for (const arr of msg.c) {
+                    const [id, name, carroKey, color, isBot, x, y, angle, vx, vy, hp, maxHp, turbo, turboActive, shield, alive, sc, kills, place] = arr;
+                    const ant = mapAtual.get(id);
+                    const spec = CARROS[carroKey] || CARROS.muscle;
+
+                    if (ant) {
+                        // Detecção local de dano/explosão para efeitos sonoros e partículas nos convidados!
+                        if (ant.hp - hp >= 12) {
+                            spawnParticles(x, y, '#fde047', 8, 120);
+                            if (id === MY_PID) { shakeTimer = 0.22; SFX.smash(false); navigator.vibrate?.(18); }
+                        }
+                        if (ant.alive && !alive) {
+                            spawnParticles(x, y, '#ff2557', 22, 180);
+                            spawnParticles(x, y, '#fde047', 16, 150);
+                            SFX.smash(true);
+                            if (id === MY_PID) { shakeTimer = 0.35; navigator.vibrate?.([35, 35, 65]); }
+                        }
+                        ant.tx = x; ant.ty = y; ant.tAngle = angle;
+                        ant.vx = vx; ant.vy = vy;
+                        ant.hp = hp; ant.maxHp = maxHp;
+                        ant.turbo = turbo; ant.turboActive = Boolean(turboActive);
+                        ant.shield = shield ? 1 : 0;
+                        ant.alive = Boolean(alive);
+                        ant.score = sc; ant.kills = kills; ant.place = place;
+                        novaLista.push(ant);
+                    } else {
+                        novaLista.push({
+                            id, name, carroKey, color, isBot: Boolean(isBot),
+                            x, y, tx: x, ty: y, angle, tAngle: angle, vx, vy,
+                            r: spec.tipo === 'truck' ? 20 : 17,
+                            hp, maxHp, turbo, turboActive: Boolean(turboActive),
+                            shield: shield ? 1 : 0, alive: Boolean(alive),
+                            score: sc, kills, place, tipo: spec.tipo, stripe: spec.stripe
+                        });
+                    }
+                }
+                cars = novaLista;
+            }
+
+            if (Array.isArray(msg.pk)) {
+                pickups = msg.pk.map(([x, y, type]) => ({ x, y, type, r: 15 }));
+            }
+            if (Array.isArray(msg.br)) {
+                barrels = msg.br.map(([x, y]) => ({ x, y, r: 15 }));
+            }
+            if (Array.isArray(msg.kf)) {
+                killFeed = msg.kf.map((text) => ({ text, life: 4 }));
+            }
+
+            if (msg.st === 'countdown' || msg.st === 'playing') {
+                if (prevState === 'lobby' || prevState === 'gameover') {
+                    myDeathHandled = false;
+                    bannerSpec.classList.remove('visivel');
+                    overlayGame.classList.add('oculto');
+                    lobbyBox.classList.remove('visivel');
+                    atualizarMusicaBassline(true);
+                }
+                state = msg.st;
+
+                const me = getMyCar();
+                if (me && !me.alive && !myDeathHandled) {
+                    myDeathHandled = true;
+                    myFinalPos = me.place || 2;
+                    myFinalScore = Math.floor(me.score);
+                    myFinalKills = me.kills;
+                    salvarMeuRecorde(myFinalScore);
+                    txtSpec.textContent = `💀 Eliminado em ${myFinalPos}º • Assistindo...`;
+                    bannerSpec.classList.add('visivel');
+                }
+            } else if (msg.st === 'gameover' && prevState !== 'gameover') {
+                const me = getMyCar();
+                if (me) {
+                    myFinalPos = me.place || (me.alive ? 1 : 2);
+                    myFinalScore = Math.floor(me.score);
+                    myFinalKills = me.kills;
+                }
+                mostrarTelaFim(msg.wn || '');
+            }
+
+            atualizarHud();
+        }
+
+        // ===== Criação da Arena e Carros (Host / Solo) =====
+        function salvarMeuRecorde(pts) {
+            const intPts = Math.floor(pts);
+            if (intPts > (recordes[modoAtivo] || 0)) {
+                recordes[modoAtivo] = intPts;
+                salvarRecordes();
+            }
+        }
+
+        function spawnParticles(x, y, color, count = 10, speed = 150) {
+            if (cfg.leve) return;
+            for (let i = 0; i < count; i++) {
+                if (particles.length > 110) break;
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    size: 2.5 + Math.random() * 3.8,
+                    color,
+                    life: 0.35 + Math.random() * 0.35,
+                    maxLife: 0.7
+                });
+            }
+        }
+
+        function addKillFeed(text) {
+            killFeed.unshift({ text, life: 4.5 });
+            if (killFeed.length > 3) killFeed.pop();
+        }
+
+        function iniciarPartidaHost() {
+            if (lobbyAutoStartTimer) {
+                clearTimeout(lobbyAutoStartTimer);
+                lobbyAutoStartTimer = null;
+            }
+            modoAtivo = cfg.modo;
+            const mc = modoCfg();
+
+            cars = [];
+            pickups = [];
+            barrels = [];
+            skids = [];
+            particles = [];
+            popups = [];
+            killFeed = [];
+            remoteInputs = {};
+            crown = { x: 0, y: 0, holderId: -1 };
+            matchTime = 0;
+            myDeathHandled = false;
+            myFinalPos = 0;
+            myFinalScore = 0;
+            myFinalKills = 0;
+
+            const carKeys = Object.keys(CARROS);
+            const peersMap = new Map(lobbyPeers);
+            if (!IS_ONLINE) {
+                peersMap.clear();
+                peersMap.set(0, { pid: 0, name: nomeJogador, carro: cfg.carro });
+            } else {
+                peersMap.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro });
+            }
+
+            // Posiciona os 10 carros em círculo olhando para o centro da arena!
+            for (let i = 0; i < TOTAL_CARS; i++) {
+                const angPos = (i / TOTAL_CARS) * Math.PI * 2;
+                const sx = Math.cos(angPos) * (ARENA_RX * 0.74);
+                const sy = Math.sin(angPos) * (ARENA_RY * 0.74);
+                const angFace = Math.atan2(-sy, -sx);
+
+                const human = peersMap.get(i);
+                const isBot = !human;
+                const carroKey = human ? human.carro : carKeys[(i + Math.floor(Math.random() * 4)) % carKeys.length];
+                const spec = CARROS[carroKey] || CARROS.muscle;
+                const maxHp = Math.round(spec.hp * mc.hpMult);
+
+                cars.push({
+                    id: i,
+                    name: human ? human.name : `Bot_${BOT_NOMES[i]}`,
+                    carroKey,
+                    tipo: spec.tipo,
+                    color: carroKey === 'picape' ? '#f8fafc' : CAR_PALETTES[i % CAR_PALETTES.length],
+                    stripe: spec.stripe,
+                    isBot,
+                    x: sx, y: sy,
+                    tx: sx, ty: sy,
+                    vx: 0, vy: 0,
+                    angle: angFace, tAngle: angFace,
+                    r: spec.tipo === 'truck' ? 20 : 17,
+                    hp: maxHp, maxHp,
+                    spd: spec.spd * mc.spdMult,
+                    turn: spec.turn,
+                    mass: spec.mass,
+                    turbo: 45,
+                    turboActive: false,
+                    shield: 0,
+                    alive: true,
+                    score: 0,
+                    kills: 0,
+                    place: 0,
+                    hitCd: 0,
+                    lastHitBy: -1,
+                    lastHitTimer: 0,
+                    aiTarget: -1,
+                    aiTimer: 0
+                });
+            }
+
+            if (mc.barrels) {
+                for (let b = 0; b < 5; b++) spawnBarrel();
+            }
+
+            const me = getMyCar();
+            if (me) { cam.x = me.x; cam.y = me.y; }
+
+            spawnPickupTimer = 3.0;
+            spawnBarrelTimer = 5.0;
+
+            state = 'countdown';
+            countdownVal = 3;
+            countdownTimer = 0.7;
+
+            bannerSpec.classList.remove('visivel');
+            ovResumo.classList.remove('visivel');
+            lobbyBox.classList.remove('visivel');
+            btnCopiarPlacar.style.display = 'none';
+            overlayGame.classList.add('oculto');
+            btnPausa.textContent = '⏸ Pausar';
+
+            aplicarConfig();
+            atualizarHud();
+            SFX.beep(false);
+            atualizarMusicaBassline(true);
+            publicarEstadoHost();
+        }
+
+        function spawnPickup() {
+            if (pickups.length >= 4) return;
+            const ang = Math.random() * Math.PI * 2;
+            const dist = Math.random() * 0.65;
+            const x = Math.cos(ang) * ARENA_RX * dist;
+            const y = Math.sin(ang) * ARENA_RY * dist;
+            const pool = modoCfg().repairs ? ['repair', 'repair', 'turbo', 'shield'] : ['turbo', 'turbo', 'shield'];
+            pickups.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)], r: 15, life: 18 });
+        }
+
+        function spawnBarrel() {
+            if (barrels.length >= 6) return;
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 0.15 + Math.random() * 0.55;
+            barrels.push({
+                x: Math.cos(ang) * ARENA_RX * dist,
+                y: Math.sin(ang) * ARENA_RY * dist,
+                r: 15
+            });
+        }
+
+        function eliminarCarro(alvo, motivo = 'DESTRUÍDO') {
+            if (!alvo.alive) return;
+            const vivosAntes = cars.filter((c) => c.alive).length;
+            alvo.alive = false;
+            alvo.hp = 0;
+            alvo.turboActive = false;
+            alvo.place = vivosAntes;
+
+            // Dá crédito do abate a quem bateu nele nos últimos 4 segundos!
+            let killer = null;
+            if (alvo.lastHitBy !== -1 && alvo.lastHitTimer > 0 && alvo.lastHitBy !== alvo.id) {
+                killer = cars.find((c) => c.id === alvo.lastHitBy);
+                if (killer) {
+                    killer.kills++;
+                    killer.score += 320 * modoCfg().ptsMult;
+                    if (killer.alive) killer.turbo = Math.min(100, killer.turbo + 35);
+                }
+            }
+
+            if (crown.holderId === alvo.id) {
+                crown.holderId = -1;
+                crown.x = alvo.x;
+                crown.y = alvo.y;
+            }
+
+            addKillFeed(killer ? `💥 ${killer.name} destruiu ${alvo.name}!` : `💥 ${alvo.name} explodiu!`);
+            spawnParticles(alvo.x, alvo.y, '#ff2557', 24, 190);
+            spawnParticles(alvo.x, alvo.y, '#fde047', 18, 160);
+            shakeTimer = Math.max(shakeTimer, alvo.id === MY_PID ? 0.38 : 0.2);
+            SFX.smash(true);
+            if (alvo.id === MY_PID) navigator.vibrate?.([35, 35, 70]);
+
+            // Se foi o jogador local (Host ou Solo)
+            if (alvo.id === MY_PID) {
+                myFinalPos = alvo.place;
+                myFinalScore = Math.floor(alvo.score);
+                myFinalKills = alvo.kills;
+                salvarMeuRecorde(myFinalScore);
+
+                if (!IS_ONLINE) {
+                    mostrarTelaFim('');
+                    return;
+                } else {
+                    // Online: continua rodando a física em modo espectador pros outros!
+                    myDeathHandled = true;
+                    txtSpec.textContent = `💀 Eliminado em ${myFinalPos}º • Assistindo...`;
+                    bannerSpec.classList.add('visivel');
+                }
+            }
+
+            // Verifica se sobrou apenas 1 carro inteiro na arena!
+            const restantes = cars.filter((c) => c.alive);
+            if (restantes.length <= 1) {
+                const campeao = restantes[0];
+                if (campeao) {
+                    campeao.place = 1;
+                    campeao.score += 1000 * modoCfg().ptsMult;
+                    if (campeao.id === MY_PID) {
+                        myFinalPos = 1;
+                        myFinalScore = Math.floor(campeao.score);
+                        myFinalKills = campeao.kills;
+                        salvarMeuRecorde(myFinalScore);
+                    }
+                }
+                mostrarTelaFim(campeao ? campeao.name : '');
+                publicarEstadoHost();
+            }
+        }
+
+        function mostrarTelaFim(nomeVencedor) {
+            state = 'gameover';
+            atualizarMusicaBassline(false);
+            bannerSpec.classList.remove('visivel');
+
+            const me = getMyCar();
+            if (me) {
+                if (!myFinalPos) myFinalPos = me.place || (me.alive ? 1 : 2);
+                myFinalScore = Math.floor(me.score);
+                myFinalKills = me.kills;
+                salvarMeuRecorde(myFinalScore);
+            }
+
+            const venci = myFinalPos === 1;
+            if (venci) SFX.win();
+
+            ovBadge.textContent = venci
+                ? `🏆 CAMPEÃO DA ARENA • ${modoCfg().tag}`
+                : `${nomeVencedor ? `🏆 VENCEDOR: ${nomeVencedor.toUpperCase()}` : 'FIM DA BATALHA'} • ${modoCfg().tag}`;
+            ovTitulo.textContent = venci ? 'Último de Pé!' : `${myFinalPos}º Lugar`;
+            resPos.textContent = `${myFinalPos}º`;
+            resPontos.textContent = myFinalScore;
+            resKills.textContent = myFinalKills;
+            ovResumo.classList.add('visivel');
+            lobbyBox.classList.remove('visivel');
+
+            if (IS_ONLINE && !IS_HOST) {
+                seletorModos.classList.add('oculto');
+                btnJogar.disabled = true;
+                btnJogar.textContent = '⏳ Aguardando Host...';
+            } else {
+                seletorModos.classList.remove('oculto');
+                btnJogar.disabled = false;
+                btnJogar.textContent = IS_ONLINE ? '🔄 Nova Rodada Online' : '💥 Jogar Novamente';
+            }
+
+            btnCopiarPlacar.style.display = myFinalScore > 0 ? 'inline-block' : 'none';
+            btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
+            overlayGame.classList.remove('oculto');
+            atualizarHud();
+        }
+
+        function alternarPausa(forcar = null) {
+            if (IS_ONLINE) return; // Partida online não pausa para não travar os outros
+            if (state !== 'playing' && state !== 'paused') return;
+            const pausar = forcar !== null ? forcar : state === 'playing';
+            if (pausar) {
+                state = 'paused';
+                btnPausa.textContent = '▶ Voltar';
+                ovBadge.textContent = `PAUSADO • ${modoCfg().tag}`;
+                ovTitulo.textContent = 'Pausa';
+                ovResumo.classList.remove('visivel');
+                seletorModos.classList.add('oculto');
+                btnJogar.textContent = 'Continuar';
+                btnCopiarPlacar.style.display = 'none';
+                overlayGame.classList.remove('oculto');
+            } else {
+                state = 'playing';
+                btnPausa.textContent = '⏸ Pausar';
+                seletorModos.classList.remove('oculto');
+                overlayGame.classList.add('oculto');
+            }
+            atualizarMusicaBassline(false);
+        }
+
+        function atualizarHud() {
+            const me = getMyCar();
+            const vivos = cars.length > 0 ? cars.filter((c) => c.alive).length : TOTAL_CARS;
+            hudVivos.textContent = `${vivos}/${TOTAL_CARS}`;
+            hudRecorde.textContent = (recordes[modoAtivo] || 0).toLocaleString('pt-BR');
+
+            if (me) {
+                hudPontos.textContent = Math.floor(me.score).toLocaleString('pt-BR');
+                hudKills.textContent = `💥 ${me.kills}`;
+                const hpPct = Math.max(0, Math.min(100, Math.round((me.hp / me.maxHp) * 100)));
+                txtHp.textContent = `${hpPct}%`;
+                barHp.style.width = `${hpPct}%`;
+                barHp.classList.toggle('baixo', hpPct <= 35);
+
+                const tPct = Math.max(0, Math.min(100, Math.round(me.turbo)));
+                txtTurbo.textContent = `${tPct}%`;
+                barTurbo.style.width = `${tPct}%`;
+
+                btnTurbo.classList.toggle('ativo-turbo', me.turboActive);
+                btnTurbo.classList.toggle('pronto', !me.turboActive && me.turbo >= 25 && me.alive);
+            }
+        }
+
+        // ===== IA dos Bots de Demolition Derby =====
+        function calcularInputBot(bot, dt) {
+            bot.aiTimer -= dt;
+            let goalX = 0, goalY = 0;
+            let wantTurbo = false;
+
+            // Se está com pouca vida e tem kit de reparo na arena, vai atrás dele!
+            const repair = bot.hp < bot.maxHp * 0.55 ? pickups.find((p) => p.type === 'repair') : null;
+            if (repair) {
+                goalX = repair.x;
+                goalY = repair.y;
+            } else if (modoCfg().crown && crown.holderId === -1) {
+                goalX = crown.x;
+                goalY = crown.y;
+            } else {
+                // Escolhe um rival vivo para atropelar
+                let alvo = cars.find((c) => c.id === bot.aiTarget && c.alive && c.id !== bot.id);
+                if (!alvo || bot.aiTimer <= 0) {
+                    bot.aiTimer = 1.6 + Math.random() * 2.2;
+                    if (modoCfg().crown && crown.holderId !== -1 && crown.holderId !== bot.id) {
+                        alvo = cars.find((c) => c.id === crown.holderId && c.alive);
+                    }
+                    if (!alvo) {
+                        const vivos = cars.filter((c) => c.alive && c.id !== bot.id);
+                        if (vivos.length > 0) {
+                            vivos.sort((a, b) => Math.hypot(a.x - bot.x, a.y - bot.y) - Math.hypot(b.x - bot.x, b.y - bot.y));
+                            alvo = vivos[Math.random() < 0.7 ? 0 : Math.floor(Math.random() * vivos.length)];
+                        }
+                    }
+                    bot.aiTarget = alvo ? alvo.id : -1;
+                }
+
+                if (alvo) {
+                    const dist = Math.hypot(alvo.x - bot.x, alvo.y - bot.y);
+                    const lead = Math.min(0.45, dist / 460);
+                    goalX = alvo.x + alvo.vx * lead;
+                    goalY = alvo.y + alvo.vy * lead;
+                    if (dist < 220 && bot.turbo >= 45) wantTurbo = true;
+                }
+            }
+
+            // Evita ficar colado na borda da arena
+            const borderRatio = Math.hypot(bot.x / ARENA_RX, bot.y / ARENA_RY);
+            if (borderRatio > 0.85) {
+                goalX = 0;
+                goalY = 0;
+            }
+
+            const desired = Math.atan2(goalY - bot.y, goalX - bot.x);
+            let diff = desired - bot.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+
+            const aligned = Math.abs(diff) < 0.35;
+            return {
+                l: diff < -0.1,
+                r: diff > 0.1,
+                t: wantTurbo && aligned,
+                rev: false
+            };
+        }
+
+        // ===== Atualização Física Principal =====
+        function updateGame(dt) {
+            animClock += dt;
+            if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.94; p.vy *= 0.94;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 28 * dt;
+                popups[i].life -= dt;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            for (let i = skids.length - 1; i >= 0; i--) {
+                skids[i].life -= dt;
+                if (skids[i].life <= 0) skids.splice(i, 1);
+            }
+            for (let i = killFeed.length - 1; i >= 0; i--) {
+                killFeed[i].life -= dt;
+                if (killFeed[i].life <= 0) killFeed.splice(i, 1);
+            }
+
+            // Heartbeat no lobby online
+            if (IS_ONLINE && state === 'lobby') {
+                helloTimer -= dt;
+                if (helloTimer <= 0) {
+                    helloTimer = 1.4;
+                    enviarHelloOnline();
+                    if (IS_HOST) publicarLobbyHost();
+                }
+                cam.x = Math.cos(animClock * 0.3) * 120;
+                cam.y = Math.sin(animClock * 0.3) * 90;
+                return;
+            }
+
+            if (state === 'menu') {
+                cam.x = Math.cos(animClock * 0.3) * 120;
+                cam.y = Math.sin(animClock * 0.3) * 90;
+                return;
+            }
+
+            // ===== MODO CLIENTE ONLINE (Interpolação suave a 60 FPS) =====
+            if (IS_ONLINE && !IS_HOST) {
+                clientInputHeartbeat -= dt;
+                if (clientInputHeartbeat <= 0) {
+                    clientInputHeartbeat = 0.22;
+                    enviarInputCliente(true);
+                }
+
+                for (const c of cars) {
+                    c.x += (c.tx - c.x) * Math.min(1, dt * 15);
+                    c.y += (c.ty - c.y) * Math.min(1, dt * 15);
+                    let da = c.tAngle - c.angle;
+                    while (da > Math.PI) da -= Math.PI * 2;
+                    while (da < -Math.PI) da += Math.PI * 2;
+                    c.angle += da * Math.min(1, dt * 16);
+                }
+
+                atualizarCamera(dt);
+                atualizarMusicaBassline(false);
+                return;
+            }
+
+            // ===== MODO HOST / SOLO (Física completa) =====
+            if (state === 'countdown') {
+                countdownTimer -= dt;
+                if (countdownTimer <= 0) {
+                    countdownVal--;
+                    if (countdownVal > 0) {
+                        countdownTimer = 0.7;
+                        SFX.beep(false);
+                    } else {
+                        state = 'playing';
+                        SFX.beep(true);
+                    }
+                    publicarEstadoHost();
+                }
+                atualizarCamera(dt);
+                return;
+            }
+
+            if (state !== 'playing') return;
+
+            const mc = modoCfg();
+            matchTime += dt;
+
+            // Spawns de pickups e barris TNT
+            spawnPickupTimer -= dt;
+            if (spawnPickupTimer <= 0) {
+                spawnPickup();
+                spawnPickupTimer = 5.5 + Math.random() * 2.5;
+            }
+            if (mc.barrels) {
+                spawnBarrelTimer -= dt;
+                if (spawnBarrelTimer <= 0) {
+                    spawnBarrel();
+                    spawnBarrelTimer = 6.5;
+                }
+            }
+
+            // 1) Atualiza movimento de cada carro
+            for (const c of cars) {
+                if (!c.alive) {
+                    c.vx *= 0.9; c.vy *= 0.9;
+                    c.x += c.vx * dt; c.y += c.vy * dt;
+                    continue;
+                }
+
+                if (c.hitCd > 0) c.hitCd = Math.max(0, c.hitCd - dt);
+                if (c.lastHitTimer > 0) c.lastHitTimer = Math.max(0, c.lastHitTimer - dt);
+                if (c.shield > 0) c.shield = Math.max(0, c.shield - dt);
+
+                let inp;
+                if (c.id === MY_PID) {
+                    inp = { l: keys.left, r: keys.right, t: keys.turbo, rev: keys.rev };
+                } else if (!c.isBot && remoteInputs[c.id] && Date.now() - remoteInputs[c.id].lastSeen < 4500) {
+                    inp = remoteInputs[c.id];
+                } else {
+                    inp = calcularInputBot(c, dt);
+                }
+
+                // Turbo / Impacto
+                if (inp.t && c.turbo >= 25 && !c.turboActive) {
+                    c.turboActive = true;
+                    if (c.id === MY_PID) { SFX.turbo(); navigator.vibrate?.(16); }
+                }
+                if (c.turboActive) {
+                    c.turbo -= 38 * dt;
+                    if (c.turbo <= 0) { c.turbo = 0; c.turboActive = false; }
+                } else {
+                    c.turbo = Math.min(100, c.turbo + (modoAtivo === 'turbo' ? 16 : 9) * dt);
+                }
+
+                const steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+                const dirSign = inp.rev ? -1 : 1;
+                c.angle += steer * c.turn * dirSign * dt;
+
+                const fx = Math.cos(c.angle);
+                const fy = Math.sin(c.angle);
+                const targetSpd = inp.rev ? -135 : (c.spd * (c.turboActive ? 1.48 : 1.0));
+
+                const fwdVel = c.vx * fx + c.vy * fy;
+                const latVel = -c.vx * fy + c.vy * fx;
+
+                const nextFwd = fwdVel + (targetSpd - fwdVel) * Math.min(1, dt * 4.6);
+                const grip = steer !== 0 ? 2.5 : 4.2;
+                const nextLat = latVel * Math.exp(-grip * dt);
+
+                c.vx = fx * nextFwd - fy * nextLat;
+                c.vy = fy * nextFwd + fx * nextLat;
+
+                const px = c.x, py = c.y;
+                c.x += c.vx * dt;
+                c.y += c.vy * dt;
+
+                // Pontos de sobrevivência + Coroa
+                c.score += 12 * mc.ptsMult * dt;
+                if (mc.crown && crown.holderId === c.id) {
+                    c.score += 48 * mc.ptsMult * dt;
+                    crown.x = c.x;
+                    crown.y = c.y;
+                }
+
+                // Marcas de pneu no drift + fumaça de dano
+                if (Math.abs(nextLat) > 65 && skids.length < (cfg.leve ? 40 : 120)) {
+                    skids.push({ x1: px, y1: py, x2: c.x, y2: c.y, life: 2.8 });
+                }
+                if (!cfg.leve && c.hp < c.maxHp * 0.5 && Math.random() < 0.25) {
+                    particles.push({
+                        x: c.x + fx * 10, y: c.y + fy * 10,
+                        vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30,
+                        size: 3 + Math.random() * 3,
+                        color: c.hp < c.maxHp * 0.28 ? '#f97316' : 'rgba(148,163,184,0.65)',
+                        life: 0.32, maxLife: 0.32
+                    });
+                }
+
+                // Colisão com a parede oval da arena (com dano de Wall Slam!)
+                const rxEff = ARENA_RX - c.r;
+                const ryEff = ARENA_RY - c.r;
+                const nx = c.x / rxEff;
+                const ny = c.y / ryEff;
+                const dEll = Math.hypot(nx, ny);
+                if (dEll > 1) {
+                    c.x /= dEll;
+                    c.y /= dEll;
+                    const gx = c.x / (rxEff * rxEff);
+                    const gy = c.y / (ryEff * ryEff);
+                    const glen = Math.hypot(gx, gy) || 1;
+                    const normX = gx / glen;
+                    const normY = gy / glen;
+                    const vn = c.vx * normX + c.vy * normY;
+                    if (vn > 0) {
+                        c.vx -= 1.52 * vn * normX;
+                        c.vy -= 1.52 * vn * normY;
+
+                        // Se foi jogado forte contra o muro por alguém, toma dano extra!
+                        if (vn > 155 && c.hitCd <= 0) {
+                            const dmgWall = Math.round((vn - 120) * 0.14 * mc.dmgMult);
+                            if (dmgWall > 4 && c.shield <= 0) {
+                                c.hp -= dmgWall;
+                                c.hitCd = 0.25;
+                                spawnParticles(c.x + normX * c.r, c.y + normY * c.r, '#fde047', 8, 120);
+                                if (c.id === MY_PID) { shakeTimer = 0.2; SFX.smash(false); }
+                                if (c.hp <= 0) eliminarCarro(c, 'MURO');
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (state !== 'playing') return;
+
+            // 2) Colisão CARRO x CARRO (Dano Direcional estilo Demolition Derby!)
+            for (let i = 0; i < cars.length; i++) {
+                const a = cars[i];
+                for (let j = i + 1; j < cars.length; j++) {
+                    const b = cars[j];
+                    if (!a.alive && !b.alive) continue;
+
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 0.001;
+                    const minD = a.r + b.r;
+
+                    if (dist < minD) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const pen = (minD - dist);
+                        const totalMass = a.mass + b.mass;
+                        a.x -= nx * pen * (b.mass / totalMass);
+                        a.y -= ny * pen * (b.mass / totalMass);
+                        b.x += nx * pen * (a.mass / totalMass);
+                        b.y += ny * pen * (a.mass / totalMass);
+
+                        const rvx = a.vx - b.vx;
+                        const rvy = a.vy - b.vy;
+                        const closing = rvx * nx + rvy * ny;
+
+                        if (closing > 55) {
+                            // Calcula quem bateu de frente e quem levou de lado/traseira!
+                            const aFront = Math.cos(a.angle) * nx + Math.sin(a.angle) * ny;
+                            const bFront = -(Math.cos(b.angle) * nx + Math.sin(b.angle) * ny);
+
+                            const impBase = Math.min(34, (closing - 35) * 0.125) * mc.dmgMult;
+
+                            if (a.alive && b.alive) {
+                                // Dano que A causa em B
+                                let dmgToB = impBase * (a.mass / b.mass);
+                                if (aFront > 0.45) dmgToB *= 1.38; // A bateu com o para-choque dianteiro!
+                                if (bFront < 0.2) dmgToB *= 1.35;  // B levou na lateral ou traseira!
+                                if (a.turboActive) dmgToB *= 1.5;
+                                if (a.shield > 0) dmgToB *= 1.65;
+                                if (b.shield > 0) dmgToB *= 0.25;
+
+                                // Dano que B causa em A
+                                let dmgToA = impBase * (b.mass / a.mass);
+                                if (bFront > 0.45) dmgToA *= 1.38;
+                                if (aFront < 0.2) dmgToA *= 1.35;
+                                if (b.turboActive) dmgToA *= 1.5;
+                                if (b.shield > 0) dmgToA *= 1.65;
+                                if (a.shield > 0) dmgToA *= 0.25;
+
+                                // Se A acertou um T-Bone limpo, A quase não sofre dano!
+                                if (aFront > 0.55 && bFront < 0.15) dmgToA *= 0.25;
+                                if (bFront > 0.55 && aFront < 0.15) dmgToB *= 0.25;
+
+                                if (b.hitCd <= 0 && dmgToB >= 4) {
+                                    b.hp -= dmgToB;
+                                    b.hitCd = 0.22;
+                                    b.lastHitBy = a.id;
+                                    b.lastHitTimer = 4.0;
+                                    a.score += dmgToB * 4.5 * mc.ptsMult;
+                                    if (a.id === MY_PID) {
+                                        popups.push({ text: `-${Math.round(dmgToB)}`, x: b.x, y: b.y - 16, life: 0.75, color: '#fde047' });
+                                    }
+                                    // Rouba a Coroa em batida forte!
+                                    if (mc.crown && crown.holderId === b.id && dmgToB >= 14) {
+                                        crown.holderId = a.id;
+                                        popups.push({ text: '👑 COROA ROUBADA!', x: a.x, y: a.y - 26, life: 1.0, color: '#fde047' });
+                                    }
+                                }
+
+                                if (a.hitCd <= 0 && dmgToA >= 4) {
+                                    a.hp -= dmgToA;
+                                    a.hitCd = 0.22;
+                                    a.lastHitBy = b.id;
+                                    a.lastHitTimer = 4.0;
+                                    b.score += dmgToA * 4.5 * mc.ptsMult;
+                                    if (b.id === MY_PID) {
+                                        popups.push({ text: `-${Math.round(dmgToA)}`, x: a.x, y: a.y - 16, life: 0.75, color: '#fde047' });
+                                    }
+                                    if (mc.crown && crown.holderId === a.id && dmgToA >= 14) {
+                                        crown.holderId = b.id;
+                                    }
+                                }
+
+                                const midX = (a.x + b.x) / 2;
+                                const midY = (a.y + b.y) / 2;
+                                spawnParticles(midX, midY, '#fde047', 9, 140);
+                                if (a.id === MY_PID || b.id === MY_PID) {
+                                    shakeTimer = Math.max(shakeTimer, closing > 190 ? 0.26 : 0.14);
+                                    SFX.smash(closing > 210);
+                                    navigator.vibrate?.(closing > 190 ? 22 : 10);
+                                }
+                            }
+
+                            // Impulso elástico
+                            const impulse = Math.max(115, closing * 1.15);
+                            const boostA = a.turboActive ? 1.45 : 1.0;
+                            const boostB = b.turboActive ? 1.45 : 1.0;
+                            a.vx -= nx * impulse * (b.mass / totalMass) * boostB;
+                            a.vy -= ny * impulse * (b.mass / totalMass) * boostB;
+                            b.vx += nx * impulse * (a.mass / totalMass) * boostA;
+                            b.vy += ny * impulse * (a.mass / totalMass) * boostA;
+
+                            if (a.alive && a.hp <= 0) eliminarCarro(a);
+                            if (b.alive && b.hp <= 0) eliminarCarro(b);
+                            if (state !== 'playing') return;
+                        }
+                    }
+                }
+            }
+
+            // 3) Barris TNT Explosivos
+            for (let i = barrels.length - 1; i >= 0; i--) {
+                const br = barrels[i];
+                let explodiu = false;
+                for (const c of cars) {
+                    if (!c.alive) continue;
+                    if (Math.hypot(c.x - br.x, c.y - br.y) < c.r + br.r) {
+                        explodiu = true;
+                        break;
+                    }
+                }
+                if (explodiu) {
+                    barrels.splice(i, 1);
+                    SFX.smash(true);
+                    shakeTimer = 0.32;
+                    spawnParticles(br.x, br.y, '#ff2557', 24, 210);
+                    spawnParticles(br.x, br.y, '#fde047', 20, 180);
+                    popups.push({ text: '💣 BOOM!', x: br.x, y: br.y - 12, life: 0.9, color: '#facc15' });
+
+                    for (const c of cars) {
+                        if (!c.alive) continue;
+                        const d = Math.hypot(c.x - br.x, c.y - br.y);
+                        if (d < 115) {
+                            const ang = Math.atan2(c.y - br.y, c.x - br.x);
+                            const f = (1 - d / 115);
+                            c.vx += Math.cos(ang) * 340 * f;
+                            c.vy += Math.sin(ang) * 340 * f;
+                            if (c.shield <= 0) {
+                                c.hp -= Math.round(42 * f * mc.dmgMult);
+                                if (c.hp <= 0) eliminarCarro(c, 'TNT');
+                            }
+                        }
+                    }
+                    if (state !== 'playing') return;
+                }
+            }
+
+            // 4) Pickups e Coroa
+            for (let i = pickups.length - 1; i >= 0; i--) {
+                const pk = pickups[i];
+                pk.life -= dt;
+                if (pk.life <= 0) { pickups.splice(i, 1); continue; }
+                for (const c of cars) {
+                    if (!c.alive) continue;
+                    if (Math.hypot(c.x - pk.x, c.y - pk.y) < c.r + pk.r) {
+                        if (pk.type === 'repair') {
+                            c.hp = Math.min(c.maxHp, c.hp + c.maxHp * 0.35);
+                            if (c.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔧 +LATARIA!', x: c.x, y: c.y - 24, life: 0.9, color: '#4ade80' }); }
+                        } else if (pk.type === 'turbo') {
+                            c.turbo = Math.min(100, c.turbo + 65);
+                            if (c.id === MY_PID) { SFX.pickup(); popups.push({ text: '⚡ +IMPACTO!', x: c.x, y: c.y - 24, life: 0.9, color: '#38bdf8' }); }
+                        } else if (pk.type === 'shield') {
+                            c.shield = 6.5;
+                            if (c.id === MY_PID) { SFX.pickup(); popups.push({ text: '🛡️ AÇO 6s!', x: c.x, y: c.y - 24, life: 0.9, color: '#fde047' }); }
+                        }
+                        pickups.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+
+            if (mc.crown && crown.holderId === -1) {
+                for (const c of cars) {
+                    if (!c.alive) continue;
+                    if (Math.hypot(c.x - crown.x, c.y - crown.y) < c.r + 18) {
+                        crown.holderId = c.id;
+                        if (c.id === MY_PID) SFX.pickup();
+                        popups.push({ text: `👑 ${c.name} PEGOU!`, x: c.x, y: c.y - 26, life: 1.0, color: '#fde047' });
+                        break;
+                    }
+                }
+            }
+
+            atualizarCamera(dt);
+            atualizarHud();
+            atualizarMusicaBassline(false);
+
+            // Sincroniza estado Online a ~18 Hz
+            if (IS_ONLINE && IS_HOST) {
+                netSyncTimer -= dt;
+                if (netSyncTimer <= 0) {
+                    netSyncTimer = 0.055;
+                    publicarEstadoHost();
+                }
+            }
+        }
+
+        function atualizarCamera(dt) {
+            let alvo = getMyCar();
+            if (!alvo || !alvo.alive) {
+                alvo = cars.find((c) => c.alive) || alvo;
+            }
+            if (!alvo) return;
+            const lookX = alvo.x + (alvo.vx || 0) * 0.16;
+            const lookY = alvo.y + (alvo.vy || 0) * 0.16;
+            cam.x += (lookX - cam.x) * Math.min(1, dt * 6.5);
+            cam.y += (lookY - cam.y) * Math.min(1, dt * 6.5);
+        }
+
+        // ===== Renderização da Arena =====
+        function drawArena() {
+            // Arquibancada escura fora da arena
+            ctx.fillStyle = '#15121c';
+            ctx.fillRect(cam.x - W, cam.y - H, W * 2, H * 2);
+
+            // Muro externo de concreto + barreira de pneus
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ARENA_RX + 28, ARENA_RY + 28, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Piso da arena (terra batida + concreto central!)
+            ctx.fillStyle = '#3a2d24';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ARENA_RX, ARENA_RY, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Anel interno de asfalto
+            ctx.fillStyle = '#2d2623';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Marcações pintadas na arena
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([18, 18]);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Círculo central "LUCY'S DERBY"
+            ctx.strokeStyle = 'rgba(255, 37, 87, 0.35)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 82, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.font = '900 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText("DERBY", 0, -10);
+            ctx.font = '900 13px sans-serif';
+            ctx.fillText("LUCY'S ARENA", 0, 12);
+
+            // Borda vermelha e branca de impacto
+            ctx.strokeStyle = '#ff2557';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([22, 22]);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Marcas de pneu no chão
+            ctx.lineWidth = 4;
+            for (const s of skids) {
+                ctx.strokeStyle = `rgba(12, 10, 10, ${Math.min(0.45, s.life * 0.2)})`;
+                ctx.beginPath();
+                ctx.moveTo(s.x1, s.y1);
+                ctx.lineTo(s.x2, s.y2);
+                ctx.stroke();
+            }
+        }
+
+        function drawDerbyCar(c) {
+            const len = c.tipo === 'truck' ? 42 : (c.tipo === 'picape' ? 40 : 36);
+            const wid = c.tipo === 'truck' ? 24 : 21;
+
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.angle);
+
+            if (!c.alive) {
+                // Sucata queimada
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath();
+                ctx.roundRect(-len / 2, -wid / 2, len, wid, 5);
+                ctx.fill();
+                ctx.strokeStyle = '#ea580c';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+
+            // Ondas de grave da Bassline
+            if (c.tipo === 'picape' && !cfg.leve) {
+                const forte = c.turboActive;
+                const qtd = forte ? 3 : 1;
+                for (let k = 0; k < qtd; k++) {
+                    const prog = ((animClock * (forte ? 2.5 : 1.3) + k / qtd) % 1);
+                    const rad = 16 + prog * (forte ? 40 : 22);
+                    ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - prog) * (forte ? 0.72 : 0.32)})`;
+                    ctx.lineWidth = forte ? 2.4 : 1.4;
+                    ctx.beginPath();
+                    ctx.arc(-6, 0, rad, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            // Aura de Escudo de Aço
+            if (c.shield > 0) {
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, c.r + 7, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Chamas do Turbo Impacto
+            if (c.turboActive) {
+                const fl = 13 + Math.sin(animClock * 42) * 5;
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.moveTo(-len / 2, -5); ctx.lineTo(-len / 2 - fl, -3); ctx.lineTo(-len / 2, -1);
+                ctx.moveTo(-len / 2, 1);  ctx.lineTo(-len / 2 - fl, 3);  ctx.lineTo(-len / 2, 5);
+                ctx.fill();
+            }
+
+            // Sombra
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
+            ctx.beginPath();
+            ctx.roundRect(-len / 2 + 3, -wid / 2 + 4, len, wid, 6);
+            ctx.fill();
+
+            // Rodas
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(len / 2 - 11, -wid / 2 - 2.5, 9, 3.5);
+            ctx.fillRect(len / 2 - 11,  wid / 2 - 1,   9, 3.5);
+            ctx.fillRect(-len / 2 + 4, -wid / 2 - 2.5, 9, 3.5);
+            ctx.fillRect(-len / 2 + 4,  wid / 2 - 1,   9, 3.5);
+
+            // Para-choque dianteiro reforçado de Derby (+X)
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(len / 2 - 1, -wid / 2 + 1, 4, wid - 2);
+
+            // Carroceria
+            ctx.fillStyle = c.color;
+            ctx.beginPath();
+            ctx.roundRect(-len / 2, -wid / 2, len, wid, c.tipo === 'truck' ? 4 : 7);
+            ctx.fill();
+
+            if (c.tipo === 'picape') {
+                // Bassline (5 subwoofers!)
+                ctx.fillStyle = '#22d3ee';
+                ctx.fillRect(-len / 2 + 2, -wid / 2 + 1.5, len - 4, 2.5);
+                ctx.fillRect(-len / 2 + 2,  wid / 2 - 4,   len - 4, 2.5);
+                ctx.fillStyle = '#0c4a6e';
+                ctx.fillRect(6, -wid / 2 + 3, 7, wid - 6);
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(-len / 2 + 2.5, -wid / 2 + 3, len * 0.54, wid - 6);
+                const beat = Math.abs(Math.sin(animClock * (c.turboActive ? 22 : 12)));
+                for (const [sx, sy, sr] of [[-len/2+6.5,-4.2,2.3],[-len/2+6.5,4.2,2.3],[-len/2+12.8,0,3.3],[-len/2+18.6,-4.2,2.3],[-len/2+18.6,4.2,2.3]]) {
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.beginPath(); ctx.arc(sx, sy, sr + beat * 0.6, 0, Math.PI * 2); ctx.fill();
+                }
+            } else {
+                ctx.fillStyle = c.stripe;
+                ctx.fillRect(-len / 2 + 2, -2.5, len - 4, 5);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(3, -wid / 2 + 3.5, 7, wid - 7);
+                ctx.fillRect(-len / 2 + 6, -wid / 2 + 4, 5, wid - 8);
+            }
+
+            // Destaque dourado no seu próprio carro
+            if (c.id === MY_PID) {
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(-len / 2 - 1, -wid / 2 - 1, len + 2, wid + 2, 7);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // Nome + Barra de vida acima do carro
+            const hpPct = Math.max(0, Math.min(1, c.hp / c.maxHp));
+            const bw = 34;
+            ctx.fillStyle = 'rgba(9, 7, 15, 0.78)';
+            ctx.fillRect(c.x - bw / 2, c.y - 28, bw, 5);
+            ctx.fillStyle = hpPct > 0.5 ? '#4ade80' : (hpPct > 0.25 ? '#facc15' : '#ff2557');
+            ctx.fillRect(c.x - bw / 2 + 1, c.y - 27, (bw - 2) * hpPct, 3);
+
+            ctx.font = '800 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = c.id === MY_PID ? '#fde047' : (c.isBot ? '#cbd5e1' : '#67e8f9');
+            const crownTag = crown.holderId === c.id ? '👑 ' : '';
+            ctx.fillText(crownTag + c.name, c.x, c.y - 34);
+        }
+
+        function render() {
+            ctx.save();
+            ctx.fillStyle = '#15121c';
+            ctx.fillRect(0, 0, W, H);
+
+            let shx = 0, shy = 0;
+            if (shakeTimer > 0 && !cfg.leve) {
+                const mag = shakeTimer * 22;
+                shx = (Math.random() - 0.5) * mag;
+                shy = (Math.random() - 0.5) * mag;
+            }
+
+            ctx.save();
+            ctx.translate(W / 2 - cam.x + shx, H / 2 - cam.y + shy);
+
+            drawArena();
+
+            // Barris TNT
+            for (const b of barrels) {
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.fillStyle = '#fde047';
+                ctx.font = '900 9px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('TNT', b.x, b.y + 0.5);
+            }
+
+            // Pickups
+            for (const pk of pickups) {
+                const bob = Math.sin(animClock * 7 + pk.x) * 2.5;
+                const bg = pk.type === 'repair' ? '#16a34a' : (pk.type === 'shield' ? '#d97706' : '#0284c7');
+                const ico = pk.type === 'repair' ? '🔧' : (pk.type === 'shield' ? '🛡️' : '⚡');
+                ctx.fillStyle = bg;
+                ctx.beginPath();
+                ctx.arc(pk.x, pk.y + bob, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.font = '15px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ico, pk.x, pk.y + bob + 1);
+            }
+
+            // Coroa solta no chão (modo Rei da Coroa)
+            if (modoCfg().crown && crown.holderId === -1) {
+                const bob = Math.sin(animClock * 8) * 3;
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+                ctx.beginPath();
+                ctx.arc(crown.x, crown.y, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('👑', crown.x, crown.y + bob);
+            }
+
+            // Carros (destruídos embaixo, vivos por cima)
+            for (const c of cars) if (!c.alive) drawDerbyCar(c);
+            for (const c of cars) if (c.alive) drawDerbyCar(c);
+
+            // Partículas e Popups
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.font = '900 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const pop of popups) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, pop.life));
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+
+            // Mini-radar circular no canto superior direito + Kill Feed
+            if (state === 'playing' || state === 'countdown') {
+                const rSize = 36;
+                const rx = W - rSize - 10;
+                const ry = rSize + 10;
+                ctx.fillStyle = 'rgba(8, 6, 14, 0.72)';
+                ctx.beginPath();
+                ctx.ellipse(rx, ry, rSize, rSize * 0.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                for (const c of cars) {
+                    if (!c.alive) continue;
+                    const mx = rx + (c.x / ARENA_RX) * (rSize - 5);
+                    const my = ry + (c.y / ARENA_RY) * (rSize * 0.8 - 4);
+                    ctx.fillStyle = c.id === MY_PID ? '#fde047' : (c.isBot ? '#ff2557' : '#22d3ee');
+                    ctx.beginPath();
+                    ctx.arc(mx, my, c.id === MY_PID ? 3.2 : 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Kill Feed no topo esquerdo
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.font = '800 10px sans-serif';
+                killFeed.forEach((kf, idx) => {
+                    ctx.fillStyle = 'rgba(8, 6, 14, 0.68)';
+                    ctx.fillRect(8, 8 + idx * 17, 196, 15);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(kf.text, 12, 11 + idx * 17);
+                });
+            }
+
+            if (state === 'countdown') {
+                ctx.fillStyle = 'rgba(6, 5, 12, 0.78)';
+                ctx.beginPath();
+                ctx.arc(W / 2, H / 2, 42, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = '#fde047';
+                ctx.font = '900 44px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(countdownVal), W / 2, H / 2 + 2);
+            }
+
+            ctx.restore();
+        }
+
+        // ===== Loop Principal =====
+        let lastTime = 0;
+        function mainLoop(now) {
+            if (!lastTime) lastTime = now;
+            const dt = Math.min(0.045, (now - lastTime) / 1000);
+            lastTime = now;
+            updateGame(dt);
+            render();
+            requestAnimationFrame(mainLoop);
+        }
+
+        // ===== Controles =====
+        function bindBtn(btn, prop) {
+            const down = (e) => {
+                e.preventDefault();
+                btn.setPointerCapture?.(e.pointerId);
+                keys[prop] = true;
+                btn.classList.add('ativo');
+                enviarInputCliente(false);
+            };
+            const up = (e) => {
+                e?.preventDefault?.();
+                keys[prop] = false;
+                btn.classList.remove('ativo');
+                enviarInputCliente(false);
+            };
+            btn.addEventListener('pointerdown', down);
+            btn.addEventListener('pointerup', up);
+            btn.addEventListener('pointercancel', up);
+        }
+        bindBtn(btnEsq, 'left');
+        bindBtn(btnDir, 'right');
+        bindBtn(btnTurbo, 'turbo');
+        bindBtn(btnRe, 'rev');
+
+        // Toque direto nos lados do canvas também vira!
+        const activePointers = new Map();
+        function syncCanvasPointers() {
+            let l = false, r = false;
+            for (const s of activePointers.values()) {
+                if (s === 'left') l = true;
+                if (s === 'right') r = true;
+            }
+            keys.left = l;
+            keys.right = r;
+            keys.turbo = l && r;
+            enviarInputCliente(false);
+        }
+        canvas.addEventListener('pointerdown', (e) => {
+            if (state !== 'playing') return;
+            e.preventDefault();
+            canvas.setPointerCapture?.(e.pointerId);
+            const rect = canvas.getBoundingClientRect();
+            activePointers.set(e.pointerId, (e.clientX - rect.left) < rect.width / 2 ? 'left' : 'right');
+            syncCanvasPointers();
+        });
+        const endPtr = (e) => {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.delete(e.pointerId);
+            syncCanvasPointers();
+        };
+        canvas.addEventListener('pointerup', endPtr);
+        canvas.addEventListener('pointercancel', endPtr);
+
+        window.addEventListener('blur', () => {
+            activePointers.clear();
+            keys.left = keys.right = keys.turbo = keys.rev = false;
+            enviarInputCliente(false);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; enviarInputCliente(false); }
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; enviarInputCliente(false); }
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.rev = true; enviarInputCliente(false); }
+            else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); keys.turbo = true; enviarInputCliente(false); }
+            else if (e.key === 'p' || e.key === 'Escape') { e.preventDefault(); alternarPausa(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = false; enviarInputCliente(false); }
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = false; enviarInputCliente(false); }
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.rev = false; enviarInputCliente(false); }
+            else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { keys.turbo = false; enviarInputCliente(false); }
+        });
+
+        document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!MODOS_INFO[btn.dataset.modo]) return;
+                cfg.modo = btn.dataset.modo;
+                modoAtivo = cfg.modo;
+                salvarConfig();
+                atualizarUiModo();
+                if (IS_ONLINE && IS_HOST) publicarLobbyHost();
+            });
+        });
+
+        async function copiarMeuPlacar(botaoAlvo) {
+            const modoNome = MODOS_INFO[modoAtivo]?.nome || 'Clássico';
+            const recModo = recordes[modoAtivo] || 0;
+            const tipoSala = IS_ONLINE ? 'Online' : 'Solo';
+            let copiou = false;
+
+            if (window.LucyRank && typeof window.LucyRank.copiarPlacar === 'function') {
+                copiou = await window.LucyRank.copiarPlacar({
+                    jogo: 'derby',
+                    tituloJogo: '𝐃𝐄𝐌𝐎𝐋𝐈𝐓𝐈𝐎𝐍 𝐃𝐄𝐑𝐁𝐘',
+                    icone: '💥',
+                    modoId: modoAtivo,
+                    modoNome,
+                    pontos: Math.floor(myFinalScore),
+                    recorde: recModo,
+                    linhaExtra: `┃│🏆 » *Posição:* ${myFinalPos}º | *Abates:* ${myFinalKills} | *Arena:* ${tipoSala}`
+                });
+            }
+
+            const orig = botaoAlvo.textContent;
+            botaoAlvo.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
+            setTimeout(() => { botaoAlvo.textContent = orig; }, 2200);
+        }
+
+        btnCopiarPlacar.addEventListener('click', () => copiarMeuPlacar(btnCopiarPlacar));
+        btnSpecRank.addEventListener('click', () => copiarMeuPlacar(btnSpecRank));
+        btnFallbackSolo.addEventListener('click', ativarFallbackSolo);
+
+        btnJogar.addEventListener('click', () => {
+            if (state === 'paused') alternarPausa(false);
+            else if (IS_HOST) iniciarPartidaHost();
+        });
+        btnPausa.addEventListener('click', () => alternarPausa());
+        document.getElementById('btnFlutPausa').addEventListener('click', () => alternarPausa());
+        document.getElementById('btnReiniciar').addEventListener('click', () => {
+            if (IS_HOST) iniciarPartidaHost();
+        });
+
+        btnSomTopo.addEventListener('click', () => {
+            cfg.som = !cfg.som;
+            salvarConfig();
+            aplicarConfig();
+        });
+
+        let telaCheia = false;
+        function alternarTelaCheia(forcar) {
+            telaCheia = typeof forcar === 'boolean' ? forcar : !telaCheia;
+            document.body.classList.toggle('modo-cheio', telaCheia);
+            btnTelaCheia.classList.toggle('ativo', telaCheia);
+            if (telaCheia && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (!telaCheia && document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+        btnTelaCheia.addEventListener('click', () => alternarTelaCheia());
+        document.getElementById('btnFlutSair').addEventListener('click', () => alternarTelaCheia(false));
+
+        function abrirModalConfig() {
+            if (state === 'playing' && !IS_ONLINE) alternarPausa(true);
+            modalBackdrop.classList.add('visivel');
+        }
+        document.getElementById('btnConfig').addEventListener('click', abrirModalConfig);
+        btnAbrirConfigOverlay.addEventListener('click', abrirModalConfig);
+        document.getElementById('btnFlutCfg').addEventListener('click', abrirModalConfig);
+        document.getElementById('btnFecharModal').addEventListener('click', () => modalBackdrop.classList.remove('visivel'));
+        modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) modalBackdrop.classList.remove('visivel');
+        });
+
+        swSom.addEventListener('click', () => { cfg.som = !cfg.som; aplicarConfig(); });
+        swLeve.addEventListener('click', () => { cfg.leve = !cfg.leve; aplicarConfig(); });
+
+        document.querySelectorAll('#gridCarros .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                cfg.carro = c.dataset.carro;
+                aplicarConfig();
+                if (IS_ONLINE) enviarHelloOnline();
+            });
+        });
+        document.querySelectorAll('#gridTemas .chip').forEach((c) => {
+            c.addEventListener('click', () => { cfg.tema = c.dataset.tema; aplicarConfig(); });
+        });
+
+        document.getElementById('btnResetCfg').addEventListener('click', () => {
+            cfg = { ...CFG_PADRAO, tema: cfg.tema, modo: cfg.modo };
+            aplicarConfig();
+        });
+        document.getElementById('btnSalvarCfg').addEventListener('click', () => {
+            salvarConfig();
+            modalBackdrop.classList.remove('visivel');
+        });
+
+        // Boot inicial
+        aplicarConfig();
+        if (IS_ONLINE) {
+            conectarSalaOnline();
+        }
+        atualizarHud();
+        requestAnimationFrame(mainLoop);
+    </script>
+    <script src="rank.js?v=2"></script>
+    <script src="fps.js?v=1"></script>
+</body>
+</html>
