@@ -42,7 +42,6 @@
             touch-action: none;
         }
 
-        /* Palco Landscape (vira automaticamente 90° se o WebView travar em pé!) */
         #stageRoot {
             position: fixed;
             top: 0;
@@ -69,7 +68,6 @@
 
         body.modo-leve #stageRoot { background: var(--bg-deep); }
 
-        /* Barra superior compacta para sobrar máximo espaço à arena */
         .topo-bar {
             width: 100%;
             height: 36px;
@@ -77,7 +75,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             padding: 0 8px;
             background: var(--bg-panel);
             border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
@@ -87,7 +85,7 @@
         .marca-esq {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             min-width: 0;
         }
 
@@ -105,7 +103,7 @@
         }
 
         .titulo {
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: 900;
             letter-spacing: 0.5px;
             text-transform: uppercase;
@@ -113,7 +111,7 @@
         }
 
         .tag-modo {
-            font-size: 0.48rem;
+            font-size: 0.46rem;
             font-weight: 900;
             color: #14090d;
             background: linear-gradient(135deg, var(--accent-2), var(--accent-2-soft));
@@ -124,7 +122,7 @@
         }
 
         .tag-online {
-            font-size: 0.48rem;
+            font-size: 0.46rem;
             font-weight: 900;
             color: #052e16;
             background: #4ade80;
@@ -141,8 +139,8 @@
         .hud-inline {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.68rem;
+            gap: 6px;
+            font-size: 0.66rem;
             font-weight: 900;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
@@ -182,7 +180,6 @@
         .btn-ic:active { transform: scale(0.92); border-color: var(--accent); }
         .btn-ic.ativo { border-color: var(--accent-2); color: var(--accent-2-soft); }
 
-        /* Área principal: Arena inteira visível + Controles nas bordas */
         .arena-stage {
             position: relative;
             flex: 1;
@@ -215,7 +212,6 @@
             touch-action: none;
         }
 
-        /* Controles translúcidos sobre as laterais inferiores */
         .ctrl-left {
             position: absolute;
             left: 14px;
@@ -311,7 +307,6 @@
         .btn-fire .fire-ico { font-size: 1.55rem; line-height: 1; pointer-events: none; }
         .btn-fire .fire-txt { font-size: 0.62rem; letter-spacing: 0.4px; margin-top: 2px; pointer-events: none; }
 
-        /* Banner Espectador */
         .banner-spec {
             position: absolute;
             top: 8px;
@@ -340,7 +335,6 @@
             cursor: pointer;
         }
 
-        /* Overlay central (Menu / Lobby / Fim) adaptado para horizontal */
         .overlay-game {
             position: absolute;
             inset: 0;
@@ -348,7 +342,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 14px;
+            padding: 8px 12px;
             z-index: 20;
             transition: opacity 0.18s ease;
         }
@@ -356,7 +350,7 @@
 
         .ov-card {
             width: 100%;
-            max-width: 560px;
+            max-width: 590px;
             max-height: 100%;
             overflow-y: auto;
             touch-action: pan-y;
@@ -364,16 +358,16 @@
             border: 1.5px solid rgba(var(--accent-rgb), 0.48);
             border-top: 3px solid var(--accent);
             border-radius: 12px;
-            padding: 10px 14px;
+            padding: 9px 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .ov-badge {
-            font-size: 0.54rem;
+            font-size: 0.52rem;
             font-weight: 900;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -385,7 +379,7 @@
         }
 
         .ov-card h2 {
-            font-size: 1.02rem;
+            font-size: 0.98rem;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 0.6px;
@@ -405,25 +399,25 @@
             border-radius: 7px;
             padding: 4px 6px;
         }
-        .ov-mini span { display: block; font-size: 0.5rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-        .ov-mini strong { font-size: 0.86rem; font-weight: 900; color: var(--accent-2); }
+        .ov-mini span { display: block; font-size: 0.48rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+        .ov-mini strong { font-size: 0.84rem; font-weight: 900; color: var(--accent-2); }
 
         .lobby-box {
             display: none;
             width: 100%;
-            max-width: 440px;
+            max-width: 470px;
             background: rgba(255, 255, 255, 0.04);
             border: 1.5px solid rgba(34, 211, 238, 0.45);
             border-radius: 9px;
-            padding: 6px 8px;
+            padding: 5px 8px;
             flex-direction: column;
             gap: 4px;
         }
         .lobby-box.visivel { display: flex; }
-        .lobby-status { font-size: 0.64rem; font-weight: 900; color: #67e8f9; }
+        .lobby-status { font-size: 0.62rem; font-weight: 900; color: #67e8f9; }
         .lobby-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
         .pill-player {
-            font-size: 0.58rem;
+            font-size: 0.56rem;
             font-weight: 800;
             padding: 2px 7px;
             border-radius: 999px;
@@ -436,7 +430,7 @@
             border-color: #fde047;
             color: #fde047;
         }
-        .lobby-nota { font-size: 0.58rem; color: var(--muted); }
+        .lobby-nota { font-size: 0.56rem; color: var(--muted); }
 
         .bots-toggle-wrap {
             display: none;
@@ -451,8 +445,8 @@
             border: 1.5px solid var(--border);
             color: #cbd5e1;
             border-radius: 7px;
-            padding: 5px 6px;
-            font-size: 0.62rem;
+            padding: 4px 6px;
+            font-size: 0.61rem;
             font-weight: 900;
             cursor: pointer;
         }
@@ -460,28 +454,40 @@
         .btn-bots-opt.ativo-pvp { background: rgba(250, 204, 21, 0.2); border-color: #fde047; color: #fde047; }
         .btn-bots-opt:disabled { opacity: 0.7; cursor: default; }
 
-        .seletor-modos {
+        .seletor-bloco {
             width: 100%;
-            max-width: 460px;
+            max-width: 490px;
             display: flex;
             flex-direction: column;
             gap: 4px;
         }
-        .seletor-modos.oculto { display: none; }
+        .seletor-bloco.oculto { display: none; }
+
+        .sel-titulo {
+            font-size: 0.52rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-2-soft);
+        }
+
         .modos-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-        .btn-modo {
+        .btn-modo, .btn-mapa {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             color: #d6ccdc;
             border-radius: 6px;
             padding: 4px 8px;
-            font-size: 0.61rem;
+            font-size: 0.6rem;
             font-weight: 800;
             cursor: pointer;
         }
         .btn-modo.ativo { background: rgba(var(--accent-rgb), 0.25); border-color: var(--accent); color: #fff; }
+        .btn-mapa.ativo { background: rgba(34, 211, 238, 0.24); border-color: #22d3ee; color: #fff; }
+        .btn-mapa:disabled, .btn-modo:disabled { opacity: 0.72; cursor: default; }
+
         .modo-desc {
-            font-size: 0.62rem;
+            font-size: 0.6rem;
             color: #cbd5e1;
             line-height: 1.25;
             background: rgba(255, 255, 255, 0.035);
@@ -504,11 +510,11 @@
             border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 8px;
             color: #fff;
-            font-size: 0.74rem;
+            font-size: 0.73rem;
             font-weight: 900;
             letter-spacing: 0.6px;
             text-transform: uppercase;
-            padding: 8px 18px;
+            padding: 7px 16px;
             cursor: pointer;
         }
         .btn-jogar:active { transform: scale(0.96); }
@@ -518,9 +524,9 @@
             background: rgba(255, 255, 255, 0.07);
             border: 1px solid var(--border);
             color: var(--ink);
-            font-size: 0.66rem;
+            font-size: 0.64rem;
             font-weight: 800;
-            padding: 7px 11px;
+            padding: 6px 10px;
             border-radius: 8px;
             cursor: pointer;
         }
@@ -531,7 +537,6 @@
         }
         .btn-sec:active { transform: scale(0.95); }
 
-        /* Modal de Garagem / Ajustes dentro do palco landscape */
         .modal-backdrop {
             position: absolute;
             inset: 0;
@@ -619,7 +624,7 @@
             </div>
 
             <div class="hud-inline">
-                <span class="hud-pill hp" id="hudHp">❤️ 12/12</span>
+                <span class="hud-pill hp" id="hudHp">❤️ 9/9</span>
                 <span class="hud-pill" id="hudVivos">🪖 6/6</span>
                 <span class="hud-pill" id="hudKills">💥 0</span>
                 <span class="hud-pill gold" id="hudPontos">🏆 0</span>
@@ -683,16 +688,29 @@
                         <button class="btn-bots-opt" id="btnOptSoPlayers" data-bots="0">👥 Só Players</button>
                     </div>
 
-                    <div class="seletor-modos" id="seletorModos">
+                    <!-- Seletor de 4 Mapas (Host escolhe!) -->
+                    <div class="seletor-bloco" id="seletorMapas">
+                        <div class="sel-titulo" id="labelMapa">🗺️ Mapa da Arena</div>
+                        <div class="modos-grid" id="mapasGrid">
+                            <button class="btn-mapa" data-mapa="classic">🏟️ Clássico</button>
+                            <button class="btn-mapa" data-mapa="maze">🧱 Labirinto</button>
+                            <button class="btn-mapa" data-mapa="fortress">🏜️ Fortaleza</button>
+                            <button class="btn-mapa" data-mapa="pillars">❄️ Base Polar</button>
+                        </div>
+                    </div>
+
+                    <!-- Seletor de Modos -->
+                    <div class="seletor-bloco" id="seletorModos">
+                        <div class="sel-titulo">🎮 Modo de Jogo</div>
                         <div class="modos-grid" id="modosGrid">
                             <button class="btn-modo" data-modo="classico">🪖 Clássico</button>
-                            <button class="btn-modo" data-modo="labirinto">🧱 Labirinto</button>
+                            <button class="btn-modo" data-modo="labirinto">🎯 Ricochete+</button>
                             <button class="btn-modo" data-modo="rapido">⚡ Turbo x2</button>
                             <button class="btn-modo" data-modo="letal">🔥 Dano 2x</button>
                             <button class="btn-modo" data-modo="hardcore">💀 Hardcore</button>
                         </div>
                         <div class="modo-desc" id="modoDesc">
-                            6 tanques na arena inteira! 3 tiros com ricochete nas paredes, 5s de recarga e 12 acertos pra abater!
+                            6 tanques na arena! 3 tiros com ricochete, 5s de recarga, 9 acertos pra abater e power-ups de 5s!
                         </div>
                     </div>
 
@@ -777,37 +795,108 @@
         const TOTAL_TANKS = 6;
         const TANK_R = 16;
         const MAX_AMMO = 3;
-        const BASE_HP = 12; // 12 tiros para derrotar um tanque inimigo!
-        const BASE_RELOAD = 5.0; // 5 segundos após gastar os 3 tiros!
+        const BASE_HP = 9;          // 9 tiros para derrotar um tanque!
+        const BASE_RELOAD = 5.0;    // 5 segundos após gastar os 3 tiros!
+        const BUFF_DURATION = 5.0;  // 5 segundos de duração para todos os power-ups!
         const BULLET_R = 4.5;
-        const BULLET_MAX_BOUNCES = 4;
-        const BULLET_MAX_DIST = 920;
 
         const MODOS_INFO = {
             classico: {
                 id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
-                desc: '6 tanques na arena inteira! 3 tiros com ricochete, 5s de recarga e 12 acertos pra derrotar!',
-                hp: 12, reload: 5.0, bulletSpd: 390, tankSpd: 148, dmg: 1, ptsMult: 1.0, map: 'classic', repairs: true
+                desc: '6 tanques na arena! 3 tiros com ricochete, 5s de recarga, 9 acertos pra abater e power-ups de 5s!',
+                hp: 9, reload: 5.0, bulletSpd: 390, tankSpd: 148, dmg: 1, maxBounces: 4, maxDist: 920, ptsMult: 1.0, repairs: true
             },
             labirinto: {
-                id: 'labirinto', nome: 'Labirinto', tag: 'LABIRINTO',
-                desc: 'Mais paredes pra usar ricochetes táticos nos cantos! 12 tiros pra abater (x1.25 pts).',
-                hp: 12, reload: 5.0, bulletSpd: 400, tankSpd: 146, dmg: 1, ptsMult: 1.25, map: 'maze', repairs: true
+                id: 'labirinto', nome: 'Ricochete+', tag: 'RICOCHETE+',
+                desc: 'Tiros quicam até 6 vezes com alcance estendido! 9 acertos pra abater (x1.25 pts).',
+                hp: 9, reload: 5.0, bulletSpd: 410, tankSpd: 150, dmg: 1, maxBounces: 6, maxDist: 1240, ptsMult: 1.25, repairs: true
             },
             rapido: {
                 id: 'rapido', nome: 'Turbo x2', tag: 'TURBO x2',
                 desc: 'Tanques ágeis, balas mais rápidas e recarga de 3s — pontuação em DOBRO!',
-                hp: 12, reload: 3.0, bulletSpd: 485, tankSpd: 185, dmg: 1, ptsMult: 2.0, map: 'classic', repairs: true
+                hp: 9, reload: 3.0, bulletSpd: 485, tankSpd: 185, dmg: 1, maxBounces: 4, maxDist: 960, ptsMult: 2.0, repairs: true
             },
             letal: {
                 id: 'letal', nome: 'Dano 2x', tag: 'DANO 2X',
-                desc: 'Cada tiro vale 2 acertos (6 tiros abatem) com 5s de recarga — x1.5 pts!',
-                hp: 12, reload: 5.0, bulletSpd: 410, tankSpd: 152, dmg: 2, ptsMult: 1.5, map: 'classic', repairs: true
+                desc: 'Cada tiro vale 2 acertos (5 tiros abatem) com 5s de recarga — x1.5 pts!',
+                hp: 9, reload: 5.0, bulletSpd: 410, tankSpd: 152, dmg: 2, maxBounces: 4, maxDist: 920, ptsMult: 1.5, repairs: true
             },
             hardcore: {
                 id: 'hardcore', nome: 'Hardcore', tag: 'HARDCORE',
                 desc: 'Sem kits de reparo na arena, tiros rápidos e pontuação em DOBRO!',
-                hp: 12, reload: 5.0, bulletSpd: 445, tankSpd: 162, dmg: 1, ptsMult: 2.0, map: 'maze', repairs: false
+                hp: 9, reload: 5.0, bulletSpd: 445, tankSpd: 162, dmg: 1, maxBounces: 4, maxDist: 960, ptsMult: 2.0, repairs: false
+            }
+        };
+
+        // ===== 4 MAPAS DIFERENTES COM VISUAIS E PAREDES PRÓPRIAS =====
+        const MAPAS_INFO = {
+            classic: {
+                nome: '🏟️ Clássico',
+                floor: '#181e29', grid: 'rgba(255,255,255,0.045)', center: 'rgba(255,37,87,0.16)',
+                borderOut: '#ff2557', borderIn: '#fde047',
+                wallDark: '#334155', wallMid: '#475569', wallEdge: '#64748b',
+                walls: [
+                    { x: 185, y: 95,  w: 22, h: 115 },
+                    { x: 185, y: 250, w: 22, h: 115 },
+                    { x: 633, y: 95,  w: 22, h: 115 },
+                    { x: 633, y: 250, w: 22, h: 115 },
+                    { x: 350, y: 125, w: 140, h: 22 },
+                    { x: 350, y: 313, w: 140, h: 22 },
+                    { x: 398, y: 205, w: 44, h: 50 }
+                ]
+            },
+            maze: {
+                nome: '🧱 Labirinto',
+                floor: '#1c1917', grid: 'rgba(250,204,21,0.05)', center: 'rgba(245,158,11,0.18)',
+                borderOut: '#f59e0b', borderIn: '#fef08a',
+                wallDark: '#44403c', wallMid: '#57534e', wallEdge: '#a8a29e',
+                walls: [
+                    { x: 155, y: 78,  w: 22, h: 125 },
+                    { x: 155, y: 257, w: 22, h: 125 },
+                    { x: 663, y: 78,  w: 22, h: 125 },
+                    { x: 663, y: 257, w: 22, h: 125 },
+                    { x: 270, y: 160, w: 110, h: 20 },
+                    { x: 460, y: 160, w: 110, h: 20 },
+                    { x: 270, y: 280, w: 110, h: 20 },
+                    { x: 460, y: 280, w: 110, h: 20 },
+                    { x: 409, y: 92,  w: 22, h: 68 },
+                    { x: 409, y: 300, w: 22, h: 68 }
+                ]
+            },
+            fortress: {
+                nome: '🏜️ Fortaleza',
+                floor: '#2b2118', grid: 'rgba(254,215,170,0.05)', center: 'rgba(234,88,12,0.2)',
+                borderOut: '#ea580c', borderIn: '#fed7aa',
+                wallDark: '#7c2d12', wallMid: '#9a3412', wallEdge: '#fdba74',
+                walls: [
+                    // 4 Bunkers em L nos cantos + Cruz no centro
+                    { x: 145, y: 125, w: 85, h: 20 },
+                    { x: 210, y: 65,  w: 20, h: 60 },
+                    { x: 610, y: 125, w: 85, h: 20 },
+                    { x: 610, y: 65,  w: 20, h: 60 },
+                    { x: 145, y: 315, w: 85, h: 20 },
+                    { x: 210, y: 335, w: 20, h: 60 },
+                    { x: 610, y: 315, w: 85, h: 20 },
+                    { x: 610, y: 335, w: 20, h: 60 },
+                    { x: 365, y: 218, w: 110, h: 24 },
+                    { x: 408, y: 170, w: 24, h: 120 }
+                ]
+            },
+            pillars: {
+                nome: '❄️ Base Polar',
+                floor: '#0d1b2a', grid: 'rgba(56,189,248,0.07)', center: 'rgba(34,211,238,0.2)',
+                borderOut: '#0ea5e9', borderIn: '#a5f3fc',
+                wallDark: '#164e63', wallMid: '#0e7490', wallEdge: '#67e8f9',
+                walls: [
+                    { x: 180, y: 115, w: 46, h: 46 },
+                    { x: 180, y: 299, w: 46, h: 46 },
+                    { x: 614, y: 115, w: 46, h: 46 },
+                    { x: 614, y: 299, w: 46, h: 46 },
+                    { x: 325, y: 195, w: 42, h: 70 },
+                    { x: 473, y: 195, w: 42, h: 70 },
+                    { x: 397, y: 95,  w: 46, h: 28 },
+                    { x: 397, y: 337, w: 46, h: 28 }
+                ]
             }
         };
 
@@ -822,31 +911,6 @@
         const SKIN_LIST = ['militar', 'rubi', 'cyber', 'ouro', 'roxo', 'furtivo'];
         const BOT_NOMES = ['Panzer', 'Tigre', 'Blindado', 'Kanon', 'Bala', 'Trovão'];
 
-        // Layouts de obstáculos (paredes para ricochete) — sempre simétricos para 6 spawns!
-        const MAPAS = {
-            classic: [
-                { x: 185, y: 95,  w: 22, h: 115 },
-                { x: 185, y: 250, w: 22, h: 115 },
-                { x: 633, y: 95,  w: 22, h: 115 },
-                { x: 633, y: 250, w: 22, h: 115 },
-                { x: 350, y: 125, w: 140, h: 22 },
-                { x: 350, y: 313, w: 140, h: 22 },
-                { x: 398, y: 205, w: 44, h: 50 }
-            ],
-            maze: [
-                { x: 155, y: 78,  w: 22, h: 125 },
-                { x: 155, y: 257, w: 22, h: 125 },
-                { x: 663, y: 78,  w: 22, h: 125 },
-                { x: 663, y: 257, w: 22, h: 125 },
-                { x: 270, y: 160, w: 110, h: 20 },
-                { x: 460, y: 160, w: 110, h: 20 },
-                { x: 270, y: 280, w: 110, h: 20 },
-                { x: 460, y: 280, w: 110, h: 20 },
-                { x: 409, y: 72,  w: 22, h: 80 },
-                { x: 409, y: 308, w: 22, h: 80 }
-            ]
-        };
-
         const SPAWNS_6 = [
             { x: 75,  y: 78,  a: 0.35 },
             { x: 765, y: 78,  a: Math.PI - 0.35 },
@@ -856,9 +920,9 @@
             { x: 420, y: 414, a: -Math.PI / 2 }
         ];
 
-        const CHAVE_CFG = 'lucys_tankbattle_cfg_v1';
+        const CHAVE_CFG = 'lucys_tankbattle_cfg_v2';
         const CHAVE_RECORDES = 'lucys_tankbattle_recordes_v1';
-        const CFG_PADRAO = { modo: 'classico', skin: 'militar', autoRot: true, som: true, leve: false };
+        const CFG_PADRAO = { modo: 'classico', mapa: 'classic', skin: 'militar', autoRot: true, som: true, leve: false };
 
         let cfg = { ...CFG_PADRAO };
         try {
@@ -866,6 +930,7 @@
             if (s && typeof s === 'object') cfg = { ...CFG_PADRAO, ...s };
         } catch {}
         if (!MODOS_INFO[cfg.modo]) cfg.modo = 'classico';
+        if (!MAPAS_INFO[cfg.mapa]) cfg.mapa = 'classic';
         if (!SKINS[cfg.skin]) cfg.skin = 'militar';
 
         let recordes = { classico: 0, labirinto: 0, rapido: 0, letal: 0, hardcore: 0 };
@@ -918,6 +983,8 @@
         const btnOptComBots = document.getElementById('btnOptComBots');
         const btnOptSoPlayers = document.getElementById('btnOptSoPlayers');
 
+        const seletorMapas = document.getElementById('seletorMapas');
+        const labelMapa = document.getElementById('labelMapa');
         const seletorModos = document.getElementById('seletorModos');
         const modoDesc = document.getElementById('modoDesc');
         const btnJogar = document.getElementById('btnJogar');
@@ -933,10 +1000,12 @@
         const swLeve = document.getElementById('swLeve');
 
         let modoAtivo = cfg.modo;
+        let mapaAtivo = cfg.mapa;
         const modoCfg = () => MODOS_INFO[modoAtivo] || MODOS_INFO.classico;
+        const mapaCfg = () => MAPAS_INFO[mapaAtivo] || MAPAS_INFO.classic;
         let fillBots = true;
 
-        // ===== Orientação Deitada Automática (Fullscreen + Fallback CSS 90°) =====
+        // ===== Orientação Deitada Automática =====
         let isCssRotated = false;
         function atualizarOrientacao() {
             const emPe = window.innerHeight > window.innerWidth;
@@ -959,7 +1028,6 @@
             } catch {}
         }
 
-        // Helper 100% compatível com Android WebView
         function pathRoundRect(c2d, x, y, w, h, r) {
             const rad = Math.min(r, w * 0.5, h * 0.5);
             c2d.beginPath();
@@ -975,54 +1043,51 @@
             c2d.closePath();
         }
 
-        // ===== Cache Offscreen do Mapa (60 FPS garantidos) =====
-        let currentWalls = MAPAS.classic;
+        // ===== Cache Offscreen dos 4 Mapas =====
+        let currentWalls = MAPAS_INFO.classic.walls;
         const mapCache = document.createElement('canvas');
         mapCache.width = AW;
         mapCache.height = AH;
 
         function rebuildMapCache(mapKey) {
-            currentWalls = MAPAS[mapKey] || MAPAS.classic;
+            const info = MAPAS_INFO[mapKey] || MAPAS_INFO.classic;
+            currentWalls = info.walls;
             const mctx = mapCache.getContext('2d');
 
-            // Piso metálico tático com grade
-            mctx.fillStyle = '#181e29';
+            mctx.fillStyle = info.floor;
             mctx.fillRect(0, 0, AW, AH);
 
-            mctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            mctx.strokeStyle = info.grid;
             mctx.lineWidth = 1;
             mctx.beginPath();
             for (let x = 0; x <= AW; x += 40) { mctx.moveTo(x, 0); mctx.lineTo(x, AH); }
             for (let y = 0; y <= AH; y += 40) { mctx.moveTo(0, y); mctx.lineTo(AW, y); }
             mctx.stroke();
 
-            // Marca central
-            mctx.strokeStyle = 'rgba(255, 37, 87, 0.16)';
+            mctx.strokeStyle = info.center;
             mctx.lineWidth = 3;
             mctx.beginPath();
             mctx.arc(AW / 2, AH / 2, 68, 0, Math.PI * 2);
             mctx.stroke();
 
-            // Borda da arena (onde os tiros ricocheteiam!)
-            mctx.strokeStyle = '#ff2557';
+            mctx.strokeStyle = info.borderOut;
             mctx.lineWidth = 8;
             mctx.strokeRect(4, 4, AW - 8, AH - 8);
-            mctx.strokeStyle = '#fde047';
+            mctx.strokeStyle = info.borderIn;
             mctx.lineWidth = 2;
             mctx.strokeRect(9, 9, AW - 18, AH - 18);
 
-            // Paredes internas com relevo
             for (const w of currentWalls) {
-                mctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+                mctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
                 mctx.fillRect(w.x + 4, w.y + 5, w.w, w.h);
 
-                mctx.fillStyle = '#334155';
+                mctx.fillStyle = info.wallDark;
                 mctx.fillRect(w.x, w.y, w.w, w.h);
 
-                mctx.fillStyle = '#475569';
+                mctx.fillStyle = info.wallMid;
                 mctx.fillRect(w.x + 3, w.y + 3, w.w - 6, w.h - 6);
 
-                mctx.strokeStyle = '#64748b';
+                mctx.strokeStyle = info.wallEdge;
                 mctx.lineWidth = 2;
                 mctx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2);
             }
@@ -1078,12 +1143,22 @@
             win() { [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, f, 0.11, 'square', 0.07, i * 0.08)); }
         };
 
-        function atualizarUiModo() {
+        function atualizarUiModoEMapa() {
             const m = MODOS_INFO[cfg.modo] || MODOS_INFO.classico;
+            const mp = MAPAS_INFO[cfg.mapa] || MAPAS_INFO.classic;
             tagModo.textContent = m.tag;
             modoDesc.textContent = m.desc;
+            labelMapa.textContent = (IS_ONLINE && !IS_HOST)
+                ? `🗺️ Mapa escolhido pelo Host: ${mp.nome}`
+                : '🗺️ Escolha o Mapa (4 Arenas)';
+
             document.querySelectorAll('#modosGrid .btn-modo').forEach((b) => {
                 b.classList.toggle('ativo', b.dataset.modo === cfg.modo);
+                b.disabled = IS_ONLINE && !IS_HOST;
+            });
+            document.querySelectorAll('#mapasGrid .btn-mapa').forEach((b) => {
+                b.classList.toggle('ativo', b.dataset.mapa === cfg.mapa);
+                b.disabled = IS_ONLINE && !IS_HOST;
             });
         }
 
@@ -1107,7 +1182,7 @@
                 c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
             });
             atualizarOrientacao();
-            atualizarUiModo();
+            atualizarUiModoEMapa();
         }
 
         // ===== Estado do Jogo =====
@@ -1133,14 +1208,13 @@
         let myFinalKills = 0;
         let myDeathHandled = false;
 
-        // Controles locais
         let joyVec = { x: 0, y: 0 };
         let kbKeys = { u: false, d: false, l: false, r: false };
         let myFireSeq = 0;
         let myFireAngle = 0;
         let myLocalFireCd = 0;
 
-        let remoteStates = {}; // pid -> { x, y, a, vx, vy, fs, fa, age, lastSeen }
+        let remoteStates = {};
         let lastProcessedFireSeq = {};
 
         let hudThrottle = 0;
@@ -1165,7 +1239,6 @@
         let clientPosSyncTimer = 0;
         let metaSyncTimer = 0;
         let helloTimer = 0;
-        let lobbyAutoStartTimer = null;
 
         const cleanSlug = (r) => String(r || '').replace(/[^a-zA-Z0-9_-]/g, '');
         const getHostPeerId = () => `lucys-tank-${cleanSlug(ROOM_ID)}-host`;
@@ -1219,12 +1292,14 @@
                 : `${lista.length}/${EXPECTED_HUMANS} conectados • Modo PvP Puro (sem Bots)!`;
 
             atualizarUiBotsToggle();
+            atualizarUiModoEMapa();
 
             if (state === 'lobby') {
                 if (IS_HOST) {
                     const via = p2pHostReady ? 'P2P + MQTT' : (mqttConnected ? 'MQTT' : 'Conectando...');
+                    const todos = lista.length >= EXPECTED_HUMANS && EXPECTED_HUMANS > 1;
                     lobbyStatus.textContent = temConexaoAtiva()
-                        ? `🟢 Sala Pronta (${lista.length}P • ${via})`
+                        ? (todos ? `🔥 Todos conectados (${lista.length}P • ${via})! Clique em Iniciar!` : `🟢 Sala Pronta (${lista.length}P • ${via})`)
                         : '🟡 Conectando ao servidor online...';
                     if (!fillBots && lista.length < 2) {
                         btnJogar.disabled = true;
@@ -1241,7 +1316,7 @@
                         : (p2pFallbackActive ? '🔵 MQTT (Fallback 4G)' : '🟡 Fechando P2P...');
                     lobbyStatus.textContent = temConexaoAtiva() ? `🟢 ${modoRede}` : '🟡 Conectando...';
                     btnJogar.disabled = true;
-                    btnJogar.textContent = '⏳ Aguardando Host...';
+                    btnJogar.textContent = '⏳ Aguardando Host iniciar...';
                 }
             } else if (state === 'gameover' && IS_HOST) {
                 if (!fillBots && lista.length < 2) {
@@ -1261,7 +1336,6 @@
             IS_HOST = true;
             ROOM_ID = '';
             fillBots = true;
-            clearTimeout(lobbyAutoStartTimer);
             clearTimeout(p2pRetryTimer);
             clearTimeout(p2pFallbackTimer);
             try { mqttClient?.end(true); } catch {}
@@ -1272,12 +1346,14 @@
             lobbyBox.classList.remove('visivel');
             botsToggleWrap.classList.remove('visivel');
             btnFallbackSolo.style.display = 'none';
+            seletorMapas.classList.remove('oculto');
             seletorModos.classList.remove('oculto');
             btnJogar.disabled = false;
             btnJogar.textContent = '🪖 Entrar na Arena';
             ovBadge.textContent = 'MODO SOLO • 6 TANQUES';
             ovTitulo.textContent = 'Tank Battle';
             state = 'menu';
+            atualizarUiModoEMapa();
         }
 
         function enviarP2P(conn, tipo, dados) {
@@ -1304,13 +1380,8 @@
                 publicarLobbyHost();
                 if (state === 'playing' || state === 'countdown') {
                     publicarMetaHost();
-                } else if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
-                    lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
-                    lobbyAutoStartTimer = setTimeout(() => {
-                        lobbyAutoStartTimer = null;
-                        if (state === 'lobby') iniciarPartidaHost();
-                    }, 5000);
                 }
+                // SEM auto-start! Apenas o Host decide quando clicar em Iniciar!
             } else if (tipo === 'lobby' && !IS_HOST) {
                 if (Array.isArray(msg.peers)) {
                     lobbyPeers.clear();
@@ -1320,7 +1391,11 @@
                 if (msg.modo && MODOS_INFO[msg.modo]) {
                     cfg.modo = msg.modo;
                     modoAtivo = msg.modo;
-                    atualizarUiModo();
+                }
+                if (msg.mapa && MAPAS_INFO[msg.mapa]) {
+                    cfg.mapa = msg.mapa;
+                    mapaAtivo = msg.mapa;
+                    rebuildMapCache(msg.mapa);
                 }
                 if (msg.p2p && !p2pClientOpen && !p2pFallbackActive && peer && peer.open && !hostConn) {
                     tentarConectarP2PNoHost();
@@ -1518,7 +1593,7 @@
         function publicarLobbyHost() {
             if (!IS_ONLINE || !IS_HOST) return;
             const payload = {
-                modo: cfg.modo, bots: fillBots ? 1 : 0, p2p: p2pHostReady ? 1 : 0,
+                modo: cfg.modo, mapa: cfg.mapa, bots: fillBots ? 1 : 0, p2p: p2pHostReady ? 1 : 0,
                 peers: Array.from(lobbyPeers.values())
             };
             for (const conn of p2pConns.values()) enviarP2P(conn, 'lobby', payload);
@@ -1552,6 +1627,7 @@
             const payload = {
                 v: matchVersion,
                 md: modoAtivo,
+                mp: mapaAtivo,
                 t: tanks.map((t) => [t.id, t.name, t.skin, t.isBot ? 1 : 0, t.maxHp])
             };
             for (const conn of p2pConns.values()) enviarP2P(conn, 'meta', payload);
@@ -1573,6 +1649,7 @@
                 v: matchVersion,
                 st: state,
                 cd: countdownVal,
+                mp: mapaAtivo,
                 t: tanks.map((t) => [
                     t.id,
                     Math.round(t.x),
@@ -1583,8 +1660,11 @@
                     t.hp,
                     t.ammo,
                     Math.round(t.reloadTimer * 10),
-                    t.shieldHits,
-                    (t.alive ? 1 : 0) | (t.dmgTimer > 0 ? 2 : 0) | (t.spdTimer > 0 ? 4 : 0) | (t.fastRelTimer > 0 ? 8 : 0),
+                    Math.round(t.shieldTimer * 10),
+                    Math.round(t.dmgTimer * 10),
+                    Math.round(t.spdTimer * 10),
+                    Math.round(t.fastRelTimer * 10),
+                    t.alive ? 1 : 0,
                     Math.round(t.score),
                     t.kills,
                     t.place
@@ -1605,8 +1685,13 @@
         function aplicarMetaDoHost(msg) {
             if (msg.md && MODOS_INFO[msg.md]) {
                 modoAtivo = msg.md;
+                cfg.modo = msg.md;
                 tagModo.textContent = MODOS_INFO[msg.md].tag;
-                rebuildMapCache(MODOS_INFO[msg.md].map);
+            }
+            if (msg.mp && MAPAS_INFO[msg.mp]) {
+                mapaAtivo = msg.mp;
+                cfg.mapa = msg.mp;
+                rebuildMapCache(msg.mp);
             }
             knownMetaVersion = msg.v || 1;
             if (!Array.isArray(msg.t)) return;
@@ -1625,12 +1710,17 @@
         function aplicarSnapshotDoHost(msg) {
             lastSnapAge = 0;
             if (msg.v && msg.v !== knownMetaVersion) enviarHelloOnline();
+            if (msg.mp && MAPAS_INFO[msg.mp] && msg.mp !== mapaAtivo) {
+                mapaAtivo = msg.mp;
+                cfg.mapa = msg.mp;
+                rebuildMapCache(msg.mp);
+            }
 
             const prevState = state;
             const novaRodada = (msg.st === 'countdown' || msg.st === 'playing') && (prevState === 'lobby' || prevState === 'gameover');
             if (novaRodada) {
                 myFireSeq = 0;
-                rebuildMapCache(modoCfg().map);
+                rebuildMapCache(mapaAtivo);
             }
             countdownVal = msg.cd || 0;
 
@@ -1638,11 +1728,8 @@
                 const mapa = new Map(tanks.map((t) => [t.id, t]));
                 const novaLista = [];
                 for (const arr of msg.t) {
-                    const [id, x, y, a, vx, vy, hp, ammo, rel10, sh, flags, sc, kills, place] = arr;
-                    const alive = Boolean(flags & 1);
-                    const dmgOn = Boolean(flags & 2);
-                    const spdOn = Boolean(flags & 4);
-                    const fastRelOn = Boolean(flags & 8);
+                    const [id, x, y, a, vx, vy, hp, ammo, rel10, sh10, dmg10, spd10, fr10, aliveFlag, sc, kills, place] = arr;
+                    const alive = Boolean(aliveFlag);
                     const ant = mapa.get(id);
 
                     if (ant) {
@@ -1651,7 +1738,7 @@
                             if (id === MY_PID) { shakeTimer = 0.16; SFX.hit(); navigator.vibrate?.(15); }
                         } else if (id === MY_PID && hp > ant.hp) {
                             SFX.pickup();
-                            popups.push({ text: '🔧 +BLINDAGEM!', x: ant.x, y: ant.y - 22, life: 0.9, color: '#4ade80' });
+                            popups.push({ text: '🔧 +3 VIDA!', x: ant.x, y: ant.y - 22, life: 0.9, color: '#4ade80' });
                         }
                         if (ant.alive && !alive) {
                             spawnParticles(ant.x, ant.y, '#ff2557', 22, 180);
@@ -1662,6 +1749,18 @@
                         if (id === MY_PID && ant.reloadTimer > 0 && rel10 === 0 && ammo === MAX_AMMO) {
                             SFX.reloadDone();
                             popups.push({ text: '✅ RECARREGADO!', x: ant.x, y: ant.y - 24, life: 0.85, color: '#4ade80' });
+                        }
+                        if (id === MY_PID && sh10 > ant.shieldTimer * 10 + 15) {
+                            SFX.pickup();
+                            popups.push({ text: '🛡️ ESCUDO 5s!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#38bdf8' });
+                        }
+                        if (id === MY_PID && dmg10 > ant.dmgTimer * 10 + 15) {
+                            SFX.pickup();
+                            popups.push({ text: '🔥 DANO 2x (5s)!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#ff8aa5' });
+                        }
+                        if (id === MY_PID && spd10 > ant.spdTimer * 10 + 15) {
+                            SFX.pickup();
+                            popups.push({ text: '💨 TURBO 5s!', x: ant.x, y: ant.y - 24, life: 0.9, color: '#a5f3fc' });
                         }
 
                         if (id !== MY_PID || msg.st === 'countdown' || novaRodada || !alive) {
@@ -1677,11 +1776,11 @@
                         ant.hp = hp;
                         ant.ammo = ammo;
                         ant.reloadTimer = rel10 / 10;
-                        ant.shieldHits = sh;
+                        ant.shieldTimer = sh10 / 10;
+                        ant.dmgTimer = dmg10 / 10;
+                        ant.spdTimer = spd10 / 10;
+                        ant.fastRelTimer = fr10 / 10;
                         ant.alive = alive;
-                        ant.dmgTimer = dmgOn ? 1 : 0;
-                        ant.spdTimer = spdOn ? 1 : 0;
-                        ant.fastRelTimer = fastRelOn ? 1 : 0;
                         ant.score = sc; ant.kills = kills; ant.place = place;
                         novaLista.push(ant);
                     } else {
@@ -1690,8 +1789,9 @@
                         const nm = peerInfo?.name || (id === MY_PID ? nomeJogador : `Bot_${BOT_NOMES[id % 6]}`);
                         const tk = criarObjTanque(id, nm, sk, !peerInfo && id !== MY_PID, { x, y, a }, modoCfg().hp);
                         tk.hp = hp; tk.ammo = ammo; tk.reloadTimer = rel10 / 10;
-                        tk.shieldHits = sh; tk.alive = alive;
-                        tk.score = sc; tk.kills = kills; tk.place = place;
+                        tk.shieldTimer = sh10 / 10; tk.dmgTimer = dmg10 / 10;
+                        tk.spdTimer = spd10 / 10; tk.fastRelTimer = fr10 / 10;
+                        tk.alive = alive; tk.score = sc; tk.kills = kills; tk.place = place;
                         novaLista.push(tk);
                     }
                 }
@@ -1755,7 +1855,7 @@
                 ammo: MAX_AMMO,
                 reloadTimer: 0,
                 fireCd: 0,
-                shieldHits: 0,
+                shieldTimer: 0,
                 dmgTimer: 0,
                 spdTimer: 0,
                 fastRelTimer: 0,
@@ -1794,14 +1894,12 @@
         }
 
         function iniciarPartidaHost() {
-            clearTimeout(lobbyAutoStartTimer);
-            lobbyAutoStartTimer = null;
-
             matchVersion++;
             knownMetaVersion = matchVersion;
             modoAtivo = cfg.modo;
+            mapaAtivo = cfg.mapa;
             const mc = modoCfg();
-            rebuildMapCache(mc.map);
+            rebuildMapCache(mapaAtivo);
 
             tanks = [];
             bullets = [];
@@ -1860,7 +1958,7 @@
             publicarEstadoHost(true, true);
         }
 
-        // ===== Colisão Tanque vs Paredes e Bordas =====
+        // ===== Colisão Tanque vs Paredes =====
         function resolverColisaoTanqueParedes(t) {
             const pad = 11 + t.r;
             if (t.x < pad) t.x = pad;
@@ -1896,14 +1994,14 @@
 
         function spawnPickup() {
             if (pickups.length >= 4) return;
-            for (let tries = 0; tries < 14; tries++) {
+            for (let tries = 0; tries < 16; tries++) {
                 const x = 60 + Math.random() * (AW - 120);
                 const y = 50 + Math.random() * (AH - 100);
                 if (pontoEmParede(x, y, 22)) continue;
                 const pool = modoCfg().repairs
                     ? ['repair', 'repair', 'reload', 'dmg', 'shield', 'speed']
                     : ['reload', 'dmg', 'shield', 'speed'];
-                pickups.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)], r: 14, life: 20 });
+                pickups.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)], r: 14, life: 18 });
                 break;
             }
         }
@@ -1955,7 +2053,6 @@
                 dispararTanque(me, me.angle);
                 atualizarHud(true);
             } else {
-                // Cliente solicita tiro imediato ao Host com sequência única (evita perda/duplicação!)
                 if (myLocalFireCd > 0 || me.reloadTimer > 0 || me.ammo <= 0) return;
                 myLocalFireCd = 0.27;
                 myFireSeq++;
@@ -1964,7 +2061,7 @@
                 me.ammo = Math.max(0, me.ammo - 1);
                 SFX.shoot(me.dmgTimer > 0);
                 navigator.vibrate?.(10);
-                clientPosSyncTimer = 0; // Envia agora mesmo pro Host!
+                clientPosSyncTimer = 0;
                 atualizarHud(true);
             }
         }
@@ -1974,6 +2071,10 @@
             const vivosAntes = tanks.filter((t) => t.alive).length;
             alvo.alive = false;
             alvo.hp = 0;
+            alvo.shieldTimer = 0;
+            alvo.dmgTimer = 0;
+            alvo.spdTimer = 0;
+            alvo.fastRelTimer = 0;
             alvo.place = vivosAntes;
 
             const killer = tanks.find((t) => t.id === killerId);
@@ -2050,9 +2151,11 @@
 
             if (IS_ONLINE && !IS_HOST) {
                 seletorModos.classList.add('oculto');
+                seletorMapas.classList.remove('oculto');
                 btnJogar.disabled = true;
                 btnJogar.textContent = '⏳ Aguardando Host...';
             } else {
+                seletorMapas.classList.remove('oculto');
                 seletorModos.classList.remove('oculto');
                 btnJogar.disabled = false;
                 btnJogar.textContent = IS_ONLINE ? '🔄 Nova Rodada Online' : '🪖 Jogar Novamente';
@@ -2060,6 +2163,7 @@
 
             atualizarListaLobbyUi();
             atualizarUiBotsToggle();
+            atualizarUiModoEMapa();
             btnCopiarPlacar.style.display = myFinalScore > 0 ? 'inline-block' : 'none';
             btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
             overlayGame.classList.remove('oculto');
@@ -2075,12 +2179,14 @@
                 ovBadge.textContent = `PAUSADO • ${modoCfg().tag}`;
                 ovTitulo.textContent = 'Pausa Tática';
                 ovResumo.classList.remove('visivel');
+                seletorMapas.classList.add('oculto');
                 seletorModos.classList.add('oculto');
                 btnJogar.textContent = '▶ Continuar';
                 btnCopiarPlacar.style.display = 'none';
                 overlayGame.classList.remove('oculto');
             } else {
                 state = 'playing';
+                seletorMapas.classList.remove('oculto');
                 seletorModos.classList.remove('oculto');
                 overlayGame.classList.add('oculto');
             }
@@ -2097,7 +2203,7 @@
             if (me) {
                 const sHp = `❤️ ${Math.max(0, me.hp)}/${me.maxHp}`;
                 if (forcar || sHp !== hudCache.hp) { hudCache.hp = sHp; hudHp.textContent = sHp; }
-                const low = me.hp <= 4;
+                const low = me.hp <= 3;
                 if (forcar || low !== hudCache.hpLow) { hudCache.hpLow = low; hudHp.classList.toggle('baixo', low); }
 
                 const sKills = `💥 ${me.kills}`;
@@ -2106,7 +2212,6 @@
                 const sPts = `🏆 ${Math.floor(me.score).toLocaleString('pt-BR')}`;
                 if (forcar || sPts !== hudCache.pts) { hudCache.pts = sPts; hudPontos.textContent = sPts; }
 
-                // Munição (3 bolinhas) + Timer de 5s no botão de tiro!
                 if (forcar || me.ammo !== hudCache.ammo) {
                     hudCache.ammo = me.ammo;
                     const pips = ammoPips.children;
@@ -2131,12 +2236,11 @@
             }
         }
 
-        // ===== IA Tática dos Tanques Bots =====
+        // ===== IA dos Bots =====
         function atualizarBotTanque(bot, dt) {
             bot.aiTimer -= dt;
             bot.aiShootCd -= dt;
 
-            // 1. Escolhe alvo inimigo mais próximo ou power-up
             let alvo = null;
             let bestD = Infinity;
             for (const o of tanks) {
@@ -2148,7 +2252,7 @@
             let goalX = alvo ? alvo.x : AW / 2;
             let goalY = alvo ? alvo.y : AH / 2;
 
-            const rep = bot.hp <= 6 ? pickups.find((p) => p.type === 'repair') : pickups[0];
+            const rep = bot.hp <= 5 ? pickups.find((p) => p.type === 'repair') : pickups[0];
             if (rep && Math.hypot(rep.x - bot.x, rep.y - bot.y) < 220) {
                 goalX = rep.x; goalY = rep.y;
             }
@@ -2156,7 +2260,6 @@
             if (bot.aiTimer <= 0) {
                 bot.aiTimer = 0.65 + Math.random() * 0.7;
                 const desired = Math.atan2(goalY - bot.y, goalX - bot.x);
-                // Desvia um pouco se estiver muito perto do alvo ou de parede
                 const aheadX = bot.x + Math.cos(desired) * 44;
                 const aheadY = bot.y + Math.sin(desired) * 44;
                 if (pontoEmParede(aheadX, aheadY, 18)) {
@@ -2175,14 +2278,12 @@
             bot.y += bot.vy * dt;
             resolverColisaoTanqueParedes(bot);
 
-            // Mira suavemente para o inimigo (ou direção que anda)
             const aimTarget = alvo ? Math.atan2(alvo.y - bot.y, alvo.x - bot.x) : bot.aiAngle;
             let da = aimTarget - bot.angle;
             while (da > Math.PI) da -= Math.PI * 2;
             while (da < -Math.PI) da += Math.PI * 2;
             bot.angle += Math.max(-5.5 * dt, Math.min(5.5 * dt, da));
 
-            // Dispara quando alinhado!
             if (alvo && bot.aiShootCd <= 0 && Math.abs(da) < 0.25 && bot.ammo > 0 && bot.reloadTimer <= 0) {
                 if (dispararTanque(bot, bot.angle)) {
                     bot.aiShootCd = 0.55 + Math.random() * 0.55;
@@ -2237,13 +2338,18 @@
 
             if (state === 'menu') return;
 
-            // ===== MODO CLIENTE ONLINE (Movimento Local 0ms + Anti-TP 80ms) =====
+            // ===== MODO CLIENTE ONLINE =====
             if (IS_ONLINE && !IS_HOST) {
                 lastSnapAge += dt;
                 const mc = modoCfg();
 
                 for (const t of tanks) {
                     if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - 24 * dt);
+                    // Decrementa suavemente timers visuais entre snapshots
+                    if (t.shieldTimer > 0) t.shieldTimer = Math.max(0, t.shieldTimer - dt);
+                    if (t.dmgTimer > 0) t.dmgTimer = Math.max(0, t.dmgTimer - dt);
+                    if (t.spdTimer > 0) t.spdTimer = Math.max(0, t.spdTimer - dt);
+                    if (t.fastRelTimer > 0) t.fastRelTimer = Math.max(0, t.fastRelTimer - dt);
 
                     if (t.id === MY_PID && t.alive && state === 'playing') {
                         const mv = obterVetorMovimentoLocal();
@@ -2261,7 +2367,6 @@
                         }
                         resolverColisaoTanqueParedes(t);
 
-                        // Separação sólida local contra outros tanques
                         for (const o of tanks) {
                             if (!o.alive || o.id === t.id) continue;
                             const dx = t.x - o.x, dy = t.y - o.y;
@@ -2294,7 +2399,6 @@
                     }
                 }
 
-                // Suaviza o movimento visual das balas entre pacotes
                 for (const b of bullets) {
                     b.x += b.vx * dt;
                     b.y += b.vy * dt;
@@ -2340,17 +2444,17 @@
                 spawnPickupTimer = 6.2 + Math.random() * 2.5;
             }
 
-            // 1) Atualiza Tanques
+            // 1) Atualiza Tanques e Timers de 5s dos Power-ups
             for (const t of tanks) {
                 if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - 24 * dt);
                 if (!t.alive) continue;
 
                 if (t.fireCd > 0) t.fireCd = Math.max(0, t.fireCd - dt);
+                if (t.shieldTimer > 0) t.shieldTimer = Math.max(0, t.shieldTimer - dt);
                 if (t.dmgTimer > 0) t.dmgTimer = Math.max(0, t.dmgTimer - dt);
                 if (t.spdTimer > 0) t.spdTimer = Math.max(0, t.spdTimer - dt);
                 if (t.fastRelTimer > 0) t.fastRelTimer = Math.max(0, t.fastRelTimer - dt);
 
-                // Recarga de 5 segundos após gastar os 3 tiros!
                 if (t.reloadTimer > 0) {
                     t.reloadTimer -= dt;
                     if (t.reloadTimer <= 0) {
@@ -2383,7 +2487,6 @@
                     t.vx = rs.vx; t.vy = rs.vy;
                     resolverColisaoTanqueParedes(t);
 
-                    // Dispara no Host quando o convidado incrementar fs!
                     const prevFs = lastProcessedFireSeq[t.id] || 0;
                     if (rs.fs > prevFs) {
                         lastProcessedFireSeq[t.id] = rs.fs;
@@ -2409,7 +2512,7 @@
                 }
             }
 
-            // 2) Separação física Tanque x Tanque
+            // 2) Separação Tanque x Tanque
             for (let i = 0; i < tanks.length; i++) {
                 const a = tanks[i];
                 if (!a.alive) continue;
@@ -2430,7 +2533,7 @@
                 }
             }
 
-            // 3) Balas com RICOCHETE nas paredes até a distância máxima + Acertos (12 tiros!)
+            // 3) Balas com Ricochete + Acertos (9 tiros!)
             const SUB = 2;
             const subDt = dt / SUB;
             for (let i = bullets.length - 1; i >= 0; i--) {
@@ -2445,7 +2548,6 @@
                     b.dist += Math.hypot(b.x - prevX, b.y - prevY);
                     b.age += subDt;
 
-                    // Ricochete nas bordas da arena
                     let quicou = false;
                     if (b.x - BULLET_R < 10) { b.x = 10 + BULLET_R; b.vx = Math.abs(b.vx); quicou = true; }
                     else if (b.x + BULLET_R > AW - 10) { b.x = AW - 10 - BULLET_R; b.vx = -Math.abs(b.vx); quicou = true; }
@@ -2453,20 +2555,14 @@
                     if (b.y - BULLET_R < 10) { b.y = 10 + BULLET_R; b.vy = Math.abs(b.vy); quicou = true; }
                     else if (b.y + BULLET_R > AH - 10) { b.y = AH - 10 - BULLET_R; b.vy = -Math.abs(b.vy); quicou = true; }
 
-                    // Ricochete nos blocos internos
                     for (let wIdx = 0; wIdx < currentWalls.length; wIdx++) {
                         const w = currentWalls[wIdx];
                         if (b.x + BULLET_R > w.x && b.x - BULLET_R < w.x + w.w && b.y + BULLET_R > w.y && b.y - BULLET_R < w.y + w.h) {
-                            const hitFromLeftOrRight = (prevX + BULLET_R <= w.x + 2) || (prevX - BULLET_R >= w.x + w.w - 2);
-                            const hitFromTopOrBot = (prevY + BULLET_R <= w.y + 2) || (prevY - BULLET_R >= w.y + w.h - 2);
-                            if (hitFromLeftOrRight && !hitFromTopOrBot) {
-                                b.vx = -b.vx;
-                                b.x = prevX;
-                            } else if (hitFromTopOrBot && !hitFromLeftOrRight) {
-                                b.vy = -b.vy;
-                                b.y = prevY;
-                            } else {
-                                // Canto: decide pelo menor overlap
+                            const hitLR = (prevX + BULLET_R <= w.x + 2) || (prevX - BULLET_R >= w.x + w.w - 2);
+                            const hitTB = (prevY + BULLET_R <= w.y + 2) || (prevY - BULLET_R >= w.y + w.h - 2);
+                            if (hitLR && !hitTB) { b.vx = -b.vx; b.x = prevX; }
+                            else if (hitTB && !hitLR) { b.vy = -b.vy; b.y = prevY; }
+                            else {
                                 const ovX = Math.min(b.x + BULLET_R - w.x, w.x + w.w - (b.x - BULLET_R));
                                 const ovY = Math.min(b.y + BULLET_R - w.y, w.y + w.h - (b.y - BULLET_R));
                                 if (ovX < ovY) { b.vx = -b.vx; b.x = prevX; }
@@ -2481,15 +2577,11 @@
                         b.bounces++;
                         spawnParticles(b.x, b.y, '#67e8f9', 4, 80);
                         if (b.ownerId === MY_PID) SFX.bounce();
-                        if (b.bounces > BULLET_MAX_BOUNCES) { remover = true; break; }
+                        if (b.bounces > mc.maxBounces) { remover = true; break; }
                     }
 
-                    if (b.dist >= BULLET_MAX_DIST) {
-                        remover = true;
-                        break;
-                    }
+                    if (b.dist >= mc.maxDist) { remover = true; break; }
 
-                    // Colisão da bala com tanques inimigos
                     for (let tIdx = 0; tIdx < tanks.length; tIdx++) {
                         const alvo = tanks[tIdx];
                         if (!alvo.alive || alvo.id === b.ownerId) continue;
@@ -2497,8 +2589,8 @@
                             remover = true;
                             spawnParticles(b.x, b.y, '#fde047', 7, 130);
 
-                            if (alvo.shieldHits > 0) {
-                                alvo.shieldHits--;
+                            // Escudo agora funciona por tempo (5s) em vez de durar infinito!
+                            if (alvo.shieldTimer > 0) {
                                 if (alvo.id === MY_PID || b.ownerId === MY_PID) {
                                     SFX.bounce();
                                     popups.push({ text: '🛡️ BLOQ!', x: alvo.x, y: alvo.y - 20, life: 0.7, color: '#38bdf8' });
@@ -2506,7 +2598,7 @@
                             } else {
                                 alvo.hp -= b.dmg;
                                 const atirador = tanks.find((x) => x.id === b.ownerId);
-                                if (atirador) atirador.score += 75 * b.dmg * mc.ptsMult;
+                                if (atirador) atirador.score += 85 * b.dmg * mc.ptsMult;
 
                                 if (alvo.id === MY_PID || b.ownerId === MY_PID) {
                                     SFX.hit();
@@ -2533,7 +2625,7 @@
                 if (remover) bullets.splice(i, 1);
             }
 
-            // 4) Power-ups na arena
+            // 4) Power-ups com Timer Fixo de 5.0 segundos!
             for (let i = pickups.length - 1; i >= 0; i--) {
                 const pk = pickups[i];
                 pk.life -= dt;
@@ -2542,22 +2634,22 @@
                     if (!t.alive) continue;
                     if (Math.hypot(t.x - pk.x, t.y - pk.y) < t.r + pk.r) {
                         if (pk.type === 'repair') {
-                            t.hp = Math.min(t.maxHp, t.hp + 4);
-                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔧 +4 VIDA!', x: t.x, y: t.y - 22, life: 0.9, color: '#4ade80' }); }
+                            t.hp = Math.min(t.maxHp, t.hp + 3);
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔧 +3 VIDA!', x: t.x, y: t.y - 22, life: 0.9, color: '#4ade80' }); }
                         } else if (pk.type === 'reload') {
                             t.ammo = MAX_AMMO;
                             t.reloadTimer = 0;
-                            t.fastRelTimer = 10;
-                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '⚡ RECARGA 2x!', x: t.x, y: t.y - 22, life: 0.9, color: '#38bdf8' }); }
+                            t.fastRelTimer = BUFF_DURATION;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '⚡ RECARGA 2x (5s)!', x: t.x, y: t.y - 22, life: 0.9, color: '#38bdf8' }); }
                         } else if (pk.type === 'dmg') {
-                            t.dmgTimer = 9;
-                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔥 DANO 2x!', x: t.x, y: t.y - 22, life: 0.9, color: '#ff8aa5' }); }
+                            t.dmgTimer = BUFF_DURATION;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔥 DANO 2x (5s)!', x: t.x, y: t.y - 22, life: 0.9, color: '#ff8aa5' }); }
                         } else if (pk.type === 'shield') {
-                            t.shieldHits = 3;
-                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🛡️ ESCUDO (3)!', x: t.x, y: t.y - 22, life: 0.9, color: '#fde047' }); }
+                            t.shieldTimer = BUFF_DURATION;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🛡️ ESCUDO 5s!', x: t.x, y: t.y - 22, life: 0.9, color: '#38bdf8' }); }
                         } else if (pk.type === 'speed') {
-                            t.spdTimer = 9;
-                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '💨 TURBO!', x: t.x, y: t.y - 22, life: 0.9, color: '#a5f3fc' }); }
+                            t.spdTimer = BUFF_DURATION;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '💨 TURBO 5s!', x: t.x, y: t.y - 22, life: 0.9, color: '#a5f3fc' }); }
                         }
                         pickups.splice(i, 1);
                         break;
@@ -2571,13 +2663,13 @@
             if (IS_ONLINE && IS_HOST) {
                 p2pSyncTimer -= dt;
                 if (p2pSyncTimer <= 0) {
-                    p2pSyncTimer = 0.05; // 20 Hz no P2P
+                    p2pSyncTimer = 0.05;
                     if (p2pConns.size > 0) publicarEstadoHost(true, false);
                 }
                 if (temConvidadoNoMqtt()) {
                     mqttSyncTimer -= dt;
                     if (mqttSyncTimer <= 0) {
-                        mqttSyncTimer = 0.08; // 12.5 Hz no MQTT fallback
+                        mqttSyncTimer = 0.08;
                         publicarEstadoHost(false, true);
                     }
                 }
@@ -2589,7 +2681,7 @@
             }
         }
 
-        // ===== Renderização da Arena Completa =====
+        // ===== Renderização =====
         function drawTank(t) {
             const sk = SKINS[t.skin] || SKINS.militar;
 
@@ -2597,7 +2689,6 @@
             ctx.translate(t.x, t.y);
 
             if (!t.alive) {
-                // Cratera / sucata do tanque abatido
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
                 ctx.beginPath();
                 ctx.arc(0, 0, 17, 0, Math.PI * 2);
@@ -2609,16 +2700,19 @@
                 return;
             }
 
-            // Auras de poder ativo
-            if (t.shieldHits > 0) {
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2.6;
-                ctx.beginPath();
-                ctx.arc(0, 0, t.r + 6, 0, Math.PI * 2);
-                ctx.stroke();
+            // Escudo por 5s (pisca rápido nos últimos 1.5s avisando que está acabando!)
+            if (t.shieldTimer > 0) {
+                const piscando = t.shieldTimer < 1.5 && Math.floor(animClock * 16) % 2 === 0;
+                if (!piscando) {
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.8;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, t.r + 6, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
             }
             if (t.dmgTimer > 0) {
-                ctx.strokeStyle = 'rgba(255, 37, 87, 0.8)';
+                ctx.strokeStyle = 'rgba(255, 37, 87, 0.85)';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.arc(0, 0, t.r + 9, 0, Math.PI * 2);
@@ -2627,16 +2721,13 @@
 
             ctx.rotate(t.angle);
 
-            // Sombra
             ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
             ctx.fillRect(-15, -13, 33, 30);
 
-            // Esteiras (lagartas do tanque)
             ctx.fillStyle = '#09090b';
             ctx.fillRect(-16, -15, 32, 6);
             ctx.fillRect(-16, 9, 32, 6);
 
-            // Chassi
             ctx.fillStyle = sk.body;
             pathRoundRect(ctx, -14, -11, 28, 22, 4);
             ctx.fill();
@@ -2644,18 +2735,15 @@
             ctx.lineWidth = t.id === MY_PID ? 1.8 : 1.2;
             ctx.stroke();
 
-            // Detalhe traseiro do motor
             ctx.fillStyle = sk.dark;
             ctx.fillRect(-12, -8, 6, 16);
 
-            // Canhão (com recuo ao atirar!)
             const rec = t.recoil || 0;
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(4 - rec, -3.5, 20, 7);
             ctx.fillStyle = t.dmgTimer > 0 ? '#fde047' : sk.turret;
             ctx.fillRect(5 - rec, -2.2, 18, 4.4);
 
-            // Torre circular central
             ctx.fillStyle = sk.dark;
             ctx.beginPath();
             ctx.arc(0, 0, 9, 0, Math.PI * 2);
@@ -2667,7 +2755,7 @@
 
             ctx.restore();
 
-            // Barra de Vida (12 acertos) + Nick + Timer de 5s de Recarga em cima do tanque
+            // Barra de Vida (9 acertos) + Nick
             const hpPct = Math.max(0, Math.min(1, t.hp / (t.maxHp || BASE_HP)));
             const bw = 34;
             ctx.fillStyle = 'rgba(9, 7, 15, 0.85)';
@@ -2681,7 +2769,7 @@
             ctx.fillStyle = t.id === MY_PID ? '#fde047' : (t.isBot ? '#cbd5e1' : '#67e8f9');
             ctx.fillText(`${t.name} (${t.hp})`, t.x, t.y - 33);
 
-            // Mostra a barrinha/timer de 5s quando estiver recarregando!
+            // Timer de 5s de recarga abaixo do tanque
             if (t.reloadTimer > 0) {
                 const relMax = modoCfg().reload * (t.fastRelTimer > 0 ? 0.5 : 1);
                 const pct = Math.max(0, Math.min(1, 1 - t.reloadTimer / relMax));
@@ -2695,6 +2783,36 @@
             }
         }
 
+        function drawActiveBuffsBar() {
+            const me = getMyTank();
+            if (!me || !me.alive || state !== 'playing') return;
+            const ativos = [];
+            if (me.shieldTimer > 0) ativos.push({ txt: `🛡️ ${me.shieldTimer.toFixed(1)}s`, bg: '#0284c7' });
+            if (me.dmgTimer > 0) ativos.push({ txt: `🔥 ${me.dmgTimer.toFixed(1)}s`, bg: '#dc2626' });
+            if (me.spdTimer > 0) ativos.push({ txt: `💨 ${me.spdTimer.toFixed(1)}s`, bg: '#7c3aed' });
+            if (me.fastRelTimer > 0) ativos.push({ txt: `⚡ ${me.fastRelTimer.toFixed(1)}s`, bg: '#ca8a04' });
+            if (ativos.length === 0) return;
+
+            const pillW = 64;
+            const gap = 6;
+            const totalW = ativos.length * pillW + (ativos.length - 1) * gap;
+            let startX = (AW - totalW) / 2;
+
+            ctx.font = '900 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const b of ativos) {
+                ctx.fillStyle = 'rgba(8, 6, 14, 0.84)';
+                ctx.fillRect(startX, 14, pillW, 19);
+                ctx.strokeStyle = b.bg;
+                ctx.lineWidth = 1.6;
+                ctx.strokeRect(startX, 14, pillW, 19);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(b.txt, startX + pillW / 2, 24);
+                startX += pillW + gap;
+            }
+        }
+
         function render() {
             ctx.save();
             if (shakeTimer > 0 && !cfg.leve) {
@@ -2702,10 +2820,8 @@
                 ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
             }
 
-            // 1 único drawImage para toda a arena + paredes!
             ctx.drawImage(mapCache, 0, 0);
 
-            // Pickups
             for (let i = 0; i < pickups.length; i++) {
                 const pk = pickups[i];
                 const bob = Math.sin(animClock * 7 + pk.x) * 2.5;
@@ -2724,11 +2840,9 @@
                 ctx.fillText(icons[pk.type] || '⭐', pk.x, pk.y + bob + 1);
             }
 
-            // Tanques (destruídos embaixo, vivos por cima)
             for (let i = 0; i < tanks.length; i++) if (!tanks[i].alive) drawTank(tanks[i]);
             for (let i = 0; i < tanks.length; i++) if (tanks[i].alive) drawTank(tanks[i]);
 
-            // Projéteis com ricochete
             for (let i = 0; i < bullets.length; i++) {
                 const b = bullets[i];
                 const forte = b.dmg > 1;
@@ -2743,7 +2857,6 @@
                 ctx.fill();
             }
 
-            // Partículas e popups
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
                 ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
@@ -2765,7 +2878,8 @@
                 ctx.globalAlpha = 1;
             }
 
-            // Kill Feed discreto no topo esquerdo da arena
+            drawActiveBuffsBar();
+
             if ((state === 'playing' || state === 'countdown') && killFeed.length > 0) {
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
@@ -2778,7 +2892,6 @@
                 }
             }
 
-            // Alerta de conexão
             if ((state === 'playing' || state === 'countdown') && IS_ONLINE) {
                 if (!temConexaoAtiva()) {
                     ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
@@ -2828,7 +2941,7 @@
             requestAnimationFrame(mainLoop);
         }
 
-        // ===== Joystick Virtual (com remapeamento automático quando CSS rotaciona 90°) =====
+        // ===== Joystick Virtual =====
         let joyPtrId = null;
         const JOY_MAX = 36;
 
@@ -2839,7 +2952,6 @@
             const sdx = e.clientX - cx;
             const sdy = e.clientY - cy;
 
-            // Se a tela está deitada via CSS rotate(90deg), remapeia o eixo do dedo!
             const lx = isCssRotated ? sdy : sdx;
             const ly = isCssRotated ? -sdx : sdy;
 
@@ -2876,7 +2988,6 @@
         joyZone.addEventListener('pointerup', soltarJoy);
         joyZone.addEventListener('pointercancel', soltarJoy);
 
-        // Botão de Tiro
         btnFire.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             btnFire.classList.add('ativo');
@@ -2887,7 +2998,6 @@
         btnFire.addEventListener('pointercancel', soltarFire);
         btnFire.addEventListener('pointerleave', soltarFire);
 
-        // Teclado (PC / teste)
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') kbKeys.u = true;
             else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') kbKeys.d = true;
@@ -2908,14 +3018,27 @@
         });
 
         // ===== Eventos de UI =====
+        document.querySelectorAll('#mapasGrid .btn-mapa').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (IS_ONLINE && !IS_HOST) return;
+                if (!MAPAS_INFO[btn.dataset.mapa]) return;
+                cfg.mapa = btn.dataset.mapa;
+                mapaAtivo = cfg.mapa;
+                rebuildMapCache(cfg.mapa);
+                salvarConfig();
+                atualizarUiModoEMapa();
+                if (IS_ONLINE && IS_HOST) publicarLobbyHost();
+            });
+        });
+
         document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
             btn.addEventListener('click', () => {
+                if (IS_ONLINE && !IS_HOST) return;
                 if (!MODOS_INFO[btn.dataset.modo]) return;
                 cfg.modo = btn.dataset.modo;
                 modoAtivo = cfg.modo;
-                rebuildMapCache(MODOS_INFO[cfg.modo].map);
                 salvarConfig();
-                atualizarUiModo();
+                atualizarUiModoEMapa();
                 if (IS_ONLINE && IS_HOST) publicarLobbyHost();
             });
         });
@@ -2924,8 +3047,6 @@
             btn.addEventListener('click', () => {
                 if (!IS_ONLINE || !IS_HOST) return;
                 fillBots = btn.dataset.bots === '1';
-                clearTimeout(lobbyAutoStartTimer);
-                lobbyAutoStartTimer = null;
                 atualizarListaLobbyUi();
                 publicarLobbyHost();
             });
@@ -2933,6 +3054,7 @@
 
         async function copiarMeuPlacar(botaoAlvo) {
             const modoNome = MODOS_INFO[modoAtivo]?.nome || 'Clássico';
+            const mapaNome = (MAPAS_INFO[mapaAtivo]?.nome || 'Clássico').replace(/^[^\s]+\s*/, '');
             const recModo = recordes[modoAtivo] || 0;
             const tipoSala = !IS_ONLINE ? 'Solo' : (tanks.some((t) => t.isBot) ? 'Online + Bots' : 'Online PvP');
             let copiou = false;
@@ -2946,7 +3068,7 @@
                     modoNome,
                     pontos: Math.floor(myFinalScore),
                     recorde: recModo,
-                    linhaExtra: `┃│🏆 » *Posição:* ${myFinalPos}º | *Abates:* ${myFinalKills} | *Arena:* ${tipoSala}`
+                    linhaExtra: `┃│🏆 » *Posição:* ${myFinalPos}º | *Abates:* ${myFinalKills} | *Mapa:* ${mapaNome} (${tipoSala})`
                 });
             }
             const orig = botaoAlvo.textContent;
@@ -3001,7 +3123,7 @@
         });
 
         document.getElementById('btnResetCfg').addEventListener('click', () => {
-            cfg = { ...CFG_PADRAO, modo: cfg.modo };
+            cfg = { ...CFG_PADRAO, modo: cfg.modo, mapa: cfg.mapa };
             aplicarConfig();
         });
         document.getElementById('btnSalvarCfg').addEventListener('click', () => {
@@ -3010,7 +3132,7 @@
         });
 
         // Boot inicial
-        rebuildMapCache(modoCfg().map);
+        rebuildMapCache(mapaAtivo);
         aplicarConfig();
         if (IS_ONLINE) conectarSalaOnline();
         atualizarHud(true);
