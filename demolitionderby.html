@@ -193,6 +193,7 @@
             flex-shrink: 0;
         }
         .tag-online.visivel { display: inline-block; }
+        .tag-online.mqtt { background: #38bdf8; color: #082f49; }
         .tag-online.offline { background: #ef4444; color: #fff; }
 
         .subtitulo {
@@ -753,7 +754,7 @@
                     <div class="titulo-linha">
                         <span class="titulo">DEMOLITION DERBY</span>
                         <span class="tag-modo" id="tagModo">CLÁSSICO</span>
-                        <span class="tag-online" id="tagOnline">ON</span>
+                        <span class="tag-online" id="tagOnline">P2P</span>
                     </div>
                     <div class="subtitulo" id="subtituloBot">LUCY'S BOT • ARENA 10 CARROS</div>
                 </div>
@@ -921,6 +922,7 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
@@ -1383,25 +1385,61 @@
         let hudThrottle = 0;
         const hudCache = { pts: '', vivos: '', kills: '', rec: '', hp: '', hpLow: false, turbo: '', btnOn: false, btnReady: false };
 
-        // ===== Networking Online =====
+        // ===== Rede Híbrida: PeerJS (WebRTC P2P Principal, 20Hz) + MQTT (Fallback 4G Automático) =====
         let mqttClient = null;
-        let netConnected = false;
+        let mqttConnected = false;
+        let peer = null;
+        let p2pHostReady = false;
+        let hostConn = null;          // No cliente: DataConnection direta com o Host
+        let p2pClientOpen = false;    // No cliente: true quando P2P está ativo
+        let p2pFallbackActive = false;
+        let p2pRetries = 0;
+        let p2pRetryTimer = null;
+        let p2pFallbackTimer = null;
+        const p2pConns = new Map();   // No host: pid -> DataConnection
+
         let lobbyPeers = new Map();
-        let netSyncTimer = 0;
+        let p2pSyncTimer = 0;
+        let mqttSyncTimer = 0;
         let clientPosSyncTimer = 0;
         let metaSyncTimer = 0;
         let helloTimer = 0;
         let lobbyAutoStartTimer = null;
 
+        const cleanRoomSlug = (r) => String(r || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const getHostPeerId = () => `lucys-derby-${cleanRoomSlug(ROOM_ID)}-host`;
+
         function getMyCar() {
             return cars.find((c) => c.id === MY_PID) || cars[0] || null;
         }
 
+        function temConexaoAtiva() {
+            if (!IS_ONLINE) return true;
+            if (navigator.onLine === false) return false;
+            return IS_HOST ? (p2pHostReady || mqttConnected) : (p2pClientOpen || mqttConnected);
+        }
+
         function atualizarTagNet() {
             if (!IS_ONLINE) return;
-            const online = netConnected && navigator.onLine !== false;
-            tagOnline.textContent = online ? 'ON' : 'OFF';
-            tagOnline.classList.toggle('offline', !online);
+            const online = temConexaoAtiva();
+            tagOnline.classList.remove('offline', 'mqtt');
+            if (!online) {
+                tagOnline.textContent = 'OFF';
+                tagOnline.classList.add('offline');
+            } else if (IS_HOST) {
+                const p2pQtd = p2pConns.size;
+                if (p2pHostReady && (p2pQtd > 0 || lobbyPeers.size <= 1)) {
+                    tagOnline.textContent = 'P2P';
+                } else {
+                    tagOnline.textContent = 'MQTT';
+                    tagOnline.classList.add('mqtt');
+                }
+            } else if (p2pClientOpen) {
+                tagOnline.textContent = 'P2P';
+            } else {
+                tagOnline.textContent = 'MQTT';
+                tagOnline.classList.add('mqtt');
+            }
         }
 
         function atualizarListaLobbyUi() {
@@ -1411,7 +1449,8 @@
             lobbyLista.innerHTML = lista.map((p) => {
                 const ehHost = p.pid === 0;
                 const eu = p.pid === MY_PID ? ' (Você)' : '';
-                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🏎️ '}${p.name.replace(/[<>&]/g, '')}${eu}</span>`;
+                const viaP2P = IS_HOST && !ehHost && p2pConns.has(p.pid) ? ' ⚡' : '';
+                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🏎️ '}${p.name.replace(/[<>&]/g, '')}${eu}${viaP2P}</span>`;
             }).join('');
 
             const botsCount = fillBots ? Math.max(0, TOTAL_CARS - lista.length) : 0;
@@ -1423,8 +1462,9 @@
 
             if (state === 'lobby') {
                 if (IS_HOST) {
-                    lobbyStatus.textContent = netConnected
-                        ? `🟢 Sala Online Pronta (${lista.length} piloto${lista.length > 1 ? 's' : ''})`
+                    const via = p2pHostReady ? 'P2P + MQTT' : (mqttConnected ? 'MQTT' : 'Conectando...');
+                    lobbyStatus.textContent = temConexaoAtiva()
+                        ? `🟢 Sala Pronta (${lista.length}P • ${via})`
                         : '🟡 Conectando ao servidor online...';
 
                     if (!fillBots && lista.length < 2) {
@@ -1437,8 +1477,11 @@
                             : `👥 Iniciar PvP (${lista.length} Players)`;
                     }
                 } else {
-                    lobbyStatus.textContent = netConnected
-                        ? `🟢 Conectado! Aguardando Host iniciar...`
+                    const modoRede = p2pClientOpen
+                        ? '⚡ P2P Direto (Ping Baixo)'
+                        : (p2pFallbackActive ? '🔵 MQTT (Fallback 4G)' : '🟡 Fechando P2P...');
+                    lobbyStatus.textContent = temConexaoAtiva()
+                        ? `🟢 ${modoRede}`
                         : '🟡 Conectando à sala...';
                     btnJogar.disabled = true;
                     btnJogar.textContent = '⏳ Aguardando Host...';
@@ -1461,12 +1504,16 @@
             IS_HOST = true;
             ROOM_ID = '';
             fillBots = true;
-            if (lobbyAutoStartTimer) {
-                clearTimeout(lobbyAutoStartTimer);
-                lobbyAutoStartTimer = null;
-            }
+            clearTimeout(lobbyAutoStartTimer);
+            clearTimeout(p2pRetryTimer);
+            clearTimeout(p2pFallbackTimer);
             try { mqttClient?.end(true); } catch {}
+            try { peer?.destroy(); } catch {}
             mqttClient = null;
+            peer = null;
+            p2pConns.clear();
+            hostConn = null;
+            p2pClientOpen = false;
             tagOnline.classList.remove('visivel');
             lobbyBox.classList.remove('visivel');
             botsToggleWrap.classList.remove('visivel');
@@ -1477,6 +1524,213 @@
             ovBadge.textContent = 'MODO SOLO • 10 CARROS';
             ovTitulo.textContent = 'Demolition Derby';
             state = 'menu';
+        }
+
+        // Processamento unificado de mensagens (chegam tanto por PeerJS quanto por MQTT!)
+        function processarMensagemRede(tipo, msg, fromConn = null) {
+            if (!msg || typeof msg !== 'object') return;
+
+            if (tipo === 'hello' && IS_HOST) {
+                if (msg.pid === MY_PID) return;
+                if (fromConn && typeof msg.pid === 'number') {
+                    fromConn._pid = msg.pid;
+                    p2pConns.set(msg.pid, fromConn);
+                }
+                lobbyPeers.set(msg.pid, {
+                    pid: msg.pid,
+                    name: String(msg.name || `Piloto ${msg.pid + 1}`).slice(0, 16),
+                    carro: CARROS[msg.carro] ? msg.carro : 'muscle',
+                    lastSeen: Date.now()
+                });
+                atualizarListaLobbyUi();
+                publicarLobbyHost();
+                if (state === 'playing' || state === 'countdown') {
+                    publicarMetaHost();
+                } else if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
+                    lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
+                    lobbyAutoStartTimer = setTimeout(() => {
+                        lobbyAutoStartTimer = null;
+                        if (state === 'lobby') iniciarPartidaHost();
+                    }, 5000);
+                }
+            } else if (tipo === 'lobby' && !IS_HOST) {
+                if (Array.isArray(msg.peers)) {
+                    lobbyPeers.clear();
+                    for (const p of msg.peers) lobbyPeers.set(p.pid, p);
+                }
+                if (typeof msg.bots !== 'undefined') fillBots = Boolean(msg.bots);
+                if (msg.modo && MODOS_INFO[msg.modo]) {
+                    cfg.modo = msg.modo;
+                    modoAtivo = msg.modo;
+                    atualizarUiModo();
+                }
+                // Se o Host acabou de liberar PeerJS e o cliente ainda não fechou P2P, tenta conectar!
+                if (msg.p2p && !p2pClientOpen && !p2pFallbackActive && peer && peer.open && !hostConn) {
+                    tentarConectarP2PNoHost();
+                }
+                atualizarListaLobbyUi();
+            } else if (tipo === 'p' && IS_HOST) {
+                if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
+                    if (fromConn && !p2pConns.has(msg.pid)) {
+                        fromConn._pid = msg.pid;
+                        p2pConns.set(msg.pid, fromConn);
+                    }
+                    const cl = clampPointToArena(Number(msg.x), Number(msg.y), 18);
+                    remoteStates[msg.pid] = {
+                        x: cl.x,
+                        y: cl.y,
+                        a: Number(msg.a) || 0,
+                        vx: Math.max(-MAX_VEL, Math.min(MAX_VEL, Number(msg.vx) || 0)),
+                        vy: Math.max(-MAX_VEL, Math.min(MAX_VEL, Number(msg.vy) || 0)),
+                        ta: Boolean(msg.ta),
+                        age: 0,
+                        lastSeen: Date.now()
+                    };
+                }
+            } else if (tipo === 'meta' && !IS_HOST) {
+                aplicarMetaDoHost(msg);
+            } else if (tipo === 'st' && !IS_HOST) {
+                aplicarSnapshotDoHost(msg);
+            }
+        }
+
+        function enviarP2P(conn, tipo, dados) {
+            if (!conn || !conn.open) return false;
+            try {
+                conn.send({ _t: tipo, d: dados });
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function iniciarPeerJS() {
+            if (!IS_ONLINE || typeof window.Peer === 'undefined') {
+                p2pFallbackActive = true;
+                atualizarListaLobbyUi();
+                return;
+            }
+
+            const peerId = IS_HOST
+                ? getHostPeerId()
+                : `lucys-derby-${cleanRoomSlug(ROOM_ID)}-c${MY_PID}-${Math.random().toString(16).slice(2, 6)}`;
+
+            try {
+                peer = new window.Peer(peerId, {
+                    debug: 0,
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' },
+                            { urls: 'stun:stun2.l.google.com:19302' }
+                        ]
+                    }
+                });
+            } catch {
+                p2pFallbackActive = true;
+                atualizarListaLobbyUi();
+                return;
+            }
+
+            if (IS_HOST) {
+                peer.on('open', () => {
+                    p2pHostReady = true;
+                    atualizarListaLobbyUi();
+                    publicarLobbyHost();
+                });
+
+                peer.on('connection', (conn) => {
+                    conn.on('data', (pkt) => {
+                        if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn);
+                    });
+                    const limparConn = () => {
+                        if (typeof conn._pid === 'number' && p2pConns.get(conn._pid) === conn) {
+                            p2pConns.delete(conn._pid);
+                            atualizarListaLobbyUi();
+                        }
+                    };
+                    conn.on('close', limparConn);
+                    conn.on('error', limparConn);
+                });
+
+                peer.on('error', () => {
+                    p2pHostReady = false;
+                    atualizarListaLobbyUi();
+                });
+            } else {
+                // Cliente tenta fechar P2P direto com o Host; se o 4G bloquear em 3.5s, fica no MQTT!
+                peer.on('open', () => {
+                    tentarConectarP2PNoHost();
+                });
+
+                peer.on('error', (err) => {
+                    if (err && err.type === 'peer-unavailable' && p2pRetries < 3 && !p2pClientOpen) {
+                        p2pRetries++;
+                        hostConn = null;
+                        clearTimeout(p2pRetryTimer);
+                        p2pRetryTimer = setTimeout(tentarConectarP2PNoHost, 1200);
+                    } else if (!p2pClientOpen) {
+                        ativarModoFallbackMqttCliente();
+                    }
+                });
+            }
+        }
+
+        function tentarConectarP2PNoHost() {
+            if (!peer || !peer.open || p2pClientOpen || IS_HOST) return;
+            try {
+                if (hostConn) { try { hostConn.close(); } catch {} }
+                // reliable: false = modo UDP (sem travar pacote antigo na fila -> zero lag!)
+                const conn = peer.connect(getHostPeerId(), {
+                    reliable: false,
+                    serialization: 'json'
+                });
+                hostConn = conn;
+
+                clearTimeout(p2pFallbackTimer);
+                p2pFallbackTimer = setTimeout(() => {
+                    if (!p2pClientOpen) ativarModoFallbackMqttCliente();
+                }, 3500);
+
+                conn.on('open', () => {
+                    clearTimeout(p2pFallbackTimer);
+                    p2pClientOpen = true;
+                    p2pFallbackActive = false;
+                    // Desassina /st do MQTT para economizar 4G enquanto o P2P estiver liso!
+                    if (mqttClient && mqttConnected) {
+                        try { mqttClient.unsubscribe(`lucys/derby/${ROOM_ID}/st`); } catch {}
+                    }
+                    enviarHelloOnline();
+                    atualizarListaLobbyUi();
+                });
+
+                conn.on('data', (pkt) => {
+                    if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn);
+                });
+
+                const aoCairP2P = () => {
+                    if (hostConn === conn) hostConn = null;
+                    if (p2pClientOpen) {
+                        p2pClientOpen = false;
+                        ativarModoFallbackMqttCliente();
+                    }
+                };
+                conn.on('close', aoCairP2P);
+                conn.on('error', aoCairP2P);
+            } catch {
+                ativarModoFallbackMqttCliente();
+            }
+        }
+
+        function ativarModoFallbackMqttCliente() {
+            p2pFallbackActive = true;
+            p2pClientOpen = false;
+            if (mqttClient && mqttConnected) {
+                const base = `lucys/derby/${ROOM_ID}`;
+                mqttClient.subscribe([`${base}/lobby`, `${base}/meta`, `${base}/st`]);
+            }
+            enviarHelloOnline();
+            atualizarListaLobbyUi();
         }
 
         function conectarSalaOnline() {
@@ -1493,10 +1747,11 @@
             lobbyPeers.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro, lastSeen: Date.now() });
             atualizarListaLobbyUi();
 
-            if (typeof window.mqtt === 'undefined') {
-                lobbyStatus.textContent = '❌ Sem conexão para modo online.';
-                return;
-            }
+            // 1) Sobe PeerJS (conexão principal de baixíssimo ping)
+            iniciarPeerJS();
+
+            // 2) Sobe MQTT em paralelo (sinalização + fallback automático para 4G restrito)
+            if (typeof window.mqtt === 'undefined') return;
 
             const cid = `lucy_derby_${ROOM_ID}_${MY_PID}_${Math.random().toString(16).slice(2, 6)}`;
             const topicBase = `lucys/derby/${ROOM_ID}`;
@@ -1510,114 +1765,76 @@
                     reconnectPeriod: 2000
                 });
             } catch {
-                lobbyStatus.textContent = '❌ Falha ao conectar. Use "Jogar c/ Bots".';
                 return;
             }
 
-            const marcarDesconectado = () => {
-                netConnected = false;
+            const marcarMqttOff = () => {
+                mqttConnected = false;
                 atualizarListaLobbyUi();
             };
 
             mqttClient.on('connect', () => {
-                netConnected = true;
+                mqttConnected = true;
                 if (IS_HOST) {
                     mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/p`]);
                 } else {
-                    mqttClient.subscribe([`${topicBase}/lobby`, `${topicBase}/meta`, `${topicBase}/st`]);
+                    const subs = [`${topicBase}/lobby`, `${topicBase}/meta`];
+                    if (!p2pClientOpen) subs.push(`${topicBase}/st`);
+                    mqttClient.subscribe(subs);
                 }
                 enviarHelloOnline();
                 atualizarListaLobbyUi();
             });
 
-            mqttClient.on('offline', marcarDesconectado);
-            mqttClient.on('close', marcarDesconectado);
-            mqttClient.on('error', marcarDesconectado);
+            mqttClient.on('offline', marcarMqttOff);
+            mqttClient.on('close', marcarMqttOff);
+            mqttClient.on('error', marcarMqttOff);
 
             mqttClient.on('message', (topic, payload) => {
                 const raw = typeof payload === 'string' ? payload : new TextDecoder().decode(payload);
                 let msg;
                 try { msg = JSON.parse(raw); } catch { return; }
 
-                if (topic.endsWith('/hello') && IS_HOST) {
-                    if (msg.pid === MY_PID) return;
-                    lobbyPeers.set(msg.pid, {
-                        pid: msg.pid,
-                        name: String(msg.name || `Piloto ${msg.pid + 1}`).slice(0, 16),
-                        carro: CARROS[msg.carro] ? msg.carro : 'muscle',
-                        lastSeen: Date.now()
-                    });
-                    atualizarListaLobbyUi();
-                    publicarLobbyHost();
-                    if (state === 'playing' || state === 'countdown') {
-                        publicarMetaHost();
-                    } else if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
-                        lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
-                        lobbyAutoStartTimer = setTimeout(() => {
-                            lobbyAutoStartTimer = null;
-                            if (state === 'lobby') iniciarPartidaHost();
-                        }, 5000);
-                    }
-                } else if (topic.endsWith('/lobby') && !IS_HOST) {
-                    if (Array.isArray(msg.peers)) {
-                        lobbyPeers.clear();
-                        for (const p of msg.peers) lobbyPeers.set(p.pid, p);
-                    }
-                    if (typeof msg.bots !== 'undefined') fillBots = Boolean(msg.bots);
-                    if (msg.modo && MODOS_INFO[msg.modo]) {
-                        cfg.modo = msg.modo;
-                        modoAtivo = msg.modo;
-                        atualizarUiModo();
-                    }
-                    atualizarListaLobbyUi();
-                } else if (topic.endsWith('/p') && IS_HOST) {
-                    if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
-                        const cl = clampPointToArena(Number(msg.x), Number(msg.y), 18);
-                        remoteStates[msg.pid] = {
-                            x: cl.x,
-                            y: cl.y,
-                            a: Number(msg.a) || 0,
-                            vx: Math.max(-MAX_VEL, Math.min(MAX_VEL, Number(msg.vx) || 0)),
-                            vy: Math.max(-MAX_VEL, Math.min(MAX_VEL, Number(msg.vy) || 0)),
-                            ta: Boolean(msg.ta),
-                            age: 0,
-                            lastSeen: Date.now()
-                        };
-                    }
-                } else if (topic.endsWith('/meta') && !IS_HOST) {
-                    aplicarMetaDoHost(msg);
-                } else if (topic.endsWith('/st') && !IS_HOST) {
-                    aplicarSnapshotDoHost(msg);
-                }
+                const tipo = topic.slice(topic.lastIndexOf('/') + 1);
+                // Se já está no P2P, ignora /st duplicado do MQTT
+                if (tipo === 'st' && !IS_HOST && p2pClientOpen) return;
+                processarMensagemRede(tipo, msg, null);
             });
         }
 
-        window.addEventListener('offline', () => { netConnected = false; atualizarTagNet(); });
+        window.addEventListener('offline', () => { mqttConnected = false; p2pClientOpen = false; atualizarTagNet(); });
         window.addEventListener('online', () => { atualizarTagNet(); });
 
         function enviarHelloOnline() {
-            if (!mqttClient || !netConnected || !IS_ONLINE) return;
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/hello`, JSON.stringify({
-                pid: MY_PID,
-                name: nomeJogador,
-                carro: cfg.carro
-            }), { qos: 0 });
+            if (!IS_ONLINE) return;
+            const payload = { pid: MY_PID, name: nomeJogador, carro: cfg.carro };
+            if (!IS_HOST && p2pClientOpen) {
+                enviarP2P(hostConn, 'hello', payload);
+            }
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/derby/${ROOM_ID}/hello`, JSON.stringify(payload), { qos: 0 });
+            }
         }
 
         function publicarLobbyHost() {
-            if (!mqttClient || !netConnected || !IS_ONLINE || !IS_HOST) return;
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/lobby`, JSON.stringify({
+            if (!IS_ONLINE || !IS_HOST) return;
+            const payload = {
                 modo: cfg.modo,
                 bots: fillBots ? 1 : 0,
+                p2p: p2pHostReady ? 1 : 0,
                 peers: Array.from(lobbyPeers.values())
-            }), { qos: 0 });
+            };
+            for (const conn of p2pConns.values()) enviarP2P(conn, 'lobby', payload);
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/derby/${ROOM_ID}/lobby`, JSON.stringify(payload), { qos: 0 });
+            }
         }
 
         function publicarPosicaoCliente() {
-            if (!IS_ONLINE || IS_HOST || !mqttClient || !netConnected || state !== 'playing') return;
+            if (!IS_ONLINE || IS_HOST || state !== 'playing') return;
             const me = getMyCar();
             if (!me || !me.alive) return;
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/p`, JSON.stringify({
+            const payload = {
                 pid: MY_PID,
                 x: Math.round(me.x),
                 y: Math.round(me.y),
@@ -1625,27 +1842,35 @@
                 vx: Math.round(me.vx),
                 vy: Math.round(me.vy),
                 ta: me.turboActive ? 1 : 0
-            }), { qos: 0 });
+            };
+            // Prioriza P2P direto (20Hz); cai para MQTT só se P2P não abriu!
+            if (p2pClientOpen && enviarP2P(hostConn, 'p', payload)) return;
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/derby/${ROOM_ID}/p`, JSON.stringify(payload), { qos: 0 });
+            }
         }
 
         function publicarMetaHost() {
-            if (!IS_ONLINE || !IS_HOST || !mqttClient || !netConnected) return;
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/meta`, JSON.stringify({
+            if (!IS_ONLINE || !IS_HOST) return;
+            const payload = {
                 v: matchVersion,
                 md: modoAtivo,
                 c: cars.map((c) => [c.id, c.name, c.carroKey, c.color, c.isBot ? 1 : 0, Math.round(c.maxHp)])
-            }), { qos: 0 });
+            };
+            for (const conn of p2pConns.values()) enviarP2P(conn, 'meta', payload);
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/derby/${ROOM_ID}/meta`, JSON.stringify(payload), { qos: 0 });
+            }
         }
 
-        function publicarEstadoHost() {
-            if (!IS_ONLINE || !IS_HOST || !mqttClient || !netConnected) return;
+        function montarSnapshotHost() {
             const kbList = [];
             for (const c of cars) {
                 if (!c.isBot && c.id !== MY_PID && c.kbTimer > 0) {
                     kbList.push([c.id, c.kbSeq, Math.round(c.kbVx), Math.round(c.kbVy)]);
                 }
             }
-            const snap = {
+            return {
                 v: matchVersion,
                 st: state,
                 cd: countdownVal,
@@ -1670,7 +1895,24 @@
                 kf: killFeed.slice(0, 3).map((k) => k.text),
                 wn: state === 'gameover' ? (cars.find((c) => c.place === 1)?.name || '') : ''
             };
-            mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap), { qos: 0 });
+        }
+
+        function temConvidadoNoMqtt() {
+            for (const pid of lobbyPeers.keys()) {
+                if (pid !== MY_PID && !p2pConns.has(pid)) return true;
+            }
+            return false;
+        }
+
+        function publicarEstadoHost(enviarP2PFlag = true, enviarMqttFlag = true) {
+            if (!IS_ONLINE || !IS_HOST) return;
+            const snap = montarSnapshotHost();
+            if (enviarP2PFlag) {
+                for (const conn of p2pConns.values()) enviarP2P(conn, 'st', snap);
+            }
+            if (enviarMqttFlag && mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap), { qos: 0 });
+            }
         }
 
         function aplicarMetaDoHost(msg) {
@@ -1706,7 +1948,7 @@
                         mass: spec.mass,
                         hp: maxHp, maxHp, spd: spec.spd * modoCfg().spdMult, turn: spec.turn,
                         turbo: 45, turboActive: false, shield: 0, alive: true,
-                        localBounceCd: 0,
+                        localHitSfxCd: 0,
                         score: 0, kills: 0, place: 0, tipo: spec.tipo, stripe: spec.stripe
                     });
                 }
@@ -1794,22 +2036,22 @@
                         clampCarToArena(ant, false);
                         novaLista.push(ant);
                     } else {
-                        const peer = lobbyPeers.get(id);
-                        const carroKey = peer?.carro || (id === MY_PID ? cfg.carro : 'muscle');
+                        const peerInfo = lobbyPeers.get(id);
+                        const carroKey = peerInfo?.carro || (id === MY_PID ? cfg.carro : 'muscle');
                         const spec = CARROS[carroKey] || CARROS.muscle;
                         novaLista.push({
                             id,
-                            name: peer?.name || (id === MY_PID ? nomeJogador : `Bot_${BOT_NOMES[id % BOT_NOMES.length]}`),
+                            name: peerInfo?.name || (id === MY_PID ? nomeJogador : `Bot_${BOT_NOMES[id % BOT_NOMES.length]}`),
                             carroKey,
                             color: carroKey === 'picape' ? '#f8fafc' : CAR_PALETTES[id % CAR_PALETTES.length],
-                            isBot: !peer && id !== MY_PID,
+                            isBot: !peerInfo && id !== MY_PID,
                             x, y, tx: x, ty: y, angle, tAngle: angle, vx, vy, srvVx: vx, srvVy: vy,
                             r: spec.tipo === 'truck' ? 20 : 17,
                             mass: spec.mass,
                             hp, maxHp: Math.max(hp, Math.round(spec.hp * modoCfg().hpMult)),
                             spd: spec.spd * modoCfg().spdMult, turn: spec.turn,
                             turbo, turboActive, shield, alive,
-                            localBounceCd: 0,
+                            localHitSfxCd: 0,
                             score: sc, kills, place, tipo: spec.tipo, stripe: spec.stripe
                         });
                     }
@@ -1817,19 +2059,18 @@
                 cars = novaLista;
             }
 
+            // Aplica o impulso real da batida enviado pelo Host (sem rebote duplo!)
             if (Array.isArray(msg.kb)) {
                 const me = getMyCar();
                 if (me && me.alive && msg.st === 'playing') {
                     for (const [pid, seq, dvx, dvy] of msg.kb) {
                         if (pid === MY_PID && seq > lastKbSeqApplied) {
                             lastKbSeqApplied = seq;
-                            // Se o cliente já deu o rebote físico local, aplica só um ajuste fino para não dobrar o impacto
-                            const fator = (me.localBounceCd > 0) ? 0.3 : 1.0;
-                            me.vx += dvx * fator;
-                            me.vy += dvy * fator;
+                            me.vx += dvx;
+                            me.vy += dvy;
                             clampCarToArena(me, false);
-                            if (me.localBounceCd <= 0) {
-                                shakeTimer = Math.max(shakeTimer, 0.22);
+                            shakeTimer = Math.max(shakeTimer, 0.2);
+                            if (me.localHitSfxCd <= 0) {
                                 SFX.smash(Math.hypot(dvx, dvy) > 190);
                                 navigator.vibrate?.(18);
                             }
@@ -1913,7 +2154,7 @@
             c.kbSeq = (c.kbSeq || 0) + 1;
             c.kbVx = dvx;
             c.kbVy = dvy;
-            c.kbTimer = 0.35;
+            c.kbTimer = 0.22;
         }
 
         function iniciarPartidaHost() {
@@ -2038,7 +2279,7 @@
             SFX.beep(false);
             atualizarMusicaBassline(true);
             publicarMetaHost();
-            publicarEstadoHost();
+            publicarEstadoHost(true, true);
         }
 
         function spawnPickup() {
@@ -2124,7 +2365,9 @@
                     }
                 }
                 mostrarTelaFim(campeao ? campeao.name : '');
-                publicarEstadoHost();
+                publicarEstadoHost(true, true);
+                // Reenvia fim de partida 1x após 250ms para garantir entrega em canal UDP (reliable: false)
+                setTimeout(() => { if (state === 'gameover') publicarEstadoHost(true, true); }, 250);
             }
         }
 
@@ -2392,10 +2635,9 @@
                 return;
             }
 
-            // ===== MODO CLIENTE ONLINE (Movimento Local 0ms + Colisão Sólida Local!) =====
+            // ===== MODO CLIENTE ONLINE (Anti-TP 80ms + Separação Sólida sem Rebote Duplo) =====
             if (IS_ONLINE && !IS_HOST) {
                 lastSnapAge += dt;
-                const canExtrap = lastSnapAge < 0.22;
 
                 for (const c of cars) {
                     if (c.id === MY_PID && c.alive && state === 'playing') {
@@ -2407,31 +2649,44 @@
                             SFX.smash(false);
                         }
                     } else {
-                        if (canExtrap) {
+                        // 1. Extrapola apenas por 80ms (e reduz velocidade pela metade após 40ms)
+                        if (lastSnapAge < 0.08) {
+                            const velMult = lastSnapAge > 0.04 ? 0.5 : 1.0;
                             const cl = clampPointToArena(
-                                c.tx + (c.srvVx || 0) * dt,
-                                c.ty + (c.srvVy || 0) * dt,
+                                c.tx + (c.srvVx || 0) * velMult * dt,
+                                c.ty + (c.srvVy || 0) * velMult * dt,
                                 c.r || 17
                             );
                             c.tx = cl.x;
                             c.ty = cl.y;
                         }
-                        const lerp = Math.min(1, dt * 11);
-                        c.x += (c.tx - c.x) * lerp;
-                        c.y += (c.ty - c.y) * lerp;
+
+                        // 2. Suavização adaptativa sem TP
+                        const dist = Math.hypot(c.tx - c.x, c.ty - c.y);
+                        if (dist > 150) {
+                            c.x = c.tx;
+                            c.y = c.ty;
+                        } else {
+                            const fator = dist > 35 ? 16 : 11;
+                            const lerp = Math.min(1, dt * fator);
+                            c.x += (c.tx - c.x) * lerp;
+                            c.y += (c.ty - c.y) * lerp;
+                        }
+
+                        // 3. Suavização de ângulo sem trancos
                         let da = c.tAngle - c.angle;
                         while (da > Math.PI) da -= Math.PI * 2;
                         while (da < -Math.PI) da += Math.PI * 2;
-                        c.angle += da * lerp;
+                        c.angle += da * Math.min(1, dt * 15);
                         clampCarToArena(c, false);
                     }
                 }
 
-                // Colisão física local entre o meu carro e todos os outros (nunca mais passa por dentro!)
+                // Separação sólida local: impede passar por dentro, deixando o impulso forte para o Host!
                 const meClient = getMyCar();
                 if (meClient && meClient.alive && state === 'playing') {
-                    if (meClient.localBounceCd > 0) meClient.localBounceCd = Math.max(0, meClient.localBounceCd - dt);
-                    let bateuLocal = false;
+                    if (meClient.localHitSfxCd > 0) meClient.localHitSfxCd = Math.max(0, meClient.localHitSfxCd - dt);
+                    let encostou = false;
 
                     for (let i = 0; i < cars.length; i++) {
                         const o = cars[i];
@@ -2447,46 +2702,40 @@
                             const ny = dy / dist;
                             const pen = minD - dist;
 
-                            // Separação física imediata na tela do convidado
-                            meClient.x -= nx * pen * 0.85;
-                            meClient.y -= ny * pen * 0.85;
-                            o.x += nx * pen * 0.15;
-                            o.y += ny * pen * 0.15;
+                            // Bloqueia a penetração (não entra no carro) sem dar coice duplicado!
+                            meClient.x -= nx * pen * 0.9;
+                            meClient.y -= ny * pen * 0.9;
 
                             const rvx = meClient.vx - (o.vx || 0);
                             const rvy = meClient.vy - (o.vy || 0);
                             const closing = rvx * nx + rvy * ny;
 
-                            if (closing > 30) {
-                                const mA = meClient.mass || 1;
-                                const mB = o.mass || 1;
-                                const totalM = mA + mB;
-                                const impulse = Math.min(310, Math.max(95, closing * 1.1));
-                                const boostB = o.turboActive ? 1.35 : 1.0;
+                            if (closing > 0) {
+                                // Cancela só o avanço para dentro do outro carro (desliza na lataria)
+                                meClient.vx -= nx * closing * 0.95;
+                                meClient.vy -= ny * closing * 0.95;
 
-                                meClient.vx -= nx * impulse * (mB / totalM) * boostB;
-                                meClient.vy -= ny * impulse * (mB / totalM) * boostB;
-
-                                if (meClient.localBounceCd <= 0 && closing > 65) {
-                                    spawnParticles((meClient.x + o.x) / 2, (meClient.y + o.y) / 2, '#fde047', 7, 130);
-                                    shakeTimer = Math.max(shakeTimer, closing > 180 ? 0.22 : 0.12);
+                                if (closing > 75 && meClient.localHitSfxCd <= 0) {
+                                    meClient.localHitSfxCd = 0.25;
+                                    spawnParticles((meClient.x + o.x) / 2, (meClient.y + o.y) / 2, '#fde047', 6, 120);
+                                    shakeTimer = Math.max(shakeTimer, 0.14);
                                     SFX.smash(closing > 200);
-                                    navigator.vibrate?.(closing > 180 ? 18 : 10);
+                                    navigator.vibrate?.(12);
                                 }
-                                meClient.localBounceCd = 0.35;
-                                bateuLocal = true;
+                                encostou = true;
                             }
                             clampCarToArena(meClient, false);
                         }
                     }
 
-                    if (bateuLocal) clientPosSyncTimer = 0; // Avisa o Host imediatamente
+                    if (encostou) clientPosSyncTimer = 0;
                 }
 
                 if (state === 'playing') {
                     clientPosSyncTimer -= dt;
                     if (clientPosSyncTimer <= 0) {
-                        clientPosSyncTimer = 0.088;
+                        // 20 Hz (0.05s) no P2P direto | 12.5 Hz (0.08s) se estiver no fallback MQTT
+                        clientPosSyncTimer = p2pClientOpen ? 0.05 : 0.08;
                         publicarPosicaoCliente();
                     }
                 }
@@ -2510,7 +2759,7 @@
                         state = 'playing';
                         SFX.beep(true);
                     }
-                    publicarEstadoHost();
+                    publicarEstadoHost(true, true);
                 }
                 atualizarCamera(dt);
                 return;
@@ -2534,7 +2783,7 @@
                 }
             }
 
-            // 1) Movimento dos carros no Host
+            // 1) Movimento dos carros no Host (extrapolação máx. 80ms com amortecimento após 40ms)
             for (const c of cars) {
                 if (!c.alive) {
                     c.vx *= 0.9; c.vy *= 0.9;
@@ -2557,25 +2806,32 @@
                     if (c.turboActive) c.turbo = Math.max(0, c.turbo - 38 * dt);
                     else c.turbo = Math.min(100, c.turbo + (modoAtivo === 'turbo' ? 16 : 9) * dt);
 
-                    if (c.kbTimer > 0.14) {
+                    if (c.kbTimer > 0.08) {
                         c.x += c.vx * dt;
                         c.y += c.vy * dt;
                     } else {
-                        if (rs.age < 0.22) {
-                            rs.x += rs.vx * dt;
-                            rs.y += rs.vy * dt;
+                        if (rs.age < 0.08) {
+                            const velMult = rs.age > 0.04 ? 0.5 : 1.0;
+                            rs.x += rs.vx * velMult * dt;
+                            rs.y += rs.vy * velMult * dt;
                             const cl = clampPointToArena(rs.x, rs.y, c.r);
                             rs.x = cl.x; rs.y = cl.y;
                         }
-                        const blend = Math.min(1, dt * 12);
-                        c.x += (rs.x - c.x) * blend;
-                        c.y += (rs.y - c.y) * blend;
+                        const distR = Math.hypot(rs.x - c.x, rs.y - c.y);
+                        if (distR > 160) {
+                            c.x = rs.x;
+                            c.y = rs.y;
+                        } else {
+                            const blend = Math.min(1, dt * 15);
+                            c.x += (rs.x - c.x) * blend;
+                            c.y += (rs.y - c.y) * blend;
+                        }
                         let da = rs.a - c.angle;
                         while (da > Math.PI) da -= Math.PI * 2;
                         while (da < -Math.PI) da += Math.PI * 2;
-                        c.angle += da * blend;
-                        c.vx = rs.age < 0.35 ? rs.vx : rs.vx * 0.4;
-                        c.vy = rs.age < 0.35 ? rs.vy : rs.vy * 0.4;
+                        c.angle += da * Math.min(1, dt * 15);
+                        c.vx = rs.age < 0.16 ? rs.vx : rs.vx * 0.5;
+                        c.vy = rs.age < 0.16 ? rs.vy : rs.vy * 0.5;
                     }
                     clampCarToArena(c, true);
                 } else {
@@ -2807,12 +3063,22 @@
             if (hudThrottle <= 0) { hudThrottle = 0.1; atualizarHud(); }
             atualizarMusicaBassline(false);
 
+            // Envio Híbrido no Host: P2P a 20 Hz (0.05s) + MQTT a 12.5 Hz (0.08s) só se houver alguém fora do P2P!
             if (IS_ONLINE && IS_HOST) {
-                netSyncTimer -= dt;
-                if (netSyncTimer <= 0) {
-                    netSyncTimer = 0.088;
-                    publicarEstadoHost();
+                p2pSyncTimer -= dt;
+                if (p2pSyncTimer <= 0) {
+                    p2pSyncTimer = 0.05;
+                    if (p2pConns.size > 0) publicarEstadoHost(true, false);
                 }
+
+                if (temConvidadoNoMqtt()) {
+                    mqttSyncTimer -= dt;
+                    if (mqttSyncTimer <= 0) {
+                        mqttSyncTimer = 0.08;
+                        publicarEstadoHost(false, true);
+                    }
+                }
+
                 metaSyncTimer -= dt;
                 if (metaSyncTimer <= 0) {
                     metaSyncTimer = 3.0;
@@ -3075,7 +3341,7 @@
                     }
                 }
 
-                if (IS_ONLINE && (!netConnected || navigator.onLine === false)) {
+                if (IS_ONLINE && !temConexaoAtiva()) {
                     ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
                     ctx.fillRect(W / 2 - 106, H - 32, 212, 22);
                     ctx.fillStyle = '#ffffff';
