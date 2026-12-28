@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Arcade • Tank Battle</title>
+    <style>
+        :root {
+            --bg-deep: #07060a;
+            --bg-panel: rgba(20, 13, 24, 0.92);
+            --bg-modal: #140d18;
+            --accent: #ff2557;
+            --accent-dark: #9f1239;
+            --accent-soft: #ff8aa5;
+            --accent-rgb: 255, 37, 87;
+            --accent-2: #f5b942;
+            --accent-2-soft: #fde047;
+            --accent-2-rgb: 245, 185, 66;
+            --ink: #fff5f7;
+            --muted: #a194a8;
+            --border: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: var(--bg-deep);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+        }
+
+        /* Palco Landscape (vira automaticamente 90° se o WebView travar em pé!) */
+        #stageRoot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(circle at 50% -15%, rgba(var(--accent-rgb), 0.22), transparent 55%),
+                var(--bg-deep);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        body.rot-90 #stageRoot {
+            width: 100dvh;
+            height: 100vw;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            transform-origin: center center;
+        }
+
+        body.modo-leve #stageRoot { background: var(--bg-deep); }
+
+        /* Barra superior compacta para sobrar máximo espaço à arena */
+        .topo-bar {
+            width: 100%;
+            height: 36px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 8px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid rgba(var(--accent-rgb), 0.35);
+            z-index: 15;
+        }
+
+        .marca-esq {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .emblema {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(var(--accent-2-rgb), 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .titulo {
+            font-size: 0.76rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .tag-modo {
+            font-size: 0.48rem;
+            font-weight: 900;
+            color: #14090d;
+            background: linear-gradient(135deg, var(--accent-2), var(--accent-2-soft));
+            padding: 2px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .tag-online {
+            font-size: 0.48rem;
+            font-weight: 900;
+            color: #052e16;
+            background: #4ade80;
+            padding: 2px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            display: none;
+            white-space: nowrap;
+        }
+        .tag-online.visivel { display: inline-block; }
+        .tag-online.mqtt { background: #38bdf8; color: #082f49; }
+        .tag-online.offline { background: #ef4444; color: #fff; }
+
+        .hud-inline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.68rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px 6px;
+            color: var(--ink);
+        }
+        .hud-pill.gold { color: var(--accent-2-soft); border-color: rgba(var(--accent-2-rgb), 0.4); }
+        .hud-pill.hp { color: #86efac; }
+        .hud-pill.hp.baixo { color: #fda4af; border-color: #ef4444; }
+
+        .acoes-topo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .btn-ic {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            font-size: 0.82rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn-ic:active { transform: scale(0.92); border-color: var(--accent); }
+        .btn-ic.ativo { border-color: var(--accent-2); color: var(--accent-2-soft); }
+
+        /* Área principal: Arena inteira visível + Controles nas bordas */
+        .arena-stage {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 6px;
+            overflow: hidden;
+        }
+
+        .canvas-shell {
+            position: relative;
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            aspect-ratio: 840 / 460;
+            border-radius: 10px;
+            padding: 3px;
+            background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.42), rgba(10, 9, 16, 0.96) 45%, rgba(var(--accent-2-rgb), 0.3));
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 7px;
+            background: #171c26;
+            touch-action: none;
+        }
+
+        /* Controles translúcidos sobre as laterais inferiores */
+        .ctrl-left {
+            position: absolute;
+            left: 14px;
+            bottom: 12px;
+            z-index: 10;
+            touch-action: none;
+        }
+
+        .joy-base {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: rgba(12, 10, 20, 0.56);
+            border: 2px solid rgba(255, 255, 255, 0.24);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+        .joy-base.ativo {
+            border-color: var(--accent-2);
+            background: rgba(20, 14, 28, 0.72);
+        }
+        .joy-knob {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, var(--accent-soft), var(--accent));
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            pointer-events: none;
+            transform: translate(0px, 0px);
+        }
+
+        .ctrl-right {
+            position: absolute;
+            right: 16px;
+            bottom: 14px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            touch-action: none;
+        }
+
+        .ammo-pips {
+            display: flex;
+            gap: 5px;
+            background: rgba(10, 8, 16, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 3px 8px;
+        }
+        .pip {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .pip.cheio {
+            background: #fde047;
+            border-color: #ffffff;
+            box-shadow: 0 0 6px rgba(253, 224, 71, 0.8);
+        }
+
+        .btn-fire {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ff4d79, #b91c1c);
+            border: 3px solid #fde047;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            cursor: pointer;
+            touch-action: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+        }
+        .btn-fire:active, .btn-fire.ativo {
+            transform: scale(0.92);
+            background: radial-gradient(circle at 35% 30%, #fde047, #ea580c);
+        }
+        .btn-fire.recarregando {
+            background: rgba(30, 41, 59, 0.82);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+        }
+        .btn-fire .fire-ico { font-size: 1.55rem; line-height: 1; pointer-events: none; }
+        .btn-fire .fire-txt { font-size: 0.62rem; letter-spacing: 0.4px; margin-top: 2px; pointer-events: none; }
+
+        /* Banner Espectador */
+        .banner-spec {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(12, 9, 20, 0.92);
+            border: 1.5px solid #ff2557;
+            border-radius: 9px;
+            padding: 5px 10px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 11;
+            white-space: nowrap;
+        }
+        .banner-spec.visivel { display: flex; }
+        .banner-spec span { font-size: 0.66rem; font-weight: 900; color: #ff8aa5; }
+        .banner-spec button {
+            background: rgba(250, 204, 21, 0.2);
+            border: 1px solid #fde047;
+            color: #fde047;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Overlay central (Menu / Lobby / Fim) adaptado para horizontal */
+        .overlay-game {
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 6, 14, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            z-index: 20;
+            transition: opacity 0.18s ease;
+        }
+        .overlay-game.oculto { opacity: 0; pointer-events: none; }
+
+        .ov-card {
+            width: 100%;
+            max-width: 560px;
+            max-height: 100%;
+            overflow-y: auto;
+            touch-action: pan-y;
+            background: rgba(18, 12, 26, 0.96);
+            border: 1.5px solid rgba(var(--accent-rgb), 0.48);
+            border-top: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .ov-badge {
+            font-size: 0.54rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent-2);
+            background: rgba(var(--accent-2-rgb), 0.12);
+            border: 1px solid rgba(var(--accent-2-rgb), 0.35);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .ov-card h2 {
+            font-size: 1.02rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .ov-resumo {
+            display: none;
+            width: 100%;
+            max-width: 340px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .ov-resumo.visivel { display: grid; }
+        .ov-mini {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 4px 6px;
+        }
+        .ov-mini span { display: block; font-size: 0.5rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+        .ov-mini strong { font-size: 0.86rem; font-weight: 900; color: var(--accent-2); }
+
+        .lobby-box {
+            display: none;
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(34, 211, 238, 0.45);
+            border-radius: 9px;
+            padding: 6px 8px;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .lobby-box.visivel { display: flex; }
+        .lobby-status { font-size: 0.64rem; font-weight: 900; color: #67e8f9; }
+        .lobby-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .pill-player {
+            font-size: 0.58rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.16);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            color: #e0f2fe;
+        }
+        .pill-player.host {
+            background: rgba(250, 204, 21, 0.18);
+            border-color: #fde047;
+            color: #fde047;
+        }
+        .lobby-nota { font-size: 0.58rem; color: var(--muted); }
+
+        .bots-toggle-wrap {
+            display: none;
+            width: 100%;
+            max-width: 340px;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .bots-toggle-wrap.visivel { display: grid; }
+        .btn-bots-opt {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--border);
+            color: #cbd5e1;
+            border-radius: 7px;
+            padding: 5px 6px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .btn-bots-opt.ativo { background: rgba(34, 211, 238, 0.2); border-color: #22d3ee; color: #fff; }
+        .btn-bots-opt.ativo-pvp { background: rgba(250, 204, 21, 0.2); border-color: #fde047; color: #fde047; }
+        .btn-bots-opt:disabled { opacity: 0.7; cursor: default; }
+
+        .seletor-modos {
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .seletor-modos.oculto { display: none; }
+        .modos-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .btn-modo {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: #d6ccdc;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.61rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-modo.ativo { background: rgba(var(--accent-rgb), 0.25); border-color: var(--accent); color: #fff; }
+        .modo-desc {
+            font-size: 0.62rem;
+            color: #cbd5e1;
+            line-height: 1.25;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 4px 8px;
+        }
+
+        .ov-acoes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .btn-jogar {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.74rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            cursor: pointer;
+        }
+        .btn-jogar:active { transform: scale(0.96); }
+        .btn-jogar:disabled { opacity: 0.55; cursor: default; }
+
+        .btn-sec {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 7px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-sec.gold {
+            border-color: rgba(var(--accent-2-rgb), 0.5);
+            color: var(--accent-2-soft);
+            background: rgba(var(--accent-2-rgb), 0.14);
+        }
+        .btn-sec:active { transform: scale(0.95); }
+
+        /* Modal de Garagem / Ajustes dentro do palco landscape */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 3, 8, 0.72);
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .modal-backdrop.visivel { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 460px;
+            max-height: 92%;
+            background: var(--bg-modal);
+            border: 1px solid rgba(var(--accent-rgb), 0.5);
+            border-top: 3px solid var(--accent);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 8px 12px; }
+        .modal-header h3 { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; }
+        .btn-fechar { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; width: 26px; height: 26px; border-radius: 7px; cursor: pointer; }
+        .modal-body { flex: 1; overflow-y: auto; touch-action: pan-y; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+        .modal-footer { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border); background: #0d0914; }
+        .btn-salvar-cfg { flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; font-size: 0.74rem; font-weight: 900; text-transform: uppercase; padding: 8px; border-radius: 8px; cursor: pointer; }
+        .btn-reset-cfg { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #e2d9e8; font-size: 0.7rem; font-weight: 800; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+
+        .grupo-cfg-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.9px; color: var(--accent-2); font-weight: 900; margin-bottom: 5px; }
+        .grid-opcoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .chip { background: rgba(255, 255, 255, 0.04); border: 1.5px solid var(--border); color: #e2d9e8; border-radius: 8px; padding: 6px 5px; font-size: 0.66rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+        .chip.selecionado { background: rgba(var(--accent-rgb), 0.24); border-color: var(--accent); color: #fff; }
+        .dot-skin { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 5px;
+        }
+        .toggle-info span { display: block; font-size: 0.7rem; font-weight: 800; color: #fff; }
+        .toggle-info small { font-size: 0.6rem; color: var(--muted); }
+        .switch {
+            width: 38px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--border);
+            position: relative;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.16s ease;
+        }
+        .switch.on { background: var(--accent); border-color: var(--accent-2); }
+        .switch.on::after { transform: translateX(16px); }
+    </style>
+</head>
+<body>
+    <div id="stageRoot">
+        <div class="topo-bar">
+            <div class="marca-esq">
+                <div class="emblema">🪖</div>
+                <span class="titulo">TANK BATTLE</span>
+                <span class="tag-modo" id="tagModo">CLÁSSICO</span>
+                <span class="tag-online" id="tagOnline">P2P</span>
+            </div>
+
+            <div class="hud-inline">
+                <span class="hud-pill hp" id="hudHp">❤️ 12/12</span>
+                <span class="hud-pill" id="hudVivos">🪖 6/6</span>
+                <span class="hud-pill" id="hudKills">💥 0</span>
+                <span class="hud-pill gold" id="hudPontos">🏆 0</span>
+            </div>
+
+            <div class="acoes-topo">
+                <button class="btn-ic" id="btnRot" title="Virar tela (Deitado/Em pé)">🔄</button>
+                <button class="btn-ic" id="btnSom" title="Som">🔊</button>
+                <button class="btn-ic" id="btnPausa" title="Pausar">⏸</button>
+                <button class="btn-ic" id="btnCfg" title="Garagem e Ajustes">⚙️</button>
+            </div>
+        </div>
+
+        <div class="arena-stage">
+            <div class="canvas-shell">
+                <canvas id="gameCanvas" width="840" height="460"></canvas>
+            </div>
+
+            <div class="banner-spec" id="bannerSpec">
+                <span id="txtSpec">💀 Eliminado em 4º • Assistindo...</span>
+                <button id="btnSpecRank">🏆 Salvar Rank</button>
+            </div>
+
+            <div class="ctrl-left">
+                <div class="joy-base" id="joyZone">
+                    <div class="joy-knob" id="joyKnob"></div>
+                </div>
+            </div>
+
+            <div class="ctrl-right">
+                <div class="ammo-pips" id="ammoPips">
+                    <span class="pip cheio"></span>
+                    <span class="pip cheio"></span>
+                    <span class="pip cheio"></span>
+                </div>
+                <button class="btn-fire" id="btnFire" aria-label="Atirar">
+                    <span class="fire-ico" id="fireIco">🔥</span>
+                    <span class="fire-txt" id="fireTxt">ATIRAR</span>
+                </button>
+            </div>
+
+            <div class="overlay-game" id="overlayGame">
+                <div class="ov-card">
+                    <div class="ov-badge" id="ovBadge">ARENA DEITADA • ATÉ 6 TANQUES</div>
+                    <h2 id="ovTitulo">Tank Battle</h2>
+
+                    <div class="ov-resumo" id="ovResumo">
+                        <div class="ov-mini"><span>Posição</span><strong id="resPos">1º</strong></div>
+                        <div class="ov-mini"><span>Pontos</span><strong id="resPontos">0</strong></div>
+                        <div class="ov-mini"><span>Abates</span><strong id="resKills">0</strong></div>
+                    </div>
+
+                    <div class="lobby-box" id="lobbyBox">
+                        <div class="lobby-status" id="lobbyStatus">🌐 Conectando à sala online...</div>
+                        <div class="lobby-lista" id="lobbyLista"></div>
+                        <div class="lobby-nota" id="lobbyNota">Vagas restantes serão preenchidas por Bots!</div>
+                    </div>
+
+                    <div class="bots-toggle-wrap" id="botsToggleWrap">
+                        <button class="btn-bots-opt ativo" id="btnOptComBots" data-bots="1">🤖 Com Bots (6)</button>
+                        <button class="btn-bots-opt" id="btnOptSoPlayers" data-bots="0">👥 Só Players</button>
+                    </div>
+
+                    <div class="seletor-modos" id="seletorModos">
+                        <div class="modos-grid" id="modosGrid">
+                            <button class="btn-modo" data-modo="classico">🪖 Clássico</button>
+                            <button class="btn-modo" data-modo="labirinto">🧱 Labirinto</button>
+                            <button class="btn-modo" data-modo="rapido">⚡ Turbo x2</button>
+                            <button class="btn-modo" data-modo="letal">🔥 Dano 2x</button>
+                            <button class="btn-modo" data-modo="hardcore">💀 Hardcore</button>
+                        </div>
+                        <div class="modo-desc" id="modoDesc">
+                            6 tanques na arena inteira! 3 tiros com ricochete nas paredes, 5s de recarga e 12 acertos pra abater!
+                        </div>
+                    </div>
+
+                    <div class="ov-acoes">
+                        <button class="btn-jogar" id="btnJogar">🪖 Entrar na Arena</button>
+                        <button class="btn-sec gold" id="btnCopiarPlacar" style="display:none;">🏆 Salvar no Rank</button>
+                        <button class="btn-sec" id="btnFallbackSolo" style="display:none;">🤖 Jogar c/ Bots</button>
+                        <button class="btn-sec" id="btnCfgOverlay">⚙️ Garagem</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-backdrop" id="modalBackdrop">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3>Tank Battle • Garagem & Ajustes</h3>
+                        <button class="btn-fechar" id="btnFecharModal">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <div>
+                            <div class="grupo-cfg-label">Pintura do Tanque</div>
+                            <div class="grid-opcoes" id="gridSkins">
+                                <button class="chip" data-skin="militar"><span class="dot-skin" style="background:#22c55e;"></span>Militar</button>
+                                <button class="chip" data-skin="rubi"><span class="dot-skin" style="background:#ff2557;"></span>Lucy Rubi</button>
+                                <button class="chip" data-skin="cyber"><span class="dot-skin" style="background:#22d3ee;"></span>Cyber Azul</button>
+                                <button class="chip" data-skin="ouro"><span class="dot-skin" style="background:#facc15;"></span>Ouro Real</button>
+                                <button class="chip" data-skin="roxo"><span class="dot-skin" style="background:#a855f7;"></span>Plasma</button>
+                                <button class="chip" data-skin="furtivo"><span class="dot-skin" style="background:#94a3b8;"></span>Furtivo</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="grupo-cfg-label">Tela & Áudio</div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span>Deitar Tela Automaticamente</span>
+                                    <small>Gira o jogo para horizontal quando o celular estiver em pé</small>
+                                </div>
+                                <button class="switch" id="swAutoRot" type="button"></button>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span>Efeitos Sonoros Arcade</span>
+                                    <small>Disparos, ricochetes, acertos, recarga e explosões</small>
+                                </div>
+                                <button class="switch" id="swSom" type="button"></button>
+                            </div>
+                            <div class="toggle-row">
+                                <div class="toggle-info">
+                                    <span>Modo Leve (+FPS)</span>
+                                    <small>Reduz partículas para manter 60 FPS cravados</small>
+                                </div>
+                                <button class="switch" id="swLeve" type="button"></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-reset-cfg" id="btnResetCfg">↺ Padrão</button>
+                        <button class="btn-salvar-cfg" id="btnSalvarCfg">✅ Salvar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const nomeJogador = (params.get('player') || 'Comandante').trim().slice(0, 16);
+        const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
+
+        let ROOM_ID = (params.get('room') || '').trim();
+        const MY_PID = Math.max(0, Math.min(5, parseInt(params.get('pid') || '0', 10) || 0));
+        let IS_HOST = !ROOM_ID || params.get('host') === '1';
+        let IS_ONLINE = Boolean(ROOM_ID);
+        const EXPECTED_HUMANS = Math.max(1, Math.min(6, parseInt(params.get('expected') || '1', 10) || 1));
+
+        // ===== Constantes da Arena =====
+        const AW = 840;
+        const AH = 460;
+        const TOTAL_TANKS = 6;
+        const TANK_R = 16;
+        const MAX_AMMO = 3;
+        const BASE_HP = 12; // 12 tiros para derrotar um tanque inimigo!
+        const BASE_RELOAD = 5.0; // 5 segundos após gastar os 3 tiros!
+        const BULLET_R = 4.5;
+        const BULLET_MAX_BOUNCES = 4;
+        const BULLET_MAX_DIST = 920;
+
+        const MODOS_INFO = {
+            classico: {
+                id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
+                desc: '6 tanques na arena inteira! 3 tiros com ricochete, 5s de recarga e 12 acertos pra derrotar!',
+                hp: 12, reload: 5.0, bulletSpd: 390, tankSpd: 148, dmg: 1, ptsMult: 1.0, map: 'classic', repairs: true
+            },
+            labirinto: {
+                id: 'labirinto', nome: 'Labirinto', tag: 'LABIRINTO',
+                desc: 'Mais paredes pra usar ricochetes táticos nos cantos! 12 tiros pra abater (x1.25 pts).',
+                hp: 12, reload: 5.0, bulletSpd: 400, tankSpd: 146, dmg: 1, ptsMult: 1.25, map: 'maze', repairs: true
+            },
+            rapido: {
+                id: 'rapido', nome: 'Turbo x2', tag: 'TURBO x2',
+                desc: 'Tanques ágeis, balas mais rápidas e recarga de 3s — pontuação em DOBRO!',
+                hp: 12, reload: 3.0, bulletSpd: 485, tankSpd: 185, dmg: 1, ptsMult: 2.0, map: 'classic', repairs: true
+            },
+            letal: {
+                id: 'letal', nome: 'Dano 2x', tag: 'DANO 2X',
+                desc: 'Cada tiro vale 2 acertos (6 tiros abatem) com 5s de recarga — x1.5 pts!',
+                hp: 12, reload: 5.0, bulletSpd: 410, tankSpd: 152, dmg: 2, ptsMult: 1.5, map: 'classic', repairs: true
+            },
+            hardcore: {
+                id: 'hardcore', nome: 'Hardcore', tag: 'HARDCORE',
+                desc: 'Sem kits de reparo na arena, tiros rápidos e pontuação em DOBRO!',
+                hp: 12, reload: 5.0, bulletSpd: 445, tankSpd: 162, dmg: 1, ptsMult: 2.0, map: 'maze', repairs: false
+            }
+        };
+
+        const SKINS = {
+            militar: { body: '#22c55e', dark: '#15803d', turret: '#86efac' },
+            rubi:    { body: '#ff2557', dark: '#9f1239', turret: '#fda4af' },
+            cyber:   { body: '#22d3ee', dark: '#0e7490', turret: '#a5f3fc' },
+            ouro:    { body: '#eab308', dark: '#a16207', turret: '#fef08a' },
+            roxo:    { body: '#a855f7', dark: '#6b21a8', turret: '#e9d5ff' },
+            furtivo: { body: '#64748b', dark: '#334155', turret: '#cbd5e1' }
+        };
+        const SKIN_LIST = ['militar', 'rubi', 'cyber', 'ouro', 'roxo', 'furtivo'];
+        const BOT_NOMES = ['Panzer', 'Tigre', 'Blindado', 'Kanon', 'Bala', 'Trovão'];
+
+        // Layouts de obstáculos (paredes para ricochete) — sempre simétricos para 6 spawns!
+        const MAPAS = {
+            classic: [
+                { x: 185, y: 95,  w: 22, h: 115 },
+                { x: 185, y: 250, w: 22, h: 115 },
+                { x: 633, y: 95,  w: 22, h: 115 },
+                { x: 633, y: 250, w: 22, h: 115 },
+                { x: 350, y: 125, w: 140, h: 22 },
+                { x: 350, y: 313, w: 140, h: 22 },
+                { x: 398, y: 205, w: 44, h: 50 }
+            ],
+            maze: [
+                { x: 155, y: 78,  w: 22, h: 125 },
+                { x: 155, y: 257, w: 22, h: 125 },
+                { x: 663, y: 78,  w: 22, h: 125 },
+                { x: 663, y: 257, w: 22, h: 125 },
+                { x: 270, y: 160, w: 110, h: 20 },
+                { x: 460, y: 160, w: 110, h: 20 },
+                { x: 270, y: 280, w: 110, h: 20 },
+                { x: 460, y: 280, w: 110, h: 20 },
+                { x: 409, y: 72,  w: 22, h: 80 },
+                { x: 409, y: 308, w: 22, h: 80 }
+            ]
+        };
+
+        const SPAWNS_6 = [
+            { x: 75,  y: 78,  a: 0.35 },
+            { x: 765, y: 78,  a: Math.PI - 0.35 },
+            { x: 75,  y: 382, a: -0.35 },
+            { x: 765, y: 382, a: Math.PI + 0.35 },
+            { x: 420, y: 46,  a: Math.PI / 2 },
+            { x: 420, y: 414, a: -Math.PI / 2 }
+        ];
+
+        const CHAVE_CFG = 'lucys_tankbattle_cfg_v1';
+        const CHAVE_RECORDES = 'lucys_tankbattle_recordes_v1';
+        const CFG_PADRAO = { modo: 'classico', skin: 'militar', autoRot: true, som: true, leve: false };
+
+        let cfg = { ...CFG_PADRAO };
+        try {
+            const s = JSON.parse(localStorage.getItem(CHAVE_CFG) || 'null');
+            if (s && typeof s === 'object') cfg = { ...CFG_PADRAO, ...s };
+        } catch {}
+        if (!MODOS_INFO[cfg.modo]) cfg.modo = 'classico';
+        if (!SKINS[cfg.skin]) cfg.skin = 'militar';
+
+        let recordes = { classico: 0, labirinto: 0, rapido: 0, letal: 0, hardcore: 0 };
+        try {
+            const r = JSON.parse(localStorage.getItem(CHAVE_RECORDES) || 'null');
+            if (r && typeof r === 'object') recordes = { ...recordes, ...r };
+        } catch {}
+
+        const salvarConfig = () => { try { localStorage.setItem(CHAVE_CFG, JSON.stringify(cfg)); } catch {} };
+        const salvarRecordes = () => { try { localStorage.setItem(CHAVE_RECORDES, JSON.stringify(recordes)); } catch {} };
+
+        // ===== Elementos UI =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        canvas.width = AW;
+        canvas.height = AH;
+
+        const tagModo = document.getElementById('tagModo');
+        const tagOnline = document.getElementById('tagOnline');
+        const hudHp = document.getElementById('hudHp');
+        const hudVivos = document.getElementById('hudVivos');
+        const hudKills = document.getElementById('hudKills');
+        const hudPontos = document.getElementById('hudPontos');
+
+        const joyZone = document.getElementById('joyZone');
+        const joyKnob = document.getElementById('joyKnob');
+        const ammoPips = document.getElementById('ammoPips');
+        const btnFire = document.getElementById('btnFire');
+        const fireIco = document.getElementById('fireIco');
+        const fireTxt = document.getElementById('fireTxt');
+
+        const bannerSpec = document.getElementById('bannerSpec');
+        const txtSpec = document.getElementById('txtSpec');
+        const btnSpecRank = document.getElementById('btnSpecRank');
+
+        const overlayGame = document.getElementById('overlayGame');
+        const ovBadge = document.getElementById('ovBadge');
+        const ovTitulo = document.getElementById('ovTitulo');
+        const ovResumo = document.getElementById('ovResumo');
+        const resPos = document.getElementById('resPos');
+        const resPontos = document.getElementById('resPontos');
+        const resKills = document.getElementById('resKills');
+
+        const lobbyBox = document.getElementById('lobbyBox');
+        const lobbyStatus = document.getElementById('lobbyStatus');
+        const lobbyLista = document.getElementById('lobbyLista');
+        const lobbyNota = document.getElementById('lobbyNota');
+
+        const botsToggleWrap = document.getElementById('botsToggleWrap');
+        const btnOptComBots = document.getElementById('btnOptComBots');
+        const btnOptSoPlayers = document.getElementById('btnOptSoPlayers');
+
+        const seletorModos = document.getElementById('seletorModos');
+        const modoDesc = document.getElementById('modoDesc');
+        const btnJogar = document.getElementById('btnJogar');
+        const btnCopiarPlacar = document.getElementById('btnCopiarPlacar');
+        const btnFallbackSolo = document.getElementById('btnFallbackSolo');
+
+        const btnRot = document.getElementById('btnRot');
+        const btnSom = document.getElementById('btnSom');
+        const btnPausa = document.getElementById('btnPausa');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const swAutoRot = document.getElementById('swAutoRot');
+        const swSom = document.getElementById('swSom');
+        const swLeve = document.getElementById('swLeve');
+
+        let modoAtivo = cfg.modo;
+        const modoCfg = () => MODOS_INFO[modoAtivo] || MODOS_INFO.classico;
+        let fillBots = true;
+
+        // ===== Orientação Deitada Automática (Fullscreen + Fallback CSS 90°) =====
+        let isCssRotated = false;
+        function atualizarOrientacao() {
+            const emPe = window.innerHeight > window.innerWidth;
+            isCssRotated = Boolean(cfg.autoRot && emPe);
+            document.body.classList.toggle('rot-90', isCssRotated);
+            btnRot.classList.toggle('ativo', cfg.autoRot);
+        }
+        window.addEventListener('resize', atualizarOrientacao);
+        window.addEventListener('orientationchange', () => setTimeout(atualizarOrientacao, 120));
+
+        function tentarTravarPaisagemNativa() {
+            try {
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().then(() => {
+                        screen.orientation?.lock?.('landscape').catch(() => {});
+                    }).catch(() => {});
+                } else {
+                    screen.orientation?.lock?.('landscape').catch(() => {});
+                }
+            } catch {}
+        }
+
+        // Helper 100% compatível com Android WebView
+        function pathRoundRect(c2d, x, y, w, h, r) {
+            const rad = Math.min(r, w * 0.5, h * 0.5);
+            c2d.beginPath();
+            c2d.moveTo(x + rad, y);
+            c2d.lineTo(x + w - rad, y);
+            c2d.quadraticCurveTo(x + w, y, x + w, y + rad);
+            c2d.lineTo(x + w, y + h - rad);
+            c2d.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            c2d.lineTo(x + rad, y + h);
+            c2d.quadraticCurveTo(x, y + h, x, y + h - rad);
+            c2d.lineTo(x, y + rad);
+            c2d.quadraticCurveTo(x, y, x + rad, y);
+            c2d.closePath();
+        }
+
+        // ===== Cache Offscreen do Mapa (60 FPS garantidos) =====
+        let currentWalls = MAPAS.classic;
+        const mapCache = document.createElement('canvas');
+        mapCache.width = AW;
+        mapCache.height = AH;
+
+        function rebuildMapCache(mapKey) {
+            currentWalls = MAPAS[mapKey] || MAPAS.classic;
+            const mctx = mapCache.getContext('2d');
+
+            // Piso metálico tático com grade
+            mctx.fillStyle = '#181e29';
+            mctx.fillRect(0, 0, AW, AH);
+
+            mctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            mctx.lineWidth = 1;
+            mctx.beginPath();
+            for (let x = 0; x <= AW; x += 40) { mctx.moveTo(x, 0); mctx.lineTo(x, AH); }
+            for (let y = 0; y <= AH; y += 40) { mctx.moveTo(0, y); mctx.lineTo(AW, y); }
+            mctx.stroke();
+
+            // Marca central
+            mctx.strokeStyle = 'rgba(255, 37, 87, 0.16)';
+            mctx.lineWidth = 3;
+            mctx.beginPath();
+            mctx.arc(AW / 2, AH / 2, 68, 0, Math.PI * 2);
+            mctx.stroke();
+
+            // Borda da arena (onde os tiros ricocheteiam!)
+            mctx.strokeStyle = '#ff2557';
+            mctx.lineWidth = 8;
+            mctx.strokeRect(4, 4, AW - 8, AH - 8);
+            mctx.strokeStyle = '#fde047';
+            mctx.lineWidth = 2;
+            mctx.strokeRect(9, 9, AW - 18, AH - 18);
+
+            // Paredes internas com relevo
+            for (const w of currentWalls) {
+                mctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+                mctx.fillRect(w.x + 4, w.y + 5, w.w, w.h);
+
+                mctx.fillStyle = '#334155';
+                mctx.fillRect(w.x, w.y, w.w, w.h);
+
+                mctx.fillStyle = '#475569';
+                mctx.fillRect(w.x + 3, w.y + 3, w.w - 6, w.h - 6);
+
+                mctx.strokeStyle = '#64748b';
+                mctx.lineWidth = 2;
+                mctx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2);
+            }
+        }
+
+        // ===== Áudio Arcade =====
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!cfg.som) return null;
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+
+        function playTone(freq, freqEnd, dur, type = 'square', vol = 0.06, delay = 0) {
+            const ac = ensureAudio();
+            if (!ac) return;
+            const now = ac.currentTime + delay;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (freqEnd !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), now + dur);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+        }
+
+        const SFX = {
+            shoot(forte = false) { playTone(forte ? 240 : 320, 72, 0.11, 'sawtooth', 0.08); },
+            bounce() { playTone(620, 920, 0.05, 'triangle', 0.045); },
+            hit() { playTone(180, 65, 0.09, 'square', 0.085); },
+            boom() {
+                playTone(130, 34, 0.32, 'sawtooth', 0.13);
+                playTone(90, 28, 0.36, 'square', 0.1, 0.04);
+            },
+            reloadDone() {
+                playTone(520, 760, 0.07, 'sine', 0.07, 0);
+                playTone(760, 1040, 0.09, 'sine', 0.07, 0.06);
+            },
+            pickup() {
+                playTone(460, 740, 0.07, 'sine', 0.08, 0);
+                playTone(740, 1120, 0.1, 'sine', 0.08, 0.05);
+            },
+            beep(high = false) { playTone(high ? 880 : 440, high ? 940 : 440, high ? 0.18 : 0.09, 'square', 0.07); },
+            win() { [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, f, 0.11, 'square', 0.07, i * 0.08)); }
+        };
+
+        function atualizarUiModo() {
+            const m = MODOS_INFO[cfg.modo] || MODOS_INFO.classico;
+            tagModo.textContent = m.tag;
+            modoDesc.textContent = m.desc;
+            document.querySelectorAll('#modosGrid .btn-modo').forEach((b) => {
+                b.classList.toggle('ativo', b.dataset.modo === cfg.modo);
+            });
+        }
+
+        function atualizarUiBotsToggle() {
+            const mostrar = IS_ONLINE && (state === 'lobby' || state === 'gameover');
+            botsToggleWrap.classList.toggle('visivel', mostrar);
+            btnOptComBots.classList.toggle('ativo', fillBots);
+            btnOptSoPlayers.classList.toggle('ativo-pvp', !fillBots);
+            btnOptComBots.disabled = !IS_HOST;
+            btnOptSoPlayers.disabled = !IS_HOST;
+        }
+
+        function aplicarConfig() {
+            document.body.classList.toggle('modo-leve', Boolean(cfg.leve));
+            btnSom.textContent = cfg.som ? '🔊' : '🔇';
+            btnSom.classList.toggle('ativo', cfg.som);
+            swAutoRot.classList.toggle('on', Boolean(cfg.autoRot));
+            swSom.classList.toggle('on', Boolean(cfg.som));
+            swLeve.classList.toggle('on', Boolean(cfg.leve));
+            document.querySelectorAll('#gridSkins .chip').forEach((c) => {
+                c.classList.toggle('selecionado', c.dataset.skin === cfg.skin);
+            });
+            atualizarOrientacao();
+            atualizarUiModo();
+        }
+
+        // ===== Estado do Jogo =====
+        let state = 'menu'; // menu | lobby | countdown | playing | paused | gameover
+        let countdownVal = 3;
+        let countdownTimer = 0;
+        let matchVersion = 1;
+        let knownMetaVersion = 0;
+        let animClock = 0;
+        let shakeTimer = 0;
+        let lastSnapAge = 0;
+
+        let tanks = [];
+        let bullets = [];
+        let pickups = [];
+        let particles = [];
+        let popups = [];
+        let killFeed = [];
+
+        let spawnPickupTimer = 5.0;
+        let myFinalPos = 0;
+        let myFinalScore = 0;
+        let myFinalKills = 0;
+        let myDeathHandled = false;
+
+        // Controles locais
+        let joyVec = { x: 0, y: 0 };
+        let kbKeys = { u: false, d: false, l: false, r: false };
+        let myFireSeq = 0;
+        let myFireAngle = 0;
+        let myLocalFireCd = 0;
+
+        let remoteStates = {}; // pid -> { x, y, a, vx, vy, fs, fa, age, lastSeen }
+        let lastProcessedFireSeq = {};
+
+        let hudThrottle = 0;
+        const hudCache = { hp: '', hpLow: false, vivos: '', kills: '', pts: '', ammo: -1, rel: '' };
+
+        // ===== Rede Híbrida: PeerJS P2P (20Hz) + MQTT Fallback (12.5Hz) =====
+        let mqttClient = null;
+        let mqttConnected = false;
+        let peer = null;
+        let p2pHostReady = false;
+        let hostConn = null;
+        let p2pClientOpen = false;
+        let p2pFallbackActive = false;
+        let p2pRetries = 0;
+        let p2pRetryTimer = null;
+        let p2pFallbackTimer = null;
+        const p2pConns = new Map();
+
+        let lobbyPeers = new Map();
+        let p2pSyncTimer = 0;
+        let mqttSyncTimer = 0;
+        let clientPosSyncTimer = 0;
+        let metaSyncTimer = 0;
+        let helloTimer = 0;
+        let lobbyAutoStartTimer = null;
+
+        const cleanSlug = (r) => String(r || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const getHostPeerId = () => `lucys-tank-${cleanSlug(ROOM_ID)}-host`;
+
+        function getMyTank() {
+            return tanks.find((t) => t.id === MY_PID) || tanks[0] || null;
+        }
+
+        function temConexaoAtiva() {
+            if (!IS_ONLINE) return true;
+            if (navigator.onLine === false) return false;
+            return IS_HOST ? (p2pHostReady || mqttConnected) : (p2pClientOpen || mqttConnected);
+        }
+
+        function atualizarTagNet() {
+            if (!IS_ONLINE) return;
+            const online = temConexaoAtiva();
+            tagOnline.classList.remove('offline', 'mqtt');
+            if (!online) {
+                tagOnline.textContent = 'OFF';
+                tagOnline.classList.add('offline');
+            } else if (IS_HOST) {
+                if (p2pHostReady && (p2pConns.size > 0 || lobbyPeers.size <= 1)) {
+                    tagOnline.textContent = 'P2P';
+                } else {
+                    tagOnline.textContent = 'MQTT';
+                    tagOnline.classList.add('mqtt');
+                }
+            } else if (p2pClientOpen) {
+                tagOnline.textContent = 'P2P';
+            } else {
+                tagOnline.textContent = 'MQTT';
+                tagOnline.classList.add('mqtt');
+            }
+        }
+
+        function atualizarListaLobbyUi() {
+            if (!IS_ONLINE) return;
+            atualizarTagNet();
+            const lista = Array.from(lobbyPeers.values()).sort((a, b) => a.pid - b.pid);
+            lobbyLista.innerHTML = lista.map((p) => {
+                const ehHost = p.pid === 0;
+                const eu = p.pid === MY_PID ? ' (Você)' : '';
+                const via = IS_HOST && !ehHost && p2pConns.has(p.pid) ? ' ⚡' : '';
+                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🪖 '}${p.name.replace(/[<>&]/g, '')}${eu}${via}</span>`;
+            }).join('');
+
+            const botsCount = fillBots ? Math.max(0, TOTAL_TANKS - lista.length) : 0;
+            lobbyNota.textContent = fillBots
+                ? `${lista.length}/${EXPECTED_HUMANS} conectados • +${botsCount} Bots completarão os 6 tanques!`
+                : `${lista.length}/${EXPECTED_HUMANS} conectados • Modo PvP Puro (sem Bots)!`;
+
+            atualizarUiBotsToggle();
+
+            if (state === 'lobby') {
+                if (IS_HOST) {
+                    const via = p2pHostReady ? 'P2P + MQTT' : (mqttConnected ? 'MQTT' : 'Conectando...');
+                    lobbyStatus.textContent = temConexaoAtiva()
+                        ? `🟢 Sala Pronta (${lista.length}P • ${via})`
+                        : '🟡 Conectando ao servidor online...';
+                    if (!fillBots && lista.length < 2) {
+                        btnJogar.disabled = true;
+                        btnJogar.textContent = '⏳ Aguardando +1 jogador...';
+                    } else {
+                        btnJogar.disabled = false;
+                        btnJogar.textContent = fillBots
+                            ? `🪖 Iniciar (${lista.length}P + ${botsCount} Bots)`
+                            : `👥 Iniciar PvP (${lista.length}P)`;
+                    }
+                } else {
+                    const modoRede = p2pClientOpen
+                        ? '⚡ P2P Direto (Ping Baixo)'
+                        : (p2pFallbackActive ? '🔵 MQTT (Fallback 4G)' : '🟡 Fechando P2P...');
+                    lobbyStatus.textContent = temConexaoAtiva() ? `🟢 ${modoRede}` : '🟡 Conectando...';
+                    btnJogar.disabled = true;
+                    btnJogar.textContent = '⏳ Aguardando Host...';
+                }
+            } else if (state === 'gameover' && IS_HOST) {
+                if (!fillBots && lista.length < 2) {
+                    btnJogar.disabled = true;
+                    btnJogar.textContent = '⏳ Precisa de 2+ Players';
+                } else {
+                    btnJogar.disabled = false;
+                    btnJogar.textContent = fillBots
+                        ? `🔄 Nova Rodada (${lista.length}P + ${botsCount} Bots)`
+                        : `🔄 Nova Rodada PvP (${lista.length}P)`;
+                }
+            }
+        }
+
+        function ativarFallbackSolo() {
+            IS_ONLINE = false;
+            IS_HOST = true;
+            ROOM_ID = '';
+            fillBots = true;
+            clearTimeout(lobbyAutoStartTimer);
+            clearTimeout(p2pRetryTimer);
+            clearTimeout(p2pFallbackTimer);
+            try { mqttClient?.end(true); } catch {}
+            try { peer?.destroy(); } catch {}
+            mqttClient = null; peer = null; hostConn = null;
+            p2pConns.clear(); p2pClientOpen = false;
+            tagOnline.classList.remove('visivel');
+            lobbyBox.classList.remove('visivel');
+            botsToggleWrap.classList.remove('visivel');
+            btnFallbackSolo.style.display = 'none';
+            seletorModos.classList.remove('oculto');
+            btnJogar.disabled = false;
+            btnJogar.textContent = '🪖 Entrar na Arena';
+            ovBadge.textContent = 'MODO SOLO • 6 TANQUES';
+            ovTitulo.textContent = 'Tank Battle';
+            state = 'menu';
+        }
+
+        function enviarP2P(conn, tipo, dados) {
+            if (!conn || !conn.open) return false;
+            try { conn.send({ _t: tipo, d: dados }); return true; } catch { return false; }
+        }
+
+        function processarMensagemRede(tipo, msg, fromConn = null) {
+            if (!msg || typeof msg !== 'object') return;
+
+            if (tipo === 'hello' && IS_HOST) {
+                if (msg.pid === MY_PID) return;
+                if (fromConn && typeof msg.pid === 'number') {
+                    fromConn._pid = msg.pid;
+                    p2pConns.set(msg.pid, fromConn);
+                }
+                lobbyPeers.set(msg.pid, {
+                    pid: msg.pid,
+                    name: String(msg.name || `Tanque ${msg.pid + 1}`).slice(0, 16),
+                    skin: SKINS[msg.skin] ? msg.skin : SKIN_LIST[msg.pid % SKIN_LIST.length],
+                    lastSeen: Date.now()
+                });
+                atualizarListaLobbyUi();
+                publicarLobbyHost();
+                if (state === 'playing' || state === 'countdown') {
+                    publicarMetaHost();
+                } else if (state === 'lobby' && lobbyPeers.size >= EXPECTED_HUMANS && !lobbyAutoStartTimer) {
+                    lobbyStatus.textContent = '🔥 Todos conectados! Iniciando em 5s...';
+                    lobbyAutoStartTimer = setTimeout(() => {
+                        lobbyAutoStartTimer = null;
+                        if (state === 'lobby') iniciarPartidaHost();
+                    }, 5000);
+                }
+            } else if (tipo === 'lobby' && !IS_HOST) {
+                if (Array.isArray(msg.peers)) {
+                    lobbyPeers.clear();
+                    for (const p of msg.peers) lobbyPeers.set(p.pid, p);
+                }
+                if (typeof msg.bots !== 'undefined') fillBots = Boolean(msg.bots);
+                if (msg.modo && MODOS_INFO[msg.modo]) {
+                    cfg.modo = msg.modo;
+                    modoAtivo = msg.modo;
+                    atualizarUiModo();
+                }
+                if (msg.p2p && !p2pClientOpen && !p2pFallbackActive && peer && peer.open && !hostConn) {
+                    tentarConectarP2PNoHost();
+                }
+                atualizarListaLobbyUi();
+            } else if (tipo === 'p' && IS_HOST) {
+                if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
+                    if (fromConn && !p2pConns.has(msg.pid)) {
+                        fromConn._pid = msg.pid;
+                        p2pConns.set(msg.pid, fromConn);
+                    }
+                    const x = Math.max(TANK_R + 10, Math.min(AW - TANK_R - 10, Number(msg.x) || 0));
+                    const y = Math.max(TANK_R + 10, Math.min(AH - TANK_R - 10, Number(msg.y) || 0));
+                    remoteStates[msg.pid] = {
+                        x, y,
+                        a: Number(msg.a) || 0,
+                        vx: Math.max(-280, Math.min(280, Number(msg.vx) || 0)),
+                        vy: Math.max(-280, Math.min(280, Number(msg.vy) || 0)),
+                        fs: Number(msg.fs) || 0,
+                        fa: Number(msg.fa) || 0,
+                        age: 0,
+                        lastSeen: Date.now()
+                    };
+                }
+            } else if (tipo === 'meta' && !IS_HOST) {
+                aplicarMetaDoHost(msg);
+            } else if (tipo === 'st' && !IS_HOST) {
+                aplicarSnapshotDoHost(msg);
+            }
+        }
+
+        function iniciarPeerJS() {
+            if (!IS_ONLINE || typeof window.Peer === 'undefined') {
+                p2pFallbackActive = true;
+                atualizarListaLobbyUi();
+                return;
+            }
+            const peerId = IS_HOST
+                ? getHostPeerId()
+                : `lucys-tank-${cleanSlug(ROOM_ID)}-c${MY_PID}-${Math.random().toString(16).slice(2, 6)}`;
+            try {
+                peer = new window.Peer(peerId, {
+                    debug: 0,
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' }
+                        ]
+                    }
+                });
+            } catch {
+                p2pFallbackActive = true;
+                atualizarListaLobbyUi();
+                return;
+            }
+
+            if (IS_HOST) {
+                peer.on('open', () => {
+                    p2pHostReady = true;
+                    atualizarListaLobbyUi();
+                    publicarLobbyHost();
+                });
+                peer.on('connection', (conn) => {
+                    conn.on('data', (pkt) => { if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn); });
+                    const limpar = () => {
+                        if (typeof conn._pid === 'number' && p2pConns.get(conn._pid) === conn) {
+                            p2pConns.delete(conn._pid);
+                            atualizarListaLobbyUi();
+                        }
+                    };
+                    conn.on('close', limpar);
+                    conn.on('error', limpar);
+                });
+                peer.on('error', () => { p2pHostReady = false; atualizarListaLobbyUi(); });
+            } else {
+                peer.on('open', () => tentarConectarP2PNoHost());
+                peer.on('error', (err) => {
+                    if (err && err.type === 'peer-unavailable' && p2pRetries < 3 && !p2pClientOpen) {
+                        p2pRetries++;
+                        hostConn = null;
+                        clearTimeout(p2pRetryTimer);
+                        p2pRetryTimer = setTimeout(tentarConectarP2PNoHost, 1200);
+                    } else if (!p2pClientOpen) {
+                        ativarModoFallbackMqttCliente();
+                    }
+                });
+            }
+        }
+
+        function tentarConectarP2PNoHost() {
+            if (!peer || !peer.open || p2pClientOpen || IS_HOST) return;
+            try {
+                if (hostConn) { try { hostConn.close(); } catch {} }
+                const conn = peer.connect(getHostPeerId(), { reliable: false, serialization: 'json' });
+                hostConn = conn;
+
+                clearTimeout(p2pFallbackTimer);
+                p2pFallbackTimer = setTimeout(() => {
+                    if (!p2pClientOpen) ativarModoFallbackMqttCliente();
+                }, 3500);
+
+                conn.on('open', () => {
+                    clearTimeout(p2pFallbackTimer);
+                    p2pClientOpen = true;
+                    p2pFallbackActive = false;
+                    if (mqttClient && mqttConnected) {
+                        try { mqttClient.unsubscribe(`lucys/tank/${ROOM_ID}/st`); } catch {}
+                    }
+                    enviarHelloOnline();
+                    atualizarListaLobbyUi();
+                });
+                conn.on('data', (pkt) => { if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn); });
+                const aoCair = () => {
+                    if (hostConn === conn) hostConn = null;
+                    if (p2pClientOpen) { p2pClientOpen = false; ativarModoFallbackMqttCliente(); }
+                };
+                conn.on('close', aoCair);
+                conn.on('error', aoCair);
+            } catch {
+                ativarModoFallbackMqttCliente();
+            }
+        }
+
+        function ativarModoFallbackMqttCliente() {
+            p2pFallbackActive = true;
+            p2pClientOpen = false;
+            if (mqttClient && mqttConnected) {
+                const base = `lucys/tank/${ROOM_ID}`;
+                mqttClient.subscribe([`${base}/lobby`, `${base}/meta`, `${base}/st`]);
+            }
+            enviarHelloOnline();
+            atualizarListaLobbyUi();
+        }
+
+        function conectarSalaOnline() {
+            if (!IS_ONLINE) return;
+            tagOnline.classList.add('visivel');
+            lobbyBox.classList.add('visivel');
+            btnFallbackSolo.style.display = 'inline-block';
+            ovBadge.textContent = IS_HOST ? 'SALA ONLINE • VOCÊ É O HOST' : 'SALA ONLINE • CONVIDADO';
+            ovTitulo.textContent = 'Lobby Tank Battle';
+            state = 'lobby';
+            if (!IS_HOST) seletorModos.classList.add('oculto');
+
+            lobbyPeers.set(MY_PID, { pid: MY_PID, name: nomeJogador, skin: cfg.skin, lastSeen: Date.now() });
+            atualizarListaLobbyUi();
+
+            iniciarPeerJS();
+
+            if (typeof window.mqtt === 'undefined') return;
+            const cid = `lucy_tank_${ROOM_ID}_${MY_PID}_${Math.random().toString(16).slice(2, 6)}`;
+            const topicBase = `lucys/tank/${ROOM_ID}`;
+
+            try {
+                mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                    clientId: cid, clean: true, keepalive: 25, connectTimeout: 7000, reconnectPeriod: 2000
+                });
+            } catch { return; }
+
+            const off = () => { mqttConnected = false; atualizarListaLobbyUi(); };
+            mqttClient.on('connect', () => {
+                mqttConnected = true;
+                if (IS_HOST) {
+                    mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/p`]);
+                } else {
+                    const subs = [`${topicBase}/lobby`, `${topicBase}/meta`];
+                    if (!p2pClientOpen) subs.push(`${topicBase}/st`);
+                    mqttClient.subscribe(subs);
+                }
+                enviarHelloOnline();
+                atualizarListaLobbyUi();
+            });
+            mqttClient.on('offline', off);
+            mqttClient.on('close', off);
+            mqttClient.on('error', off);
+            mqttClient.on('message', (topic, payload) => {
+                const raw = typeof payload === 'string' ? payload : new TextDecoder().decode(payload);
+                let msg;
+                try { msg = JSON.parse(raw); } catch { return; }
+                const tipo = topic.slice(topic.lastIndexOf('/') + 1);
+                if (tipo === 'st' && !IS_HOST && p2pClientOpen) return;
+                processarMensagemRede(tipo, msg, null);
+            });
+        }
+
+        function enviarHelloOnline() {
+            if (!IS_ONLINE) return;
+            const payload = { pid: MY_PID, name: nomeJogador, skin: cfg.skin };
+            if (!IS_HOST && p2pClientOpen) enviarP2P(hostConn, 'hello', payload);
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/tank/${ROOM_ID}/hello`, JSON.stringify(payload), { qos: 0 });
+            }
+        }
+
+        function publicarLobbyHost() {
+            if (!IS_ONLINE || !IS_HOST) return;
+            const payload = {
+                modo: cfg.modo, bots: fillBots ? 1 : 0, p2p: p2pHostReady ? 1 : 0,
+                peers: Array.from(lobbyPeers.values())
+            };
+            for (const conn of p2pConns.values()) enviarP2P(conn, 'lobby', payload);
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/tank/${ROOM_ID}/lobby`, JSON.stringify(payload), { qos: 0 });
+            }
+        }
+
+        function publicarPosicaoCliente() {
+            if (!IS_ONLINE || IS_HOST || state !== 'playing') return;
+            const me = getMyTank();
+            if (!me || !me.alive) return;
+            const payload = {
+                pid: MY_PID,
+                x: Math.round(me.x),
+                y: Math.round(me.y),
+                a: +(me.angle.toFixed(2)),
+                vx: Math.round(me.vx),
+                vy: Math.round(me.vy),
+                fs: myFireSeq,
+                fa: +(myFireAngle.toFixed(2))
+            };
+            if (p2pClientOpen && enviarP2P(hostConn, 'p', payload)) return;
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/tank/${ROOM_ID}/p`, JSON.stringify(payload), { qos: 0 });
+            }
+        }
+
+        function publicarMetaHost() {
+            if (!IS_ONLINE || !IS_HOST) return;
+            const payload = {
+                v: matchVersion,
+                md: modoAtivo,
+                t: tanks.map((t) => [t.id, t.name, t.skin, t.isBot ? 1 : 0, t.maxHp])
+            };
+            for (const conn of p2pConns.values()) enviarP2P(conn, 'meta', payload);
+            if (mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/tank/${ROOM_ID}/meta`, JSON.stringify(payload), { qos: 0 });
+            }
+        }
+
+        function temConvidadoNoMqtt() {
+            for (const pid of lobbyPeers.keys()) {
+                if (pid !== MY_PID && !p2pConns.has(pid)) return true;
+            }
+            return false;
+        }
+
+        function publicarEstadoHost(p2pFlag = true, mqttFlag = true) {
+            if (!IS_ONLINE || !IS_HOST) return;
+            const snap = {
+                v: matchVersion,
+                st: state,
+                cd: countdownVal,
+                t: tanks.map((t) => [
+                    t.id,
+                    Math.round(t.x),
+                    Math.round(t.y),
+                    +(t.angle.toFixed(2)),
+                    Math.round(t.vx),
+                    Math.round(t.vy),
+                    t.hp,
+                    t.ammo,
+                    Math.round(t.reloadTimer * 10),
+                    t.shieldHits,
+                    (t.alive ? 1 : 0) | (t.dmgTimer > 0 ? 2 : 0) | (t.spdTimer > 0 ? 4 : 0) | (t.fastRelTimer > 0 ? 8 : 0),
+                    Math.round(t.score),
+                    t.kills,
+                    t.place
+                ]),
+                b: bullets.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.ownerId, b.dmg > 1 ? 1 : 0]),
+                pk: pickups.map((p) => [Math.round(p.x), Math.round(p.y), p.type]),
+                kf: killFeed.slice(0, 3).map((k) => k.text),
+                wn: state === 'gameover' ? (tanks.find((t) => t.place === 1)?.name || '') : ''
+            };
+            if (p2pFlag) {
+                for (const conn of p2pConns.values()) enviarP2P(conn, 'st', snap);
+            }
+            if (mqttFlag && mqttClient && mqttConnected) {
+                mqttClient.publish(`lucys/tank/${ROOM_ID}/st`, JSON.stringify(snap), { qos: 0 });
+            }
+        }
+
+        function aplicarMetaDoHost(msg) {
+            if (msg.md && MODOS_INFO[msg.md]) {
+                modoAtivo = msg.md;
+                tagModo.textContent = MODOS_INFO[msg.md].tag;
+                rebuildMapCache(MODOS_INFO[msg.md].map);
+            }
+            knownMetaVersion = msg.v || 1;
+            if (!Array.isArray(msg.t)) return;
+
+            const mapa = new Map(tanks.map((t) => [t.id, t]));
+            for (const [id, name, skin, isBot, maxHp] of msg.t) {
+                const ex = mapa.get(id);
+                if (ex) {
+                    ex.name = name; ex.skin = skin; ex.isBot = Boolean(isBot); ex.maxHp = maxHp;
+                } else {
+                    tanks.push(criarObjTanque(id, name, skin, Boolean(isBot), SPAWNS_6[id % 6], maxHp));
+                }
+            }
+        }
+
+        function aplicarSnapshotDoHost(msg) {
+            lastSnapAge = 0;
+            if (msg.v && msg.v !== knownMetaVersion) enviarHelloOnline();
+
+            const prevState = state;
+            const novaRodada = (msg.st === 'countdown' || msg.st === 'playing') && (prevState === 'lobby' || prevState === 'gameover');
+            if (novaRodada) {
+                myFireSeq = 0;
+                rebuildMapCache(modoCfg().map);
+            }
+            countdownVal = msg.cd || 0;
+
+            if (Array.isArray(msg.t)) {
+                const mapa = new Map(tanks.map((t) => [t.id, t]));
+                const novaLista = [];
+                for (const arr of msg.t) {
+                    const [id, x, y, a, vx, vy, hp, ammo, rel10, sh, flags, sc, kills, place] = arr;
+                    const alive = Boolean(flags & 1);
+                    const dmgOn = Boolean(flags & 2);
+                    const spdOn = Boolean(flags & 4);
+                    const fastRelOn = Boolean(flags & 8);
+                    const ant = mapa.get(id);
+
+                    if (ant) {
+                        if (ant.hp > hp) {
+                            spawnParticles(ant.x, ant.y, '#fde047', 6, 120);
+                            if (id === MY_PID) { shakeTimer = 0.16; SFX.hit(); navigator.vibrate?.(15); }
+                        } else if (id === MY_PID && hp > ant.hp) {
+                            SFX.pickup();
+                            popups.push({ text: '🔧 +BLINDAGEM!', x: ant.x, y: ant.y - 22, life: 0.9, color: '#4ade80' });
+                        }
+                        if (ant.alive && !alive) {
+                            spawnParticles(ant.x, ant.y, '#ff2557', 22, 180);
+                            spawnParticles(ant.x, ant.y, '#fde047', 16, 150);
+                            SFX.boom();
+                            if (id === MY_PID) { shakeTimer = 0.35; navigator.vibrate?.([35, 30, 65]); }
+                        }
+                        if (id === MY_PID && ant.reloadTimer > 0 && rel10 === 0 && ammo === MAX_AMMO) {
+                            SFX.reloadDone();
+                            popups.push({ text: '✅ RECARREGADO!', x: ant.x, y: ant.y - 24, life: 0.85, color: '#4ade80' });
+                        }
+
+                        if (id !== MY_PID || msg.st === 'countdown' || novaRodada || !alive) {
+                            if (id === MY_PID) {
+                                ant.x = x; ant.y = y; ant.angle = a; ant.vx = vx; ant.vy = vy;
+                            } else {
+                                ant.tx = x; ant.ty = y; ant.tAngle = a;
+                                ant.srvVx = vx; ant.srvVy = vy;
+                                ant.vx = vx; ant.vy = vy;
+                            }
+                        }
+
+                        ant.hp = hp;
+                        ant.ammo = ammo;
+                        ant.reloadTimer = rel10 / 10;
+                        ant.shieldHits = sh;
+                        ant.alive = alive;
+                        ant.dmgTimer = dmgOn ? 1 : 0;
+                        ant.spdTimer = spdOn ? 1 : 0;
+                        ant.fastRelTimer = fastRelOn ? 1 : 0;
+                        ant.score = sc; ant.kills = kills; ant.place = place;
+                        novaLista.push(ant);
+                    } else {
+                        const peerInfo = lobbyPeers.get(id);
+                        const sk = peerInfo?.skin || SKIN_LIST[id % SKIN_LIST.length];
+                        const nm = peerInfo?.name || (id === MY_PID ? nomeJogador : `Bot_${BOT_NOMES[id % 6]}`);
+                        const tk = criarObjTanque(id, nm, sk, !peerInfo && id !== MY_PID, { x, y, a }, modoCfg().hp);
+                        tk.hp = hp; tk.ammo = ammo; tk.reloadTimer = rel10 / 10;
+                        tk.shieldHits = sh; tk.alive = alive;
+                        tk.score = sc; tk.kills = kills; tk.place = place;
+                        novaLista.push(tk);
+                    }
+                }
+                tanks = novaLista;
+            }
+
+            if (Array.isArray(msg.b)) {
+                bullets = msg.b.map(([x, y, vx, vy, ownerId, dmg2]) => ({
+                    x, y, vx, vy, ownerId, dmg: dmg2 ? 2 : 1
+                }));
+            }
+            if (Array.isArray(msg.pk)) {
+                pickups = msg.pk.map(([x, y, type]) => ({ x, y, type, r: 14 }));
+            }
+            if (Array.isArray(msg.kf)) {
+                killFeed = msg.kf.map((text) => ({ text, life: 4 }));
+            }
+
+            if (msg.st === 'countdown' || msg.st === 'playing') {
+                if (novaRodada) {
+                    myDeathHandled = false;
+                    bannerSpec.classList.remove('visivel');
+                    overlayGame.classList.add('oculto');
+                    lobbyBox.classList.remove('visivel');
+                    botsToggleWrap.classList.remove('visivel');
+                }
+                state = msg.st;
+
+                const me = getMyTank();
+                if (me && !me.alive && !myDeathHandled) {
+                    myDeathHandled = true;
+                    myFinalPos = me.place || 2;
+                    myFinalScore = Math.floor(me.score);
+                    myFinalKills = me.kills;
+                    salvarMeuRecorde(myFinalScore);
+                    txtSpec.textContent = `💀 Eliminado em ${myFinalPos}º • Assistindo...`;
+                    bannerSpec.classList.add('visivel');
+                }
+            } else if (msg.st === 'gameover' && prevState !== 'gameover') {
+                const me = getMyTank();
+                if (me) {
+                    myFinalPos = me.place || (me.alive ? 1 : 2);
+                    myFinalScore = Math.floor(me.score);
+                    myFinalKills = me.kills;
+                }
+                mostrarTelaFim(msg.wn || '');
+            }
+
+            atualizarHud(true);
+        }
+
+        // ===== Criação de Tanques e Arena =====
+        function criarObjTanque(id, name, skin, isBot, spawn, maxHp) {
+            return {
+                id, name, skin: SKINS[skin] ? skin : SKIN_LIST[id % SKIN_LIST.length], isBot,
+                x: spawn.x, y: spawn.y, tx: spawn.x, ty: spawn.y,
+                vx: 0, vy: 0, srvVx: 0, srvVy: 0,
+                angle: spawn.a, tAngle: spawn.a,
+                r: TANK_R,
+                hp: maxHp, maxHp,
+                ammo: MAX_AMMO,
+                reloadTimer: 0,
+                fireCd: 0,
+                shieldHits: 0,
+                dmgTimer: 0,
+                spdTimer: 0,
+                fastRelTimer: 0,
+                recoil: 0,
+                alive: true,
+                score: 0, kills: 0, place: 0,
+                aiAngle: spawn.a, aiTimer: 0, aiShootCd: 0.9 + Math.random() * 0.8
+            };
+        }
+
+        function salvarMeuRecorde(pts) {
+            const p = Math.floor(pts);
+            if (p > (recordes[modoAtivo] || 0)) {
+                recordes[modoAtivo] = p;
+                salvarRecordes();
+            }
+        }
+
+        function spawnParticles(x, y, color, count = 8, speed = 130) {
+            if (cfg.leve) return;
+            for (let i = 0; i < count; i++) {
+                if (particles.length > 80) break;
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * speed;
+                particles.push({
+                    x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                    size: 2.4 + Math.random() * 3.2, color,
+                    life: 0.28 + Math.random() * 0.28, maxLife: 0.56
+                });
+            }
+        }
+
+        function addKillFeed(text) {
+            killFeed.unshift({ text, life: 4.5 });
+            if (killFeed.length > 3) killFeed.pop();
+        }
+
+        function iniciarPartidaHost() {
+            clearTimeout(lobbyAutoStartTimer);
+            lobbyAutoStartTimer = null;
+
+            matchVersion++;
+            knownMetaVersion = matchVersion;
+            modoAtivo = cfg.modo;
+            const mc = modoCfg();
+            rebuildMapCache(mc.map);
+
+            tanks = [];
+            bullets = [];
+            pickups = [];
+            particles = [];
+            popups = [];
+            killFeed = [];
+            remoteStates = {};
+            lastProcessedFireSeq = {};
+            myFireSeq = 0;
+            myDeathHandled = false;
+            myFinalPos = 0; myFinalScore = 0; myFinalKills = 0;
+
+            const peersMap = new Map(lobbyPeers);
+            if (!IS_ONLINE) {
+                peersMap.clear();
+                peersMap.set(0, { pid: 0, name: nomeJogador, skin: cfg.skin });
+            } else {
+                peersMap.set(MY_PID, { pid: MY_PID, name: nomeJogador, skin: cfg.skin });
+            }
+
+            const usarBots = !IS_ONLINE || fillBots || peersMap.size < 2;
+            const slots = [];
+            if (usarBots) {
+                for (let i = 0; i < TOTAL_TANKS; i++) slots.push({ id: i, human: peersMap.get(i) || null });
+            } else {
+                const ordered = Array.from(peersMap.values()).sort((a, b) => a.pid - b.pid);
+                for (const h of ordered) slots.push({ id: h.pid, human: h });
+            }
+
+            slots.forEach(({ id, human }, idx) => {
+                const spawn = SPAWNS_6[idx % SPAWNS_6.length];
+                const skin = human ? human.skin : SKIN_LIST[(id + 2) % SKIN_LIST.length];
+                const nome = human ? human.name : `Bot_${BOT_NOMES[id % BOT_NOMES.length]}`;
+                tanks.push(criarObjTanque(id, nome, skin, !human, spawn, mc.hp));
+            });
+
+            spawnPickupTimer = 4.0;
+            metaSyncTimer = 2.0;
+
+            state = 'countdown';
+            countdownVal = 3;
+            countdownTimer = 0.7;
+
+            bannerSpec.classList.remove('visivel');
+            ovResumo.classList.remove('visivel');
+            lobbyBox.classList.remove('visivel');
+            botsToggleWrap.classList.remove('visivel');
+            btnCopiarPlacar.style.display = 'none';
+            overlayGame.classList.add('oculto');
+
+            aplicarConfig();
+            atualizarHud(true);
+            SFX.beep(false);
+            publicarMetaHost();
+            publicarEstadoHost(true, true);
+        }
+
+        // ===== Colisão Tanque vs Paredes e Bordas =====
+        function resolverColisaoTanqueParedes(t) {
+            const pad = 11 + t.r;
+            if (t.x < pad) t.x = pad;
+            else if (t.x > AW - pad) t.x = AW - pad;
+            if (t.y < pad) t.y = pad;
+            else if (t.y > AH - pad) t.y = AH - pad;
+
+            for (let i = 0; i < currentWalls.length; i++) {
+                const w = currentWalls[i];
+                const cx = Math.max(w.x, Math.min(t.x, w.x + w.w));
+                const cy = Math.max(w.y, Math.min(t.y, w.y + w.h));
+                const dx = t.x - cx;
+                const dy = t.y - cy;
+                const dSq = dx * dx + dy * dy;
+                if (dSq < t.r * t.r) {
+                    const dist = Math.sqrt(dSq) || 0.001;
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    const pen = t.r - dist;
+                    t.x += nx * pen;
+                    t.y += ny * pen;
+                }
+            }
+        }
+
+        function pontoEmParede(x, y, pad = 20) {
+            if (x < pad + 12 || x > AW - pad - 12 || y < pad + 12 || y > AH - pad - 12) return true;
+            for (const w of currentWalls) {
+                if (x >= w.x - pad && x <= w.x + w.w + pad && y >= w.y - pad && y <= w.y + w.h + pad) return true;
+            }
+            return false;
+        }
+
+        function spawnPickup() {
+            if (pickups.length >= 4) return;
+            for (let tries = 0; tries < 14; tries++) {
+                const x = 60 + Math.random() * (AW - 120);
+                const y = 50 + Math.random() * (AH - 100);
+                if (pontoEmParede(x, y, 22)) continue;
+                const pool = modoCfg().repairs
+                    ? ['repair', 'repair', 'reload', 'dmg', 'shield', 'speed']
+                    : ['reload', 'dmg', 'shield', 'speed'];
+                pickups.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)], r: 14, life: 20 });
+                break;
+            }
+        }
+
+        // ===== Disparo (3 Tiros -> 5s Recarga) =====
+        function dispararTanque(t, aimAngle = t.angle) {
+            if (!t.alive || t.fireCd > 0 || t.reloadTimer > 0 || t.ammo <= 0) return false;
+
+            const mc = modoCfg();
+            t.ammo--;
+            t.fireCd = 0.26;
+            t.recoil = 5;
+
+            if (t.ammo <= 0) {
+                const baseRel = mc.reload;
+                t.reloadTimer = t.fastRelTimer > 0 ? baseRel * 0.5 : baseRel;
+            }
+
+            const muzzleDist = t.r + 7;
+            const bx = t.x + Math.cos(aimAngle) * muzzleDist;
+            const by = t.y + Math.sin(aimAngle) * muzzleDist;
+            const dmg = mc.dmg * (t.dmgTimer > 0 ? 2 : 1);
+
+            bullets.push({
+                x: bx, y: by,
+                vx: Math.cos(aimAngle) * mc.bulletSpd,
+                vy: Math.sin(aimAngle) * mc.bulletSpd,
+                ownerId: t.id,
+                dmg,
+                bounces: 0,
+                dist: 0,
+                age: 0
+            });
+
+            spawnParticles(bx, by, '#fde047', 5, 95);
+            if (t.id === MY_PID) {
+                SFX.shoot(dmg > 1);
+                navigator.vibrate?.(10);
+            }
+            return true;
+        }
+
+        function acionarTiroLocal() {
+            if (state !== 'playing') return;
+            const me = getMyTank();
+            if (!me || !me.alive) return;
+
+            if (IS_HOST) {
+                dispararTanque(me, me.angle);
+                atualizarHud(true);
+            } else {
+                // Cliente solicita tiro imediato ao Host com sequência única (evita perda/duplicação!)
+                if (myLocalFireCd > 0 || me.reloadTimer > 0 || me.ammo <= 0) return;
+                myLocalFireCd = 0.27;
+                myFireSeq++;
+                myFireAngle = me.angle;
+                me.recoil = 5;
+                me.ammo = Math.max(0, me.ammo - 1);
+                SFX.shoot(me.dmgTimer > 0);
+                navigator.vibrate?.(10);
+                clientPosSyncTimer = 0; // Envia agora mesmo pro Host!
+                atualizarHud(true);
+            }
+        }
+
+        function eliminarTanque(alvo, killerId) {
+            if (!alvo.alive) return;
+            const vivosAntes = tanks.filter((t) => t.alive).length;
+            alvo.alive = false;
+            alvo.hp = 0;
+            alvo.place = vivosAntes;
+
+            const killer = tanks.find((t) => t.id === killerId);
+            if (killer && killer.id !== alvo.id) {
+                killer.kills++;
+                killer.score += 500 * modoCfg().ptsMult;
+            }
+
+            addKillFeed(killer ? `💥 ${killer.name} destruiu ${alvo.name}!` : `💥 ${alvo.name} explodiu!`);
+            spawnParticles(alvo.x, alvo.y, '#ff2557', 24, 190);
+            spawnParticles(alvo.x, alvo.y, '#fde047', 18, 160);
+            shakeTimer = Math.max(shakeTimer, alvo.id === MY_PID ? 0.35 : 0.18);
+            SFX.boom();
+            if (alvo.id === MY_PID) navigator.vibrate?.([35, 35, 70]);
+
+            if (alvo.id === MY_PID) {
+                myFinalPos = alvo.place;
+                myFinalScore = Math.floor(alvo.score);
+                myFinalKills = alvo.kills;
+                salvarMeuRecorde(myFinalScore);
+                if (!IS_ONLINE) {
+                    mostrarTelaFim('');
+                    return;
+                } else {
+                    myDeathHandled = true;
+                    txtSpec.textContent = `💀 Eliminado em ${myFinalPos}º • Assistindo...`;
+                    bannerSpec.classList.add('visivel');
+                }
+            }
+
+            const restantes = tanks.filter((t) => t.alive);
+            if (restantes.length <= 1) {
+                const campeao = restantes[0];
+                if (campeao) {
+                    campeao.place = 1;
+                    campeao.score += 1200 * modoCfg().ptsMult;
+                    if (campeao.id === MY_PID) {
+                        myFinalPos = 1;
+                        myFinalScore = Math.floor(campeao.score);
+                        myFinalKills = campeao.kills;
+                        salvarMeuRecorde(myFinalScore);
+                    }
+                }
+                mostrarTelaFim(campeao ? campeao.name : '');
+                publicarEstadoHost(true, true);
+                setTimeout(() => { if (state === 'gameover') publicarEstadoHost(true, true); }, 250);
+            }
+        }
+
+        function mostrarTelaFim(nomeVencedor) {
+            state = 'gameover';
+            bannerSpec.classList.remove('visivel');
+
+            const me = getMyTank();
+            if (me) {
+                if (!myFinalPos) myFinalPos = me.place || (me.alive ? 1 : 2);
+                myFinalScore = Math.floor(me.score);
+                myFinalKills = me.kills;
+                salvarMeuRecorde(myFinalScore);
+            }
+
+            const venci = myFinalPos === 1;
+            if (venci) SFX.win();
+
+            ovBadge.textContent = venci
+                ? `🏆 CAMPEÃO TANK BATTLE • ${modoCfg().tag}`
+                : `${nomeVencedor ? `🏆 VENCEDOR: ${nomeVencedor.toUpperCase()}` : 'FIM DA BATALHA'} • ${modoCfg().tag}`;
+            ovTitulo.textContent = venci ? 'Vitória Total!' : `${myFinalPos}º Lugar`;
+            resPos.textContent = `${myFinalPos}º`;
+            resPontos.textContent = myFinalScore;
+            resKills.textContent = myFinalKills;
+            ovResumo.classList.add('visivel');
+            lobbyBox.classList.remove('visivel');
+
+            if (IS_ONLINE && !IS_HOST) {
+                seletorModos.classList.add('oculto');
+                btnJogar.disabled = true;
+                btnJogar.textContent = '⏳ Aguardando Host...';
+            } else {
+                seletorModos.classList.remove('oculto');
+                btnJogar.disabled = false;
+                btnJogar.textContent = IS_ONLINE ? '🔄 Nova Rodada Online' : '🪖 Jogar Novamente';
+            }
+
+            atualizarListaLobbyUi();
+            atualizarUiBotsToggle();
+            btnCopiarPlacar.style.display = myFinalScore > 0 ? 'inline-block' : 'none';
+            btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
+            overlayGame.classList.remove('oculto');
+            atualizarHud(true);
+        }
+
+        function alternarPausa(forcar = null) {
+            if (IS_ONLINE) return;
+            if (state !== 'playing' && state !== 'paused') return;
+            const pausar = forcar !== null ? forcar : state === 'playing';
+            if (pausar) {
+                state = 'paused';
+                ovBadge.textContent = `PAUSADO • ${modoCfg().tag}`;
+                ovTitulo.textContent = 'Pausa Tática';
+                ovResumo.classList.remove('visivel');
+                seletorModos.classList.add('oculto');
+                btnJogar.textContent = '▶ Continuar';
+                btnCopiarPlacar.style.display = 'none';
+                overlayGame.classList.remove('oculto');
+            } else {
+                state = 'playing';
+                seletorModos.classList.remove('oculto');
+                overlayGame.classList.add('oculto');
+            }
+        }
+
+        function atualizarHud(forcar = false) {
+            const me = getMyTank();
+            const total = tanks.length || TOTAL_TANKS;
+            const vivos = tanks.length ? tanks.filter((t) => t.alive).length : total;
+
+            const sVivos = `🪖 ${vivos}/${total}`;
+            if (forcar || sVivos !== hudCache.vivos) { hudCache.vivos = sVivos; hudVivos.textContent = sVivos; }
+
+            if (me) {
+                const sHp = `❤️ ${Math.max(0, me.hp)}/${me.maxHp}`;
+                if (forcar || sHp !== hudCache.hp) { hudCache.hp = sHp; hudHp.textContent = sHp; }
+                const low = me.hp <= 4;
+                if (forcar || low !== hudCache.hpLow) { hudCache.hpLow = low; hudHp.classList.toggle('baixo', low); }
+
+                const sKills = `💥 ${me.kills}`;
+                if (forcar || sKills !== hudCache.kills) { hudCache.kills = sKills; hudKills.textContent = sKills; }
+
+                const sPts = `🏆 ${Math.floor(me.score).toLocaleString('pt-BR')}`;
+                if (forcar || sPts !== hudCache.pts) { hudCache.pts = sPts; hudPontos.textContent = sPts; }
+
+                // Munição (3 bolinhas) + Timer de 5s no botão de tiro!
+                if (forcar || me.ammo !== hudCache.ammo) {
+                    hudCache.ammo = me.ammo;
+                    const pips = ammoPips.children;
+                    for (let i = 0; i < pips.length; i++) {
+                        pips[i].classList.toggle('cheio', i < me.ammo);
+                    }
+                }
+
+                const relStr = me.reloadTimer > 0 ? me.reloadTimer.toFixed(1) : '';
+                if (forcar || relStr !== hudCache.rel) {
+                    hudCache.rel = relStr;
+                    if (me.reloadTimer > 0) {
+                        btnFire.classList.add('recarregando');
+                        fireIco.textContent = '⏱️';
+                        fireTxt.textContent = `${relStr}s`;
+                    } else {
+                        btnFire.classList.remove('recarregando');
+                        fireIco.textContent = '🔥';
+                        fireTxt.textContent = 'ATIRAR';
+                    }
+                }
+            }
+        }
+
+        // ===== IA Tática dos Tanques Bots =====
+        function atualizarBotTanque(bot, dt) {
+            bot.aiTimer -= dt;
+            bot.aiShootCd -= dt;
+
+            // 1. Escolhe alvo inimigo mais próximo ou power-up
+            let alvo = null;
+            let bestD = Infinity;
+            for (const o of tanks) {
+                if (!o.alive || o.id === bot.id) continue;
+                const d = Math.hypot(o.x - bot.x, o.y - bot.y);
+                if (d < bestD) { bestD = d; alvo = o; }
+            }
+
+            let goalX = alvo ? alvo.x : AW / 2;
+            let goalY = alvo ? alvo.y : AH / 2;
+
+            const rep = bot.hp <= 6 ? pickups.find((p) => p.type === 'repair') : pickups[0];
+            if (rep && Math.hypot(rep.x - bot.x, rep.y - bot.y) < 220) {
+                goalX = rep.x; goalY = rep.y;
+            }
+
+            if (bot.aiTimer <= 0) {
+                bot.aiTimer = 0.65 + Math.random() * 0.7;
+                const desired = Math.atan2(goalY - bot.y, goalX - bot.x);
+                // Desvia um pouco se estiver muito perto do alvo ou de parede
+                const aheadX = bot.x + Math.cos(desired) * 44;
+                const aheadY = bot.y + Math.sin(desired) * 44;
+                if (pontoEmParede(aheadX, aheadY, 18)) {
+                    bot.aiAngle = desired + (Math.random() < 0.5 ? 1.35 : -1.35);
+                } else if (alvo && bestD < 130) {
+                    bot.aiAngle = desired + (Math.random() < 0.5 ? 1.2 : -1.2);
+                } else {
+                    bot.aiAngle = desired + (Math.random() - 0.5) * 0.45;
+                }
+            }
+
+            const spd = modoCfg().tankSpd * (bot.spdTimer > 0 ? 1.35 : 0.92);
+            bot.vx = Math.cos(bot.aiAngle) * spd;
+            bot.vy = Math.sin(bot.aiAngle) * spd;
+            bot.x += bot.vx * dt;
+            bot.y += bot.vy * dt;
+            resolverColisaoTanqueParedes(bot);
+
+            // Mira suavemente para o inimigo (ou direção que anda)
+            const aimTarget = alvo ? Math.atan2(alvo.y - bot.y, alvo.x - bot.x) : bot.aiAngle;
+            let da = aimTarget - bot.angle;
+            while (da > Math.PI) da -= Math.PI * 2;
+            while (da < -Math.PI) da += Math.PI * 2;
+            bot.angle += Math.max(-5.5 * dt, Math.min(5.5 * dt, da));
+
+            // Dispara quando alinhado!
+            if (alvo && bot.aiShootCd <= 0 && Math.abs(da) < 0.25 && bot.ammo > 0 && bot.reloadTimer <= 0) {
+                if (dispararTanque(bot, bot.angle)) {
+                    bot.aiShootCd = 0.55 + Math.random() * 0.55;
+                }
+            }
+        }
+
+        function obterVetorMovimentoLocal() {
+            let mx = joyVec.x;
+            let my = joyVec.y;
+            if (kbKeys.l) mx -= 1;
+            if (kbKeys.r) mx += 1;
+            if (kbKeys.u) my -= 1;
+            if (kbKeys.d) my += 1;
+            const len = Math.hypot(mx, my);
+            if (len > 1) { mx /= len; my /= len; }
+            return { x: mx, y: my, mag: Math.min(1, len) };
+        }
+
+        // ===== Atualização Física Principal =====
+        function updateGame(dt) {
+            animClock += dt;
+            if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+            if (myLocalFireCd > 0) myLocalFireCd = Math.max(0, myLocalFireCd - dt);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt;
+                p.vx *= 0.92; p.vy *= 0.92;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 24 * dt;
+                popups[i].life -= dt;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            for (let i = killFeed.length - 1; i >= 0; i--) {
+                killFeed[i].life -= dt;
+                if (killFeed[i].life <= 0) killFeed.splice(i, 1);
+            }
+
+            if (IS_ONLINE && (state === 'lobby' || state === 'gameover')) {
+                helloTimer -= dt;
+                if (helloTimer <= 0) {
+                    helloTimer = 1.8;
+                    enviarHelloOnline();
+                    if (IS_HOST) publicarLobbyHost();
+                }
+                if (state === 'lobby') return;
+            }
+
+            if (state === 'menu') return;
+
+            // ===== MODO CLIENTE ONLINE (Movimento Local 0ms + Anti-TP 80ms) =====
+            if (IS_ONLINE && !IS_HOST) {
+                lastSnapAge += dt;
+                const mc = modoCfg();
+
+                for (const t of tanks) {
+                    if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - 24 * dt);
+
+                    if (t.id === MY_PID && t.alive && state === 'playing') {
+                        const mv = obterVetorMovimentoLocal();
+                        const spd = mc.tankSpd * (t.spdTimer > 0 ? 1.38 : 1.0);
+                        t.vx = mv.x * spd;
+                        t.vy = mv.y * spd;
+                        t.x += t.vx * dt;
+                        t.y += t.vy * dt;
+                        if (mv.mag > 0.14) {
+                            const targetA = Math.atan2(mv.y, mv.x);
+                            let da = targetA - t.angle;
+                            while (da > Math.PI) da -= Math.PI * 2;
+                            while (da < -Math.PI) da += Math.PI * 2;
+                            t.angle += da * Math.min(1, dt * 16);
+                        }
+                        resolverColisaoTanqueParedes(t);
+
+                        // Separação sólida local contra outros tanques
+                        for (const o of tanks) {
+                            if (!o.alive || o.id === t.id) continue;
+                            const dx = t.x - o.x, dy = t.y - o.y;
+                            const d = Math.hypot(dx, dy) || 0.001;
+                            const minD = t.r + o.r;
+                            if (d < minD) {
+                                t.x += (dx / d) * (minD - d);
+                                t.y += (dy / d) * (minD - d);
+                                resolverColisaoTanqueParedes(t);
+                            }
+                        }
+                    } else {
+                        if (lastSnapAge < 0.08) {
+                            const mult = lastSnapAge > 0.04 ? 0.5 : 1.0;
+                            t.tx += (t.srvVx || 0) * mult * dt;
+                            t.ty += (t.srvVy || 0) * mult * dt;
+                        }
+                        const dist = Math.hypot(t.tx - t.x, t.ty - t.y);
+                        if (dist > 140) {
+                            t.x = t.tx; t.y = t.ty;
+                        } else {
+                            const lerp = Math.min(1, dt * (dist > 30 ? 16 : 11));
+                            t.x += (t.tx - t.x) * lerp;
+                            t.y += (t.ty - t.y) * lerp;
+                        }
+                        let da = t.tAngle - t.angle;
+                        while (da > Math.PI) da -= Math.PI * 2;
+                        while (da < -Math.PI) da += Math.PI * 2;
+                        t.angle += da * Math.min(1, dt * 15);
+                    }
+                }
+
+                // Suaviza o movimento visual das balas entre pacotes
+                for (const b of bullets) {
+                    b.x += b.vx * dt;
+                    b.y += b.vy * dt;
+                }
+
+                if (state === 'playing') {
+                    clientPosSyncTimer -= dt;
+                    if (clientPosSyncTimer <= 0) {
+                        clientPosSyncTimer = p2pClientOpen ? 0.05 : 0.08;
+                        publicarPosicaoCliente();
+                    }
+                }
+
+                hudThrottle -= dt;
+                if (hudThrottle <= 0) { hudThrottle = 0.08; atualizarHud(); }
+                return;
+            }
+
+            // ===== MODO HOST / SOLO =====
+            if (state === 'countdown') {
+                countdownTimer -= dt;
+                if (countdownTimer <= 0) {
+                    countdownVal--;
+                    if (countdownVal > 0) {
+                        countdownTimer = 0.7;
+                        SFX.beep(false);
+                    } else {
+                        state = 'playing';
+                        SFX.beep(true);
+                    }
+                    publicarEstadoHost(true, true);
+                }
+                return;
+            }
+
+            if (state !== 'playing') return;
+
+            const mc = modoCfg();
+
+            spawnPickupTimer -= dt;
+            if (spawnPickupTimer <= 0) {
+                spawnPickup();
+                spawnPickupTimer = 6.2 + Math.random() * 2.5;
+            }
+
+            // 1) Atualiza Tanques
+            for (const t of tanks) {
+                if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - 24 * dt);
+                if (!t.alive) continue;
+
+                if (t.fireCd > 0) t.fireCd = Math.max(0, t.fireCd - dt);
+                if (t.dmgTimer > 0) t.dmgTimer = Math.max(0, t.dmgTimer - dt);
+                if (t.spdTimer > 0) t.spdTimer = Math.max(0, t.spdTimer - dt);
+                if (t.fastRelTimer > 0) t.fastRelTimer = Math.max(0, t.fastRelTimer - dt);
+
+                // Recarga de 5 segundos após gastar os 3 tiros!
+                if (t.reloadTimer > 0) {
+                    t.reloadTimer -= dt;
+                    if (t.reloadTimer <= 0) {
+                        t.reloadTimer = 0;
+                        t.ammo = MAX_AMMO;
+                        if (t.id === MY_PID) {
+                            SFX.reloadDone();
+                            popups.push({ text: '✅ 3 TIROS PRONTOS!', x: t.x, y: t.y - 24, life: 0.9, color: '#4ade80' });
+                        }
+                    }
+                }
+
+                t.score += 6 * mc.ptsMult * dt;
+
+                const rs = (!t.isBot && t.id !== MY_PID) ? remoteStates[t.id] : null;
+                if (rs && Date.now() - rs.lastSeen < 4500) {
+                    rs.age += dt;
+                    if (rs.age < 0.08) {
+                        const mult = rs.age > 0.04 ? 0.5 : 1.0;
+                        rs.x += rs.vx * mult * dt;
+                        rs.y += rs.vy * mult * dt;
+                    }
+                    const blend = Math.min(1, dt * 15);
+                    t.x += (rs.x - t.x) * blend;
+                    t.y += (rs.y - t.y) * blend;
+                    let da = rs.a - t.angle;
+                    while (da > Math.PI) da -= Math.PI * 2;
+                    while (da < -Math.PI) da += Math.PI * 2;
+                    t.angle += da * Math.min(1, dt * 15);
+                    t.vx = rs.vx; t.vy = rs.vy;
+                    resolverColisaoTanqueParedes(t);
+
+                    // Dispara no Host quando o convidado incrementar fs!
+                    const prevFs = lastProcessedFireSeq[t.id] || 0;
+                    if (rs.fs > prevFs) {
+                        lastProcessedFireSeq[t.id] = rs.fs;
+                        dispararTanque(t, rs.fa);
+                    }
+                } else if (t.id === MY_PID) {
+                    const mv = obterVetorMovimentoLocal();
+                    const spd = mc.tankSpd * (t.spdTimer > 0 ? 1.38 : 1.0);
+                    t.vx = mv.x * spd;
+                    t.vy = mv.y * spd;
+                    t.x += t.vx * dt;
+                    t.y += t.vy * dt;
+                    if (mv.mag > 0.14) {
+                        const targetA = Math.atan2(mv.y, mv.x);
+                        let da = targetA - t.angle;
+                        while (da > Math.PI) da -= Math.PI * 2;
+                        while (da < -Math.PI) da += Math.PI * 2;
+                        t.angle += da * Math.min(1, dt * 16);
+                    }
+                    resolverColisaoTanqueParedes(t);
+                } else {
+                    atualizarBotTanque(t, dt);
+                }
+            }
+
+            // 2) Separação física Tanque x Tanque
+            for (let i = 0; i < tanks.length; i++) {
+                const a = tanks[i];
+                if (!a.alive) continue;
+                for (let j = i + 1; j < tanks.length; j++) {
+                    const b = tanks[j];
+                    if (!b.alive) continue;
+                    const dx = b.x - a.x, dy = b.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 0.001;
+                    const minD = a.r + b.r;
+                    if (dist < minD) {
+                        const nx = dx / dist, ny = dy / dist;
+                        const pen = (minD - dist) * 0.5;
+                        a.x -= nx * pen; a.y -= ny * pen;
+                        b.x += nx * pen; b.y += ny * pen;
+                        resolverColisaoTanqueParedes(a);
+                        resolverColisaoTanqueParedes(b);
+                    }
+                }
+            }
+
+            // 3) Balas com RICOCHETE nas paredes até a distância máxima + Acertos (12 tiros!)
+            const SUB = 2;
+            const subDt = dt / SUB;
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                let remover = false;
+
+                for (let step = 0; step < SUB; step++) {
+                    const prevX = b.x;
+                    const prevY = b.y;
+                    b.x += b.vx * subDt;
+                    b.y += b.vy * subDt;
+                    b.dist += Math.hypot(b.x - prevX, b.y - prevY);
+                    b.age += subDt;
+
+                    // Ricochete nas bordas da arena
+                    let quicou = false;
+                    if (b.x - BULLET_R < 10) { b.x = 10 + BULLET_R; b.vx = Math.abs(b.vx); quicou = true; }
+                    else if (b.x + BULLET_R > AW - 10) { b.x = AW - 10 - BULLET_R; b.vx = -Math.abs(b.vx); quicou = true; }
+
+                    if (b.y - BULLET_R < 10) { b.y = 10 + BULLET_R; b.vy = Math.abs(b.vy); quicou = true; }
+                    else if (b.y + BULLET_R > AH - 10) { b.y = AH - 10 - BULLET_R; b.vy = -Math.abs(b.vy); quicou = true; }
+
+                    // Ricochete nos blocos internos
+                    for (let wIdx = 0; wIdx < currentWalls.length; wIdx++) {
+                        const w = currentWalls[wIdx];
+                        if (b.x + BULLET_R > w.x && b.x - BULLET_R < w.x + w.w && b.y + BULLET_R > w.y && b.y - BULLET_R < w.y + w.h) {
+                            const hitFromLeftOrRight = (prevX + BULLET_R <= w.x + 2) || (prevX - BULLET_R >= w.x + w.w - 2);
+                            const hitFromTopOrBot = (prevY + BULLET_R <= w.y + 2) || (prevY - BULLET_R >= w.y + w.h - 2);
+                            if (hitFromLeftOrRight && !hitFromTopOrBot) {
+                                b.vx = -b.vx;
+                                b.x = prevX;
+                            } else if (hitFromTopOrBot && !hitFromLeftOrRight) {
+                                b.vy = -b.vy;
+                                b.y = prevY;
+                            } else {
+                                // Canto: decide pelo menor overlap
+                                const ovX = Math.min(b.x + BULLET_R - w.x, w.x + w.w - (b.x - BULLET_R));
+                                const ovY = Math.min(b.y + BULLET_R - w.y, w.y + w.h - (b.y - BULLET_R));
+                                if (ovX < ovY) { b.vx = -b.vx; b.x = prevX; }
+                                else { b.vy = -b.vy; b.y = prevY; }
+                            }
+                            quicou = true;
+                            break;
+                        }
+                    }
+
+                    if (quicou) {
+                        b.bounces++;
+                        spawnParticles(b.x, b.y, '#67e8f9', 4, 80);
+                        if (b.ownerId === MY_PID) SFX.bounce();
+                        if (b.bounces > BULLET_MAX_BOUNCES) { remover = true; break; }
+                    }
+
+                    if (b.dist >= BULLET_MAX_DIST) {
+                        remover = true;
+                        break;
+                    }
+
+                    // Colisão da bala com tanques inimigos
+                    for (let tIdx = 0; tIdx < tanks.length; tIdx++) {
+                        const alvo = tanks[tIdx];
+                        if (!alvo.alive || alvo.id === b.ownerId) continue;
+                        if (Math.hypot(b.x - alvo.x, b.y - alvo.y) < alvo.r + BULLET_R) {
+                            remover = true;
+                            spawnParticles(b.x, b.y, '#fde047', 7, 130);
+
+                            if (alvo.shieldHits > 0) {
+                                alvo.shieldHits--;
+                                if (alvo.id === MY_PID || b.ownerId === MY_PID) {
+                                    SFX.bounce();
+                                    popups.push({ text: '🛡️ BLOQ!', x: alvo.x, y: alvo.y - 20, life: 0.7, color: '#38bdf8' });
+                                }
+                            } else {
+                                alvo.hp -= b.dmg;
+                                const atirador = tanks.find((x) => x.id === b.ownerId);
+                                if (atirador) atirador.score += 75 * b.dmg * mc.ptsMult;
+
+                                if (alvo.id === MY_PID || b.ownerId === MY_PID) {
+                                    SFX.hit();
+                                    if (alvo.id === MY_PID) { shakeTimer = 0.16; navigator.vibrate?.(14); }
+                                    popups.push({
+                                        text: `-${b.dmg}`,
+                                        x: alvo.x, y: alvo.y - 18, life: 0.7,
+                                        color: b.dmg > 1 ? '#ff2557' : '#fde047'
+                                    });
+                                }
+
+                                if (alvo.hp <= 0) {
+                                    eliminarTanque(alvo, b.ownerId);
+                                    if (state !== 'playing') return;
+                                }
+                            }
+                            break;
+                        }
+                    }
+
+                    if (remover) break;
+                }
+
+                if (remover) bullets.splice(i, 1);
+            }
+
+            // 4) Power-ups na arena
+            for (let i = pickups.length - 1; i >= 0; i--) {
+                const pk = pickups[i];
+                pk.life -= dt;
+                if (pk.life <= 0) { pickups.splice(i, 1); continue; }
+                for (const t of tanks) {
+                    if (!t.alive) continue;
+                    if (Math.hypot(t.x - pk.x, t.y - pk.y) < t.r + pk.r) {
+                        if (pk.type === 'repair') {
+                            t.hp = Math.min(t.maxHp, t.hp + 4);
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔧 +4 VIDA!', x: t.x, y: t.y - 22, life: 0.9, color: '#4ade80' }); }
+                        } else if (pk.type === 'reload') {
+                            t.ammo = MAX_AMMO;
+                            t.reloadTimer = 0;
+                            t.fastRelTimer = 10;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '⚡ RECARGA 2x!', x: t.x, y: t.y - 22, life: 0.9, color: '#38bdf8' }); }
+                        } else if (pk.type === 'dmg') {
+                            t.dmgTimer = 9;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🔥 DANO 2x!', x: t.x, y: t.y - 22, life: 0.9, color: '#ff8aa5' }); }
+                        } else if (pk.type === 'shield') {
+                            t.shieldHits = 3;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '🛡️ ESCUDO (3)!', x: t.x, y: t.y - 22, life: 0.9, color: '#fde047' }); }
+                        } else if (pk.type === 'speed') {
+                            t.spdTimer = 9;
+                            if (t.id === MY_PID) { SFX.pickup(); popups.push({ text: '💨 TURBO!', x: t.x, y: t.y - 22, life: 0.9, color: '#a5f3fc' }); }
+                        }
+                        pickups.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+
+            hudThrottle -= dt;
+            if (hudThrottle <= 0) { hudThrottle = 0.08; atualizarHud(); }
+
+            if (IS_ONLINE && IS_HOST) {
+                p2pSyncTimer -= dt;
+                if (p2pSyncTimer <= 0) {
+                    p2pSyncTimer = 0.05; // 20 Hz no P2P
+                    if (p2pConns.size > 0) publicarEstadoHost(true, false);
+                }
+                if (temConvidadoNoMqtt()) {
+                    mqttSyncTimer -= dt;
+                    if (mqttSyncTimer <= 0) {
+                        mqttSyncTimer = 0.08; // 12.5 Hz no MQTT fallback
+                        publicarEstadoHost(false, true);
+                    }
+                }
+                metaSyncTimer -= dt;
+                if (metaSyncTimer <= 0) {
+                    metaSyncTimer = 3.0;
+                    publicarMetaHost();
+                }
+            }
+        }
+
+        // ===== Renderização da Arena Completa =====
+        function drawTank(t) {
+            const sk = SKINS[t.skin] || SKINS.militar;
+
+            ctx.save();
+            ctx.translate(t.x, t.y);
+
+            if (!t.alive) {
+                // Cratera / sucata do tanque abatido
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ea580c';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+
+            // Auras de poder ativo
+            if (t.shieldHits > 0) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(0, 0, t.r + 6, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            if (t.dmgTimer > 0) {
+                ctx.strokeStyle = 'rgba(255, 37, 87, 0.8)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, t.r + 9, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.rotate(t.angle);
+
+            // Sombra
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+            ctx.fillRect(-15, -13, 33, 30);
+
+            // Esteiras (lagartas do tanque)
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(-16, -15, 32, 6);
+            ctx.fillRect(-16, 9, 32, 6);
+
+            // Chassi
+            ctx.fillStyle = sk.body;
+            pathRoundRect(ctx, -14, -11, 28, 22, 4);
+            ctx.fill();
+            ctx.strokeStyle = t.id === MY_PID ? '#fde047' : '#09090b';
+            ctx.lineWidth = t.id === MY_PID ? 1.8 : 1.2;
+            ctx.stroke();
+
+            // Detalhe traseiro do motor
+            ctx.fillStyle = sk.dark;
+            ctx.fillRect(-12, -8, 6, 16);
+
+            // Canhão (com recuo ao atirar!)
+            const rec = t.recoil || 0;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(4 - rec, -3.5, 20, 7);
+            ctx.fillStyle = t.dmgTimer > 0 ? '#fde047' : sk.turret;
+            ctx.fillRect(5 - rec, -2.2, 18, 4.4);
+
+            // Torre circular central
+            ctx.fillStyle = sk.dark;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = sk.turret;
+            ctx.beginPath();
+            ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Barra de Vida (12 acertos) + Nick + Timer de 5s de Recarga em cima do tanque
+            const hpPct = Math.max(0, Math.min(1, t.hp / (t.maxHp || BASE_HP)));
+            const bw = 34;
+            ctx.fillStyle = 'rgba(9, 7, 15, 0.85)';
+            ctx.fillRect(t.x - bw / 2, t.y - 26, bw, 5);
+            ctx.fillStyle = hpPct > 0.5 ? '#4ade80' : (hpPct > 0.25 ? '#facc15' : '#ff2557');
+            ctx.fillRect(t.x - bw / 2 + 1, t.y - 25, (bw - 2) * hpPct, 3);
+
+            ctx.font = '800 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = t.id === MY_PID ? '#fde047' : (t.isBot ? '#cbd5e1' : '#67e8f9');
+            ctx.fillText(`${t.name} (${t.hp})`, t.x, t.y - 33);
+
+            // Mostra a barrinha/timer de 5s quando estiver recarregando!
+            if (t.reloadTimer > 0) {
+                const relMax = modoCfg().reload * (t.fastRelTimer > 0 ? 0.5 : 1);
+                const pct = Math.max(0, Math.min(1, 1 - t.reloadTimer / relMax));
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fillRect(t.x - 18, t.y + 19, 36, 11);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(t.x - 17, t.y + 20, 34 * pct, 9);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 8px sans-serif';
+                ctx.fillText(`${t.reloadTimer.toFixed(1)}s`, t.x, t.y + 25);
+            }
+        }
+
+        function render() {
+            ctx.save();
+            if (shakeTimer > 0 && !cfg.leve) {
+                const mag = shakeTimer * 14;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            // 1 único drawImage para toda a arena + paredes!
+            ctx.drawImage(mapCache, 0, 0);
+
+            // Pickups
+            for (let i = 0; i < pickups.length; i++) {
+                const pk = pickups[i];
+                const bob = Math.sin(animClock * 7 + pk.x) * 2.5;
+                const colors = { repair: '#16a34a', reload: '#0284c7', dmg: '#dc2626', shield: '#d97706', speed: '#7c3aed' };
+                const icons = { repair: '🔧', reload: '⚡', dmg: '🔥', shield: '🛡️', speed: '💨' };
+                ctx.fillStyle = colors[pk.type] || '#0284c7';
+                ctx.beginPath();
+                ctx.arc(pk.x, pk.y + bob, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.font = '13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(icons[pk.type] || '⭐', pk.x, pk.y + bob + 1);
+            }
+
+            // Tanques (destruídos embaixo, vivos por cima)
+            for (let i = 0; i < tanks.length; i++) if (!tanks[i].alive) drawTank(tanks[i]);
+            for (let i = 0; i < tanks.length; i++) if (tanks[i].alive) drawTank(tanks[i]);
+
+            // Projéteis com ricochete
+            for (let i = 0; i < bullets.length; i++) {
+                const b = bullets[i];
+                const forte = b.dmg > 1;
+                const r = forte ? 6 : BULLET_R;
+                ctx.fillStyle = forte ? '#ff2557' : '#fde047';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, r * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Partículas e popups
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+
+            if (popups.length > 0) {
+                ctx.font = '900 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (let i = 0; i < popups.length; i++) {
+                    const pop = popups[i];
+                    ctx.globalAlpha = Math.max(0, Math.min(1, pop.life));
+                    ctx.fillStyle = pop.color;
+                    ctx.fillText(pop.text, pop.x, pop.y);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // Kill Feed discreto no topo esquerdo da arena
+            if ((state === 'playing' || state === 'countdown') && killFeed.length > 0) {
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.font = '800 11px sans-serif';
+                for (let idx = 0; idx < killFeed.length; idx++) {
+                    ctx.fillStyle = 'rgba(8, 6, 14, 0.72)';
+                    ctx.fillRect(16, 14 + idx * 18, 225, 16);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(killFeed[idx].text, 21, 16 + idx * 18);
+                }
+            }
+
+            // Alerta de conexão
+            if ((state === 'playing' || state === 'countdown') && IS_ONLINE) {
+                if (!temConexaoAtiva()) {
+                    ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
+                    ctx.fillRect(AW / 2 - 125, AH - 36, 250, 24);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '900 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🔴 SUA INTERNET CAIU • RECONECTANDO', AW / 2, AH - 24);
+                } else if (!IS_HOST && lastSnapAge > 2.5) {
+                    ctx.fillStyle = 'rgba(180, 83, 9, 0.9)';
+                    ctx.fillRect(AW / 2 - 120, AH - 36, 240, 24);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '900 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🟡 REDE INSTÁVEL • SINCRONIZANDO...', AW / 2, AH - 24);
+                }
+            }
+
+            if (state === 'countdown') {
+                ctx.fillStyle = 'rgba(6, 5, 12, 0.78)';
+                ctx.beginPath();
+                ctx.arc(AW / 2, AH / 2, 46, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+                ctx.fillStyle = '#fde047';
+                ctx.font = '900 46px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(countdownVal), AW / 2, AH / 2 + 2);
+            }
+
+            ctx.restore();
+        }
+
+        // ===== Loop Principal =====
+        let lastTime = 0;
+        function mainLoop(now) {
+            if (!lastTime) lastTime = now;
+            const dt = Math.min(0.045, (now - lastTime) / 1000);
+            lastTime = now;
+            updateGame(dt);
+            render();
+            requestAnimationFrame(mainLoop);
+        }
+
+        // ===== Joystick Virtual (com remapeamento automático quando CSS rotaciona 90°) =====
+        let joyPtrId = null;
+        const JOY_MAX = 36;
+
+        function atualizarJoyPorEvento(e) {
+            const rect = joyZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const sdx = e.clientX - cx;
+            const sdy = e.clientY - cy;
+
+            // Se a tela está deitada via CSS rotate(90deg), remapeia o eixo do dedo!
+            const lx = isCssRotated ? sdy : sdx;
+            const ly = isCssRotated ? -sdx : sdy;
+
+            const dist = Math.hypot(lx, ly);
+            const cl = Math.min(JOY_MAX, dist);
+            const ang = Math.atan2(ly, lx);
+            const kx = dist > 2 ? Math.cos(ang) * cl : 0;
+            const ky = dist > 2 ? Math.sin(ang) * cl : 0;
+
+            joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
+            joyVec.x = kx / JOY_MAX;
+            joyVec.y = ky / JOY_MAX;
+        }
+
+        joyZone.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            joyPtrId = e.pointerId;
+            joyZone.setPointerCapture?.(e.pointerId);
+            joyZone.classList.add('ativo');
+            atualizarJoyPorEvento(e);
+        });
+        joyZone.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== joyPtrId) return;
+            e.preventDefault();
+            atualizarJoyPorEvento(e);
+        });
+        const soltarJoy = (e) => {
+            if (e && e.pointerId !== joyPtrId) return;
+            joyPtrId = null;
+            joyVec.x = 0; joyVec.y = 0;
+            joyKnob.style.transform = 'translate(0px, 0px)';
+            joyZone.classList.remove('ativo');
+        };
+        joyZone.addEventListener('pointerup', soltarJoy);
+        joyZone.addEventListener('pointercancel', soltarJoy);
+
+        // Botão de Tiro
+        btnFire.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            btnFire.classList.add('ativo');
+            acionarTiroLocal();
+        });
+        const soltarFire = () => btnFire.classList.remove('ativo');
+        btnFire.addEventListener('pointerup', soltarFire);
+        btnFire.addEventListener('pointercancel', soltarFire);
+        btnFire.addEventListener('pointerleave', soltarFire);
+
+        // Teclado (PC / teste)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') kbKeys.u = true;
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') kbKeys.d = true;
+            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') kbKeys.l = true;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') kbKeys.r = true;
+            else if (e.key === ' ') { e.preventDefault(); acionarTiroLocal(); }
+            else if (e.key === 'p' || e.key === 'Escape') { e.preventDefault(); alternarPausa(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') kbKeys.u = false;
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') kbKeys.d = false;
+            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') kbKeys.l = false;
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') kbKeys.r = false;
+        });
+        window.addEventListener('blur', () => {
+            soltarJoy();
+            kbKeys.u = kbKeys.d = kbKeys.l = kbKeys.r = false;
+        });
+
+        // ===== Eventos de UI =====
+        document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!MODOS_INFO[btn.dataset.modo]) return;
+                cfg.modo = btn.dataset.modo;
+                modoAtivo = cfg.modo;
+                rebuildMapCache(MODOS_INFO[cfg.modo].map);
+                salvarConfig();
+                atualizarUiModo();
+                if (IS_ONLINE && IS_HOST) publicarLobbyHost();
+            });
+        });
+
+        [btnOptComBots, btnOptSoPlayers].forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!IS_ONLINE || !IS_HOST) return;
+                fillBots = btn.dataset.bots === '1';
+                clearTimeout(lobbyAutoStartTimer);
+                lobbyAutoStartTimer = null;
+                atualizarListaLobbyUi();
+                publicarLobbyHost();
+            });
+        });
+
+        async function copiarMeuPlacar(botaoAlvo) {
+            const modoNome = MODOS_INFO[modoAtivo]?.nome || 'Clássico';
+            const recModo = recordes[modoAtivo] || 0;
+            const tipoSala = !IS_ONLINE ? 'Solo' : (tanks.some((t) => t.isBot) ? 'Online + Bots' : 'Online PvP');
+            let copiou = false;
+
+            if (window.LucyRank && typeof window.LucyRank.copiarPlacar === 'function') {
+                copiou = await window.LucyRank.copiarPlacar({
+                    jogo: 'tankbattle',
+                    tituloJogo: '𝐓𝐀𝐍𝐊 𝐁𝐀𝐓𝐓𝐋𝐄',
+                    icone: '🪖',
+                    modoId: modoAtivo,
+                    modoNome,
+                    pontos: Math.floor(myFinalScore),
+                    recorde: recModo,
+                    linhaExtra: `┃│🏆 » *Posição:* ${myFinalPos}º | *Abates:* ${myFinalKills} | *Arena:* ${tipoSala}`
+                });
+            }
+            const orig = botaoAlvo.textContent;
+            botaoAlvo.textContent = copiou ? 'Copiado! Cole no GP' : 'Erro ao copiar';
+            setTimeout(() => { botaoAlvo.textContent = orig; }, 2200);
+        }
+
+        btnCopiarPlacar.addEventListener('click', () => copiarMeuPlacar(btnCopiarPlacar));
+        btnSpecRank.addEventListener('click', () => copiarMeuPlacar(btnSpecRank));
+        btnFallbackSolo.addEventListener('click', ativarFallbackSolo);
+
+        btnJogar.addEventListener('click', () => {
+            tentarTravarPaisagemNativa();
+            if (state === 'paused') alternarPausa(false);
+            else if (IS_HOST) iniciarPartidaHost();
+        });
+
+        btnRot.addEventListener('click', () => {
+            cfg.autoRot = !cfg.autoRot;
+            salvarConfig();
+            aplicarConfig();
+            if (cfg.autoRot) tentarTravarPaisagemNativa();
+        });
+
+        btnSom.addEventListener('click', () => {
+            cfg.som = !cfg.som;
+            salvarConfig();
+            aplicarConfig();
+        });
+
+        btnPausa.addEventListener('click', () => alternarPausa());
+
+        function abrirModal() {
+            if (state === 'playing' && !IS_ONLINE) alternarPausa(true);
+            modalBackdrop.classList.add('visivel');
+        }
+        document.getElementById('btnCfg').addEventListener('click', abrirModal);
+        document.getElementById('btnCfgOverlay').addEventListener('click', abrirModal);
+        document.getElementById('btnFecharModal').addEventListener('click', () => modalBackdrop.classList.remove('visivel'));
+        modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('visivel'); });
+
+        swAutoRot.addEventListener('click', () => { cfg.autoRot = !cfg.autoRot; aplicarConfig(); });
+        swSom.addEventListener('click', () => { cfg.som = !cfg.som; aplicarConfig(); });
+        swLeve.addEventListener('click', () => { cfg.leve = !cfg.leve; aplicarConfig(); });
+
+        document.querySelectorAll('#gridSkins .chip').forEach((c) => {
+            c.addEventListener('click', () => {
+                cfg.skin = c.dataset.skin;
+                aplicarConfig();
+                if (IS_ONLINE) enviarHelloOnline();
+            });
+        });
+
+        document.getElementById('btnResetCfg').addEventListener('click', () => {
+            cfg = { ...CFG_PADRAO, modo: cfg.modo };
+            aplicarConfig();
+        });
+        document.getElementById('btnSalvarCfg').addEventListener('click', () => {
+            salvarConfig();
+            modalBackdrop.classList.remove('visivel');
+        });
+
+        // Boot inicial
+        rebuildMapCache(modoCfg().map);
+        aplicarConfig();
+        if (IS_ONLINE) conectarSalaOnline();
+        atualizarHud(true);
+        requestAnimationFrame(mainLoop);
+    </script>
+    <script src="rank.js?v=2"></script>
+    <script src="fps.js?v=1"></script>
+</body>
+</html>
