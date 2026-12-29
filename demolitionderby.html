@@ -191,9 +191,10 @@
             text-transform: uppercase;
             display: none;
             flex-shrink: 0;
+            white-space: nowrap;
         }
         .tag-online.visivel { display: inline-block; }
-        .tag-online.mqtt { background: #38bdf8; color: #082f49; }
+        .tag-online.warn { background: #facc15; color: #422006; }
         .tag-online.offline { background: #ef4444; color: #fff; }
 
         .subtitulo {
@@ -366,10 +367,11 @@
             align-items: center;
             justify-content: flex-start;
             text-align: center;
-            padding: 11px 10px;
+            padding: 10px 9px;
             gap: 6px;
             z-index: 12;
             overflow-y: auto;
+            touch-action: pan-y;
             transition: opacity 0.18s ease;
         }
         .overlay-game > :first-child { margin-top: auto; }
@@ -390,7 +392,7 @@
         }
 
         .overlay-game h2 {
-            font-size: 1.08rem;
+            font-size: 1.04rem;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 0.7px;
@@ -420,22 +422,22 @@
         .lobby-box {
             display: none;
             width: 100%;
-            max-width: 282px;
+            max-width: 286px;
             background: rgba(255, 255, 255, 0.04);
             border: 1.5px solid rgba(34, 211, 238, 0.45);
             border-radius: 10px;
-            padding: 8px 9px;
+            padding: 7px 8px;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
             flex-shrink: 0;
         }
         .lobby-box.visivel { display: flex; }
-        .lobby-status { font-size: 0.66rem; font-weight: 900; color: #67e8f9; }
+        .lobby-status { font-size: 0.64rem; font-weight: 900; color: #67e8f9; }
         .lobby-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
         .pill-player {
-            font-size: 0.6rem;
+            font-size: 0.58rem;
             font-weight: 800;
-            padding: 3px 7px;
+            padding: 2px 7px;
             border-radius: 999px;
             background: rgba(34, 211, 238, 0.16);
             border: 1px solid rgba(34, 211, 238, 0.45);
@@ -446,12 +448,12 @@
             border-color: #fde047;
             color: #fde047;
         }
-        .lobby-nota { font-size: 0.6rem; color: var(--muted); }
+        .lobby-nota { font-size: 0.58rem; color: var(--muted); }
 
         .bots-toggle-wrap {
             display: none;
             width: 100%;
-            max-width: 282px;
+            max-width: 286px;
             grid-template-columns: 1fr 1fr;
             gap: 5px;
             flex-shrink: 0;
@@ -462,8 +464,8 @@
             border: 1.5px solid var(--border);
             color: #cbd5e1;
             border-radius: 8px;
-            padding: 6px 6px;
-            font-size: 0.64rem;
+            padding: 5px 6px;
+            font-size: 0.63rem;
             font-weight: 900;
             cursor: pointer;
         }
@@ -479,24 +481,32 @@
         }
         .btn-bots-opt:disabled { opacity: 0.72; cursor: default; }
 
-        .seletor-modos {
+        .seletor-bloco {
             width: 100%;
             max-width: 286px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
             flex-shrink: 0;
         }
-        .seletor-modos.oculto { display: none; }
+        .seletor-bloco.oculto { display: none; }
+
+        .sel-titulo {
+            font-size: 0.53rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-2-soft);
+        }
 
         .modos-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-        .btn-modo {
+        .btn-modo, .btn-mapa {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             color: #d6ccdc;
             border-radius: 6px;
             padding: 4px 7px;
-            font-size: 0.62rem;
+            font-size: 0.6rem;
             font-weight: 800;
             cursor: pointer;
         }
@@ -505,38 +515,44 @@
             border-color: var(--accent);
             color: #fff;
         }
+        .btn-mapa.ativo {
+            background: rgba(34, 211, 238, 0.24);
+            border-color: #22d3ee;
+            color: #fff;
+        }
+        .btn-modo:disabled, .btn-mapa:disabled { opacity: 0.72; cursor: default; }
 
         .modo-desc {
-            font-size: 0.63rem;
+            font-size: 0.61rem;
             color: #cbd5e1;
-            line-height: 1.28;
+            line-height: 1.26;
             background: rgba(255, 255, 255, 0.035);
             border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 6px;
-            padding: 5px 8px;
+            padding: 4px 8px;
         }
 
         .ov-botoes {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             width: 100%;
             flex-shrink: 0;
         }
 
         .btn-jogar {
             width: 100%;
-            max-width: 234px;
+            max-width: 244px;
             background: linear-gradient(135deg, var(--accent), var(--accent-dark));
             border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 9px;
             color: #fff;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 900;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
-            padding: 9px 14px;
+            padding: 8px 14px;
             cursor: pointer;
         }
         .btn-jogar:active { transform: scale(0.96); }
@@ -547,7 +563,7 @@
             gap: 5px;
             justify-content: center;
             width: 100%;
-            max-width: 248px;
+            max-width: 254px;
         }
 
         .btn-sec {
@@ -555,7 +571,7 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border);
             color: var(--ink);
-            font-size: 0.65rem;
+            font-size: 0.64rem;
             font-weight: 800;
             padding: 6px 6px;
             border-radius: 7px;
@@ -754,7 +770,7 @@
                     <div class="titulo-linha">
                         <span class="titulo">DEMOLITION DERBY</span>
                         <span class="tag-modo" id="tagModo">CLÁSSICO</span>
-                        <span class="tag-online" id="tagOnline">P2P</span>
+                        <span class="tag-online" id="tagOnline">WS</span>
                     </div>
                     <div class="subtitulo" id="subtituloBot">LUCY'S BOT • ARENA 10 CARROS</div>
                 </div>
@@ -810,7 +826,7 @@
                     </div>
 
                     <div class="lobby-box" id="lobbyBox">
-                        <div class="lobby-status" id="lobbyStatus">🌐 Conectando à sala online...</div>
+                        <div class="lobby-status" id="lobbyStatus">🌐 Conectando ao servidor WebSocket...</div>
                         <div class="lobby-lista" id="lobbyLista"></div>
                         <div class="lobby-nota" id="lobbyNota">Vagas restantes serão preenchidas por Bots!</div>
                     </div>
@@ -820,7 +836,18 @@
                         <button class="btn-bots-opt" id="btnOptSoPlayers" data-bots="0">👥 Só Players</button>
                     </div>
 
-                    <div class="seletor-modos" id="seletorModos">
+                    <div class="seletor-bloco" id="seletorMapas">
+                        <div class="sel-titulo" id="labelMapa">🗺️ Escolha o Mapa (4 Arenas)</div>
+                        <div class="modos-grid" id="mapasGrid">
+                            <button class="btn-mapa" data-mapa="classic">🏟️ Clássica</button>
+                            <button class="btn-mapa" data-mapa="scrapyard">🏗️ Ferro-Velho</button>
+                            <button class="btn-mapa" data-mapa="desert">🏜️ Deserto</button>
+                            <button class="btn-mapa" data-mapa="neon">🌃 Neon Cyber</button>
+                        </div>
+                    </div>
+
+                    <div class="seletor-bloco" id="seletorModos">
+                        <div class="sel-titulo">🎮 Modo de Jogo</div>
                         <div class="modos-grid" id="modosGrid">
                             <button class="btn-modo" data-modo="classico">💥 Clássico</button>
                             <button class="btn-modo" data-modo="explosivo">💣 Barris TNT</button>
@@ -829,7 +856,7 @@
                             <button class="btn-modo" data-modo="hardcore">💀 Hardcore</button>
                         </div>
                         <div class="modo-desc" id="modoDesc">
-                            10 carros na arena fechada! Sem dano nas paredes, power-ups de 5s e som da Bassline pra toda a sala!
+                            10 carros na arena compacta! Sem dano nas paredes, power-ups de 5s e som da Bassline pra toda a sala!
                         </div>
                     </div>
 
@@ -922,9 +949,11 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script>
+        // ===== Servidor WebSocket Cloudflare (Lucy's Multiplayer) =====
+        const WS_SERVER_URL = 'wss://lucys-multiplayer.rubenssousa158.workers.dev';
+        const BUFF_DURATION = 5.0; // Todos os power-ups duram 5 segundos!
+
         const params = new URLSearchParams(window.location.search);
         const nomeJogador = (params.get('player') || 'Piloto').trim().slice(0, 18);
         const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
@@ -937,12 +966,10 @@
 
         document.getElementById('subtituloBot').innerHTML = `${nomeBot.toUpperCase()} • <strong>${nomeJogador.replace(/[<>&]/g, '')}</strong>`;
 
-        const BUFF_DURATION = 5.0; // Todos os power-ups com timer duram 5 segundos!
-
         const MODOS_INFO = {
             classico: {
                 id: 'classico', nome: 'Clássico', tag: 'CLÁSSICO',
-                desc: '10 carros na arena fechada! Sem dano nas paredes, power-ups de 5s e som da Bassline pra toda a sala!',
+                desc: '10 carros na arena compacta! Sem dano nas paredes, power-ups de 5s e som da Bassline pra toda a sala!',
                 hpMult: 1.0, spdMult: 1.0, dmgMult: 1.0, ptsMult: 1.0, barrels: false, crown: false, repairs: true
             },
             explosivo: {
@@ -967,6 +994,61 @@
             }
         };
 
+        const MAPAS_INFO = {
+            classic: {
+                nome: '🏟️ Clássica',
+                outerBg: '#15121c', wallOuter: '#334155', floor: '#3a2d24', innerFloor: '#2d2623',
+                dashColor: 'rgba(250, 204, 21, 0.24)', ringColor: 'rgba(255, 37, 87, 0.35)',
+                borderA: '#ff2557', borderB: '#f8fafc', label: 'DERBY',
+                obsFill: '#1e293b', obsRing: '#f59e0b', obsCore: '#475569',
+                crownSpawn: { x: 0, y: 0 },
+                obstacles: []
+            },
+            scrapyard: {
+                nome: '🏗️ Ferro-Velho',
+                outerBg: '#111318', wallOuter: '#475569', floor: '#262b33', innerFloor: '#1f242c',
+                dashColor: 'rgba(249, 115, 22, 0.26)', ringColor: 'rgba(245, 158, 11, 0.35)',
+                borderA: '#f59e0b', borderB: '#18181b', label: 'SUCATA',
+                obsFill: '#18181b', obsRing: '#f97316', obsCore: '#3f3f46',
+                crownSpawn: { x: 0, y: 0 },
+                obstacles: [
+                    { x: -135, y: -92, r: 28 },
+                    { x:  135, y: -92, r: 28 },
+                    { x: -135, y:  92, r: 28 },
+                    { x:  135, y:  92, r: 28 }
+                ]
+            },
+            desert: {
+                nome: '🏜️ Deserto',
+                outerBg: '#1a110a', wallOuter: '#7c2d12', floor: '#5c381f', innerFloor: '#4a2b17',
+                dashColor: 'rgba(254, 240, 138, 0.26)', ringColor: 'rgba(251, 146, 60, 0.36)',
+                borderA: '#ea580c', borderB: '#fde047', label: 'DESERTO',
+                obsFill: '#78350f', obsRing: '#fdba74', obsCore: '#92400e',
+                crownSpawn: { x: 0, y: 0 },
+                obstacles: [
+                    { x: -150, y: 0,    r: 36 },
+                    { x:  150, y: 0,    r: 36 },
+                    { x:  0,   y: -122, r: 22 },
+                    { x:  0,   y:  122, r: 22 }
+                ]
+            },
+            neon: {
+                nome: '🌃 Neon Cyber',
+                outerBg: '#060714', wallOuter: '#1e1b4b', floor: '#0f1326', innerFloor: '#141936',
+                dashColor: 'rgba(34, 211, 238, 0.32)', ringColor: 'rgba(255, 37, 87, 0.45)',
+                borderA: '#22d3ee', borderB: '#ff2557', label: 'NEON',
+                obsFill: '#0b0e20', obsRing: '#22d3ee', obsCore: '#ff2557',
+                crownSpawn: { x: 0, y: -96 },
+                obstacles: [
+                    { x:    0, y:    0, r: 44 },
+                    { x: -182, y: -110, r: 18 },
+                    { x:  182, y: -110, r: 18 },
+                    { x: -182, y:  110, r: 18 },
+                    { x:  182, y:  110, r: 18 }
+                ]
+            }
+        };
+
         const CARROS = {
             muscle:   { body: '#ff2557', stripe: '#fde047', hp: 105, spd: 260, turn: 3.85, mass: 1.05, tipo: 'gt' },
             picape:   { body: '#f8fafc', stripe: '#22d3ee', hp: 100, spd: 274, turn: 4.05, mass: 1.0,  tipo: 'picape' },
@@ -974,7 +1056,7 @@
             buggy:    { body: '#22c55e', stripe: '#fde047', hp: 90,  spd: 278, turn: 4.45, mass: 0.88, tipo: 'gt' },
             blindado: { body: '#475569', stripe: '#facc15', hp: 138, spd: 228, turn: 3.25, mass: 1.4,  tipo: 'truck' }
         };
-        const BOT_CAR_KEYS = ['muscle', 'truck', 'buggy', 'blindado']; // Bassline exclusiva para players!
+        const BOT_CAR_KEYS = ['muscle', 'truck', 'buggy', 'blindado']; // Bassline exclusiva de players!
 
         const BOT_NOMES = [
             'Sucata', 'Fúria', 'Toretto', 'Martelo', 'Ferrugem',
@@ -1009,7 +1091,7 @@
 
         const CHAVE_CFG = 'lucys_derby_cfg_v1';
         const CHAVE_RECORDES = 'lucys_derby_recordes_v1';
-        const CFG_PADRAO = { tema: 'crimson', modo: 'classico', carro: 'muscle', som: true, leve: false };
+        const CFG_PADRAO = { tema: 'crimson', modo: 'classico', mapa: 'classic', carro: 'muscle', som: true, leve: false };
 
         let cfg = { ...CFG_PADRAO };
         try {
@@ -1018,6 +1100,7 @@
         } catch {}
         if (!TEMAS[cfg.tema]) cfg.tema = 'crimson';
         if (!MODOS_INFO[cfg.modo]) cfg.modo = 'classico';
+        if (!MAPAS_INFO[cfg.mapa]) cfg.mapa = 'classic';
         if (!CARROS[cfg.carro]) cfg.carro = 'muscle';
 
         let recordes = { classico: 0, explosivo: 0, turbo: 0, rei: 0, hardcore: 0 };
@@ -1064,6 +1147,8 @@
         const btnOptComBots = document.getElementById('btnOptComBots');
         const btnOptSoPlayers = document.getElementById('btnOptSoPlayers');
 
+        const seletorMapas = document.getElementById('seletorMapas');
+        const labelMapa = document.getElementById('labelMapa');
         const seletorModos = document.getElementById('seletorModos');
         const modoDesc = document.getElementById('modoDesc');
         const btnJogar = document.getElementById('btnJogar');
@@ -1083,7 +1168,9 @@
         const swLeve = document.getElementById('swLeve');
 
         let modoAtivo = cfg.modo;
+        let mapaAtivo = cfg.mapa;
         const modoCfg = () => MODOS_INFO[modoAtivo] || MODOS_INFO.classico;
+        const mapaCfg = () => MAPAS_INFO[mapaAtivo] || MAPAS_INFO.classic;
 
         let fillBots = true;
 
@@ -1102,24 +1189,49 @@
             c2d.closePath();
         }
 
-        // ===== Constantes + Trava Absoluta da Arena =====
+        // ===== Constantes da Arena Compacta =====
         const W = 390;
         const H = 490;
         canvas.width = W;
         canvas.height = H;
 
-        const ARENA_RX = 540;
-        const ARENA_RY = 430;
+        const ARENA_RX = 430;
+        const ARENA_RY = 340;
         const TOTAL_CARS = 10;
         const MAX_VEL = 520;
+
+        let currentObstacles = [];
+
+        function pontoEmObstaculo(x, y, pad = 22) {
+            for (let i = 0; i < currentObstacles.length; i++) {
+                const o = currentObstacles[i];
+                if (Math.hypot(x - o.x, y - o.y) < o.r + pad) return true;
+            }
+            return false;
+        }
 
         function clampPointToArena(x, y, margin = 18) {
             if (!Number.isFinite(x) || !Number.isFinite(y)) return { x: 0, y: 0, hit: false };
             const rxEff = Math.max(40, ARENA_RX - margin);
             const ryEff = Math.max(40, ARENA_RY - margin);
             const dEll = Math.hypot(x / rxEff, y / ryEff);
-            if (dEll > 1) return { x: x / dEll, y: y / dEll, hit: true };
-            return { x, y, hit: false };
+            let rx = dEll > 1 ? x / dEll : x;
+            let ry = dEll > 1 ? y / dEll : y;
+            let hit = dEll > 1;
+
+            for (let i = 0; i < currentObstacles.length; i++) {
+                const o = currentObstacles[i];
+                const dx = rx - o.x;
+                const dy = ry - o.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                const minD = o.r + margin;
+                if (d < minD) {
+                    rx = o.x + (dx / d) * minD;
+                    ry = o.y + (dy / d) * minD;
+                    hit = true;
+                }
+            }
+            return { x: rx, y: ry, hit };
         }
 
         function clampCarToArena(c, bounce = false) {
@@ -1133,6 +1245,29 @@
                 const k = MAX_VEL / spd;
                 c.vx *= k;
                 c.vy *= k;
+            }
+
+            let hitWall = 0, outNx = 0, outNy = 0;
+
+            for (let i = 0; i < currentObstacles.length; i++) {
+                const o = currentObstacles[i];
+                const dx = c.x - o.x;
+                const dy = c.y - o.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                const minD = o.r + rad;
+                if (d < minD) {
+                    const nx = dx / d;
+                    const ny = dy / d;
+                    c.x = o.x + nx * minD;
+                    c.y = o.y + ny * minD;
+                    const vn = (c.vx || 0) * nx + (c.vy || 0) * ny;
+                    if (vn < 0) {
+                        const mult = bounce ? 1.45 : 1.05;
+                        c.vx -= mult * vn * nx;
+                        c.vy -= mult * vn * ny;
+                        if (-vn > hitWall) { hitWall = -vn; outNx = -nx; outNy = -ny; }
+                    }
+                }
             }
 
             const rxEff = ARENA_RX - rad;
@@ -1151,13 +1286,14 @@
                     const mult = bounce ? 1.48 : 1.1;
                     c.vx -= mult * vn * normX;
                     c.vy -= mult * vn * normY;
-                    return { hitWall: vn, normX, normY };
+                    if (vn > hitWall) { hitWall = vn; outNx = normX; outNy = normY; }
                 }
             }
-            return { hitWall: 0, normX: 0, normY: 0 };
+
+            return { hitWall, normX: outNx, normY: outNy };
         }
 
-        // ===== Pré-renderização da Arena em Canvas Offscreen =====
+        // ===== Cache Offscreen da Arena =====
         const ARENA_PAD = 44;
         const arenaCanvas = document.createElement('canvas');
         arenaCanvas.width = (ARENA_RX + ARENA_PAD) * 2;
@@ -1165,69 +1301,109 @@
         const arenaOffX = ARENA_RX + ARENA_PAD;
         const arenaOffY = ARENA_RY + ARENA_PAD;
 
-        (function buildArenaCache() {
+        function rebuildArenaCache(mapKey) {
+            const mp = MAPAS_INFO[mapKey] || MAPAS_INFO.classic;
+            currentObstacles = mp.obstacles || [];
+
             const actx = arenaCanvas.getContext('2d');
-            actx.fillStyle = '#15121c';
+            actx.fillStyle = mp.outerBg;
             actx.fillRect(0, 0, arenaCanvas.width, arenaCanvas.height);
 
             actx.save();
             actx.translate(arenaOffX, arenaOffY);
 
-            actx.fillStyle = '#334155';
+            actx.fillStyle = mp.wallOuter;
             actx.beginPath();
             actx.ellipse(0, 0, ARENA_RX + 28, ARENA_RY + 28, 0, 0, Math.PI * 2);
             actx.fill();
 
-            actx.fillStyle = '#3a2d24';
+            actx.fillStyle = mp.floor;
             actx.beginPath();
             actx.ellipse(0, 0, ARENA_RX, ARENA_RY, 0, 0, Math.PI * 2);
             actx.fill();
 
-            actx.fillStyle = '#2d2623';
+            actx.fillStyle = mp.innerFloor;
             actx.beginPath();
             actx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
             actx.fill();
 
-            actx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+            if (mapKey === 'neon') {
+                actx.save();
+                actx.beginPath();
+                actx.ellipse(0, 0, ARENA_RX, ARENA_RY, 0, 0, Math.PI * 2);
+                actx.clip();
+                actx.strokeStyle = 'rgba(34, 211, 238, 0.09)';
+                actx.lineWidth = 1;
+                actx.beginPath();
+                for (let x = -ARENA_RX; x <= ARENA_RX; x += 48) { actx.moveTo(x, -ARENA_RY); actx.lineTo(x, ARENA_RY); }
+                for (let y = -ARENA_RY; y <= ARENA_RY; y += 48) { actx.moveTo(-ARENA_RX, y); actx.lineTo(ARENA_RX, y); }
+                actx.stroke();
+                actx.restore();
+            }
+
+            actx.strokeStyle = mp.dashColor;
             actx.lineWidth = 4;
-            actx.setLineDash([18, 18]);
+            actx.setLineDash([16, 16]);
             actx.beginPath();
             actx.ellipse(0, 0, ARENA_RX * 0.72, ARENA_RY * 0.72, 0, 0, Math.PI * 2);
             actx.stroke();
             actx.setLineDash([]);
 
-            actx.strokeStyle = 'rgba(255, 37, 87, 0.35)';
+            actx.strokeStyle = mp.ringColor;
             actx.lineWidth = 5;
             actx.beginPath();
-            actx.arc(0, 0, 82, 0, Math.PI * 2);
+            actx.arc(0, 0, 68, 0, Math.PI * 2);
             actx.stroke();
 
             actx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-            actx.font = '900 22px sans-serif';
+            actx.font = '900 19px sans-serif';
             actx.textAlign = 'center';
             actx.textBaseline = 'middle';
-            actx.fillText('DERBY', 0, -10);
-            actx.font = '900 13px sans-serif';
-            actx.fillText("LUCY'S ARENA", 0, 12);
+            actx.fillText(mp.label, 0, -9);
+            actx.font = '900 11px sans-serif';
+            actx.fillText("LUCY'S ARENA", 0, 10);
 
-            actx.strokeStyle = '#ff2557';
+            for (const o of currentObstacles) {
+                actx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                actx.beginPath();
+                actx.arc(o.x + 4, o.y + 5, o.r + 2, 0, Math.PI * 2);
+                actx.fill();
+
+                actx.fillStyle = mp.obsFill;
+                actx.beginPath();
+                actx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+                actx.fill();
+
+                actx.strokeStyle = mp.obsRing;
+                actx.lineWidth = 4;
+                actx.beginPath();
+                actx.arc(o.x, o.y, o.r - 2, 0, Math.PI * 2);
+                actx.stroke();
+
+                actx.fillStyle = mp.obsCore;
+                actx.beginPath();
+                actx.arc(o.x, o.y, o.r * 0.46, 0, Math.PI * 2);
+                actx.fill();
+            }
+
+            actx.strokeStyle = mp.borderA;
             actx.lineWidth = 10;
             actx.beginPath();
             actx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
             actx.stroke();
 
-            actx.strokeStyle = '#f8fafc';
+            actx.strokeStyle = mp.borderB;
             actx.lineWidth = 4;
-            actx.setLineDash([22, 22]);
+            actx.setLineDash([20, 20]);
             actx.beginPath();
             actx.ellipse(0, 0, ARENA_RX + 4, ARENA_RY + 4, 0, 0, Math.PI * 2);
             actx.stroke();
             actx.setLineDash([]);
 
             actx.restore();
-        })();
+        }
 
-        // ===== Áudio Arcade + Música Bassline Compartilhada pra Sala Inteira =====
+        // ===== Áudio Arcade + Música da Bassline para TODOS os Players da Sala =====
         let audioCtx = null;
         function ensureAudio() {
             if (!cfg.som) return null;
@@ -1299,7 +1475,7 @@
         basslineMusic.volume = 0.65;
         let basslinePlayingWanted = false;
 
-        // Toca a música da Bassline para TODOS os jogadores sempre que houver alguma Bassline de player viva na arena!
+        // Toca a música da Bassline para TODOS os jogadores da arena enquanto algum player estiver vivo com ela!
         function atualizarMusicaBassline(reiniciar = false) {
             const emPartida = state === 'playing' || state === 'countdown';
             const basslinesVivas = cars.filter((c) => c.alive && !c.isBot && c.tipo === 'picape');
@@ -1310,11 +1486,10 @@
 
             if (deveTocar) {
                 if (reiniciar) { try { basslineMusic.currentTime = 0; } catch {} }
-                let targetVol = 0.65;
+                let targetVol = 0.68;
                 if (minhaBassline) {
                     targetVol = minhaBassline.turboActive ? 0.96 : 0.72;
                 } else {
-                    // Volume dinâmico pela distância até a Bassline mais próxima na arena!
                     const ref = getMyCar() || cam;
                     let bestDist = Infinity;
                     let boostPerto = false;
@@ -1322,7 +1497,7 @@
                         const d = Math.hypot(bl.x - ref.x, bl.y - ref.y);
                         if (d < bestDist) { bestDist = d; boostPerto = bl.turboActive; }
                     }
-                    const prox = Math.max(0, Math.min(1, 1 - bestDist / 860));
+                    const prox = Math.max(0, Math.min(1, 1 - bestDist / 720));
                     targetVol = Math.min(0.96, 0.34 + prox * 0.52 + (boostPerto ? 0.14 : 0));
                 }
                 basslineMusic.volume = Math.max(0.05, Math.min(1, targetVol));
@@ -1334,7 +1509,6 @@
             }
         }
 
-        // Desbloqueia o áudio no WebView dos convidados no primeiro toque da tela!
         function desbloquearAudioNoToque() {
             ensureAudio();
             if (basslinePlayingWanted && basslineMusic.paused && cfg.som) {
@@ -1344,13 +1518,23 @@
         window.addEventListener('pointerdown', desbloquearAudioNoToque, { passive: true });
         document.addEventListener('visibilitychange', () => atualizarMusicaBassline(false));
 
-        function atualizarUiModo() {
+        function atualizarUiModoEMapa() {
             const m = MODOS_INFO[cfg.modo] || MODOS_INFO.classico;
+            const mp = MAPAS_INFO[cfg.mapa] || MAPAS_INFO.classic;
             tagModo.textContent = m.tag;
             modoDesc.textContent = m.desc;
             hudRecorde.textContent = (recordes[cfg.modo] || 0).toLocaleString('pt-BR');
+            labelMapa.textContent = (IS_ONLINE && !IS_HOST)
+                ? `🗺️ Mapa escolhido pelo Host: ${mp.nome}`
+                : '🗺️ Escolha o Mapa (4 Arenas)';
+
             document.querySelectorAll('#modosGrid .btn-modo').forEach((b) => {
                 b.classList.toggle('ativo', b.dataset.modo === cfg.modo);
+                b.disabled = IS_ONLINE && !IS_HOST;
+            });
+            document.querySelectorAll('#mapasGrid .btn-mapa').forEach((b) => {
+                b.classList.toggle('ativo', b.dataset.mapa === cfg.mapa);
+                b.disabled = IS_ONLINE && !IS_HOST;
             });
         }
 
@@ -1381,7 +1565,7 @@
             document.querySelectorAll('#gridTemas .chip').forEach((c) => {
                 c.classList.toggle('selecionado', c.dataset.tema === cfg.tema);
             });
-            atualizarUiModo();
+            atualizarUiModoEMapa();
             atualizarMusicaBassline(false);
         }
 
@@ -1421,28 +1605,22 @@
         let hudThrottle = 0;
         const hudCache = { pts: '', vivos: '', kills: '', rec: '', hp: '', hpLow: false, turbo: '', btnOn: false, btnReady: false };
 
-        // ===== Rede Híbrida: PeerJS (WebRTC P2P Principal, 20Hz) + MQTT (Fallback 4G Automático) =====
-        let mqttClient = null;
-        let mqttConnected = false;
-        let peer = null;
-        let p2pHostReady = false;
-        let hostConn = null;
-        let p2pClientOpen = false;
-        let p2pFallbackActive = false;
-        let p2pRetries = 0;
-        let p2pRetryTimer = null;
-        let p2pFallbackTimer = null;
-        const p2pConns = new Map();
+        // ===== Rede WebSocket Dedicada (Cloudflare Durable Objects • 20Hz) =====
+        let ws = null;
+        let wsConnected = false;
+        let wsPingMs = 0;
+        let wsPingSentAt = 0;
+        let wsReconnectTimer = null;
+        let wsPingTimer = null;
 
         let lobbyPeers = new Map();
-        let p2pSyncTimer = 0;
-        let mqttSyncTimer = 0;
+        let wsSyncTimer = 0;
         let clientPosSyncTimer = 0;
         let metaSyncTimer = 0;
         let helloTimer = 0;
 
-        const cleanRoomSlug = (r) => String(r || '').replace(/[^a-zA-Z0-9_-]/g, '');
-        const getHostPeerId = () => `lucys-derby-${cleanRoomSlug(ROOM_ID)}-host`;
+        const cleanSlug = (r) => String(r || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const getWsRoomName = () => `dd_${cleanSlug(ROOM_ID).slice(-28) || 'geral'}`;
 
         function getMyCar() {
             return cars.find((c) => c.id === MY_PID) || cars[0] || null;
@@ -1451,29 +1629,21 @@
         function temConexaoAtiva() {
             if (!IS_ONLINE) return true;
             if (navigator.onLine === false) return false;
-            return IS_HOST ? (p2pHostReady || mqttConnected) : (p2pClientOpen || mqttConnected);
+            return Boolean(ws && ws.readyState === WebSocket.OPEN && wsConnected);
         }
 
         function atualizarTagNet() {
             if (!IS_ONLINE) return;
             const online = temConexaoAtiva();
-            tagOnline.classList.remove('offline', 'mqtt');
+            tagOnline.classList.remove('offline', 'warn');
             if (!online) {
                 tagOnline.textContent = 'OFF';
                 tagOnline.classList.add('offline');
-            } else if (IS_HOST) {
-                const p2pQtd = p2pConns.size;
-                if (p2pHostReady && (p2pQtd > 0 || lobbyPeers.size <= 1)) {
-                    tagOnline.textContent = 'P2P';
-                } else {
-                    tagOnline.textContent = 'MQTT';
-                    tagOnline.classList.add('mqtt');
-                }
-            } else if (p2pClientOpen) {
-                tagOnline.textContent = 'P2P';
+            } else if (wsPingMs > 0) {
+                tagOnline.textContent = `WS ${wsPingMs}ms`;
+                if (wsPingMs > 120) tagOnline.classList.add('warn');
             } else {
-                tagOnline.textContent = 'MQTT';
-                tagOnline.classList.add('mqtt');
+                tagOnline.textContent = 'WS';
             }
         }
 
@@ -1484,8 +1654,7 @@
             lobbyLista.innerHTML = lista.map((p) => {
                 const ehHost = p.pid === 0;
                 const eu = p.pid === MY_PID ? ' (Você)' : '';
-                const viaP2P = IS_HOST && !ehHost && p2pConns.has(p.pid) ? ' ⚡' : '';
-                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🏎️ '}${p.name.replace(/[<>&]/g, '')}${eu}${viaP2P}</span>`;
+                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🏎️ '}${p.name.replace(/[<>&]/g, '')}${eu}</span>`;
             }).join('');
 
             const botsCount = fillBots ? Math.max(0, TOTAL_CARS - lista.length) : 0;
@@ -1494,14 +1663,16 @@
                 : `${lista.length}/${EXPECTED_HUMANS} conectados • Modo PvP Puro (sem nenhum Bot)!`;
 
             atualizarUiBotsToggle();
+            atualizarUiModoEMapa();
+
+            const pingTxt = wsPingMs > 0 ? ` • ${wsPingMs}ms` : '';
 
             if (state === 'lobby') {
                 if (IS_HOST) {
-                    const via = p2pHostReady ? 'P2P + MQTT' : (mqttConnected ? 'MQTT' : 'Conectando...');
                     const todos = lista.length >= EXPECTED_HUMANS && EXPECTED_HUMANS > 1;
                     lobbyStatus.textContent = temConexaoAtiva()
-                        ? (todos ? `🔥 Todos conectados (${lista.length}P • ${via})! Clique em Iniciar!` : `🟢 Sala Pronta (${lista.length}P • ${via})`)
-                        : '🟡 Conectando ao servidor online...';
+                        ? (todos ? `🔥 Todos conectados (${lista.length}P • WS${pingTxt})! Clique em Iniciar!` : `🟢 Sala Pronta (${lista.length}P • WS${pingTxt})`)
+                        : '🟡 Conectando ao servidor WebSocket...';
 
                     if (!fillBots && lista.length < 2) {
                         btnJogar.disabled = true;
@@ -1513,14 +1684,11 @@
                             : `👥 Iniciar PvP (${lista.length} Players)`;
                     }
                 } else {
-                    const modoRede = p2pClientOpen
-                        ? '⚡ P2P Direto (Ping Baixo)'
-                        : (p2pFallbackActive ? '🔵 MQTT (Fallback 4G)' : '🟡 Fechando P2P...');
                     lobbyStatus.textContent = temConexaoAtiva()
-                        ? `🟢 ${modoRede}`
-                        : '🟡 Conectando à sala...';
+                        ? `🟢 Conectado via WebSocket${pingTxt}`
+                        : '🟡 Reconectando ao servidor...';
                     btnJogar.disabled = true;
-                    btnJogar.textContent = '⏳ Aguardando Host...';
+                    btnJogar.textContent = '⏳ Aguardando Host iniciar...';
                 }
             } else if (state === 'gameover' && IS_HOST) {
                 if (!fillBots && lista.length < 2) {
@@ -1535,41 +1703,60 @@
             }
         }
 
+        function fecharWebSocket() {
+            clearTimeout(wsReconnectTimer);
+            clearInterval(wsPingTimer);
+            wsReconnectTimer = null;
+            wsPingTimer = null;
+            wsConnected = false;
+            wsPingMs = 0;
+            if (ws) {
+                try {
+                    ws.onopen = null;
+                    ws.onmessage = null;
+                    ws.onclose = null;
+                    ws.onerror = null;
+                    ws.close();
+                } catch {}
+                ws = null;
+            }
+        }
+
         function ativarFallbackSolo() {
             IS_ONLINE = false;
             IS_HOST = true;
             ROOM_ID = '';
             fillBots = true;
-            clearTimeout(p2pRetryTimer);
-            clearTimeout(p2pFallbackTimer);
-            try { mqttClient?.end(true); } catch {}
-            try { peer?.destroy(); } catch {}
-            mqttClient = null;
-            peer = null;
-            p2pConns.clear();
-            hostConn = null;
-            p2pClientOpen = false;
+            fecharWebSocket();
             tagOnline.classList.remove('visivel');
             lobbyBox.classList.remove('visivel');
             botsToggleWrap.classList.remove('visivel');
             btnFallbackSolo.style.display = 'none';
+            seletorMapas.classList.remove('oculto');
             seletorModos.classList.remove('oculto');
             btnJogar.disabled = false;
             btnJogar.textContent = '💥 Entrar na Arena';
             ovBadge.textContent = 'MODO SOLO • 10 CARROS';
             ovTitulo.textContent = 'Demolition Derby';
             state = 'menu';
+            atualizarUiModoEMapa();
         }
 
-        function processarMensagemRede(tipo, msg, fromConn = null) {
+        function wsSend(tipo, dados) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+            try {
+                ws.send(JSON.stringify({ type: 'event', name: tipo, payload: dados }));
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function processarMensagemRede(tipo, msg) {
             if (!msg || typeof msg !== 'object') return;
 
             if (tipo === 'hello' && IS_HOST) {
                 if (msg.pid === MY_PID) return;
-                if (fromConn && typeof msg.pid === 'number') {
-                    fromConn._pid = msg.pid;
-                    p2pConns.set(msg.pid, fromConn);
-                }
                 lobbyPeers.set(msg.pid, {
                     pid: msg.pid,
                     name: String(msg.name || `Piloto ${msg.pid + 1}`).slice(0, 16),
@@ -1590,18 +1777,15 @@
                 if (msg.modo && MODOS_INFO[msg.modo]) {
                     cfg.modo = msg.modo;
                     modoAtivo = msg.modo;
-                    atualizarUiModo();
                 }
-                if (msg.p2p && !p2pClientOpen && !p2pFallbackActive && peer && peer.open && !hostConn) {
-                    tentarConectarP2PNoHost();
+                if (msg.mapa && MAPAS_INFO[msg.mapa]) {
+                    cfg.mapa = msg.mapa;
+                    mapaAtivo = msg.mapa;
+                    rebuildArenaCache(msg.mapa);
                 }
                 atualizarListaLobbyUi();
             } else if (tipo === 'p' && IS_HOST) {
                 if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
-                    if (fromConn && !p2pConns.has(msg.pid)) {
-                        fromConn._pid = msg.pid;
-                        p2pConns.set(msg.pid, fromConn);
-                    }
                     const cl = clampPointToArena(Number(msg.x), Number(msg.y), 18);
                     remoteStates[msg.pid] = {
                         x: cl.x,
@@ -1621,140 +1805,102 @@
             }
         }
 
-        function enviarP2P(conn, tipo, dados) {
-            if (!conn || !conn.open) return false;
-            try {
-                conn.send({ _t: tipo, d: dados });
-                return true;
-            } catch {
-                return false;
-            }
-        }
+        function abrirConexaoWebSocket() {
+            if (!IS_ONLINE) return;
+            fecharWebSocket();
 
-        function iniciarPeerJS() {
-            if (!IS_ONLINE || typeof window.Peer === 'undefined') {
-                p2pFallbackActive = true;
-                atualizarListaLobbyUi();
+            const url = `${WS_SERVER_URL}/?room=${encodeURIComponent(getWsRoomName())}`;
+            let sock;
+            try {
+                sock = new WebSocket(url);
+            } catch {
+                agendarReconexaoWs();
                 return;
             }
+            ws = sock;
 
-            const peerId = IS_HOST
-                ? getHostPeerId()
-                : `lucys-derby-${cleanRoomSlug(ROOM_ID)}-c${MY_PID}-${Math.random().toString(16).slice(2, 6)}`;
+            sock.onopen = () => {
+                if (ws !== sock) return;
+                wsConnected = true;
 
-            try {
-                peer = new window.Peer(peerId, {
-                    debug: 0,
-                    config: {
-                        iceServers: [
-                            { urls: 'stun:stun.l.google.com:19302' },
-                            { urls: 'stun:stun1.l.google.com:19302' },
-                            { urls: 'stun:stun2.l.google.com:19302' }
-                        ]
+                try {
+                    sock.send(JSON.stringify({
+                        type: 'join',
+                        name: nomeJogador,
+                        extra: { pid: MY_PID, carro: cfg.carro, isGameHost: IS_HOST }
+                    }));
+                } catch {}
+
+                wsPingSentAt = performance.now();
+                try { sock.send('ping'); } catch {}
+                clearInterval(wsPingTimer);
+                wsPingTimer = setInterval(() => {
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        wsPingSentAt = performance.now();
+                        try { ws.send('ping'); } catch {}
                     }
-                });
-            } catch {
-                p2pFallbackActive = true;
-                atualizarListaLobbyUi();
-                return;
-            }
+                }, 2500);
 
-            if (IS_HOST) {
-                peer.on('open', () => {
-                    p2pHostReady = true;
-                    atualizarListaLobbyUi();
+                enviarHelloOnline();
+                if (IS_HOST) {
                     publicarLobbyHost();
-                });
-
-                peer.on('connection', (conn) => {
-                    conn.on('data', (pkt) => {
-                        if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn);
-                    });
-                    const limparConn = () => {
-                        if (typeof conn._pid === 'number' && p2pConns.get(conn._pid) === conn) {
-                            p2pConns.delete(conn._pid);
-                            atualizarListaLobbyUi();
-                        }
-                    };
-                    conn.on('close', limparConn);
-                    conn.on('error', limparConn);
-                });
-
-                peer.on('error', () => {
-                    p2pHostReady = false;
-                    atualizarListaLobbyUi();
-                });
-            } else {
-                peer.on('open', () => {
-                    tentarConectarP2PNoHost();
-                });
-
-                peer.on('error', (err) => {
-                    if (err && err.type === 'peer-unavailable' && p2pRetries < 3 && !p2pClientOpen) {
-                        p2pRetries++;
-                        hostConn = null;
-                        clearTimeout(p2pRetryTimer);
-                        p2pRetryTimer = setTimeout(tentarConectarP2PNoHost, 1200);
-                    } else if (!p2pClientOpen) {
-                        ativarModoFallbackMqttCliente();
+                    if (state === 'playing' || state === 'countdown') {
+                        publicarMetaHost();
+                        publicarEstadoHost();
                     }
-                });
-            }
+                }
+                atualizarListaLobbyUi();
+            };
+
+            sock.onmessage = (e) => {
+                if (e.data === 'pong') {
+                    if (wsPingSentAt > 0) {
+                        wsPingMs = Math.max(1, Math.round(performance.now() - wsPingSentAt));
+                        wsPingSentAt = 0;
+                        atualizarTagNet();
+                        if (state === 'lobby') atualizarListaLobbyUi();
+                    }
+                    return;
+                }
+
+                let pkt;
+                try { pkt = JSON.parse(e.data); } catch { return; }
+
+                if (pkt.type === 'event' && pkt.name) {
+                    processarMensagemRede(pkt.name, pkt.payload);
+                } else if (pkt.type === 'player_joined') {
+                    if (IS_HOST) {
+                        publicarLobbyHost();
+                        if (state === 'playing' || state === 'countdown') publicarMetaHost();
+                    } else {
+                        enviarHelloOnline();
+                    }
+                }
+            };
+
+            const aoCair = () => {
+                if (ws !== sock) return;
+                wsConnected = false;
+                clearInterval(wsPingTimer);
+                wsPingTimer = null;
+                atualizarListaLobbyUi();
+                agendarReconexaoWs();
+            };
+
+            sock.onclose = aoCair;
+            sock.onerror = () => {
+                try { sock.close(); } catch {}
+            };
         }
 
-        function tentarConectarP2PNoHost() {
-            if (!peer || !peer.open || p2pClientOpen || IS_HOST) return;
-            try {
-                if (hostConn) { try { hostConn.close(); } catch {} }
-                const conn = peer.connect(getHostPeerId(), {
-                    reliable: false,
-                    serialization: 'json'
-                });
-                hostConn = conn;
-
-                clearTimeout(p2pFallbackTimer);
-                p2pFallbackTimer = setTimeout(() => {
-                    if (!p2pClientOpen) ativarModoFallbackMqttCliente();
-                }, 3500);
-
-                conn.on('open', () => {
-                    clearTimeout(p2pFallbackTimer);
-                    p2pClientOpen = true;
-                    p2pFallbackActive = false;
-                    if (mqttClient && mqttConnected) {
-                        try { mqttClient.unsubscribe(`lucys/derby/${ROOM_ID}/st`); } catch {}
-                    }
-                    enviarHelloOnline();
-                    atualizarListaLobbyUi();
-                });
-
-                conn.on('data', (pkt) => {
-                    if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn);
-                });
-
-                const aoCairP2P = () => {
-                    if (hostConn === conn) hostConn = null;
-                    if (p2pClientOpen) {
-                        p2pClientOpen = false;
-                        ativarModoFallbackMqttCliente();
-                    }
-                };
-                conn.on('close', aoCairP2P);
-                conn.on('error', aoCairP2P);
-            } catch {
-                ativarModoFallbackMqttCliente();
-            }
-        }
-
-        function ativarModoFallbackMqttCliente() {
-            p2pFallbackActive = true;
-            p2pClientOpen = false;
-            if (mqttClient && mqttConnected) {
-                const base = `lucys/derby/${ROOM_ID}`;
-                mqttClient.subscribe([`${base}/lobby`, `${base}/meta`, `${base}/st`]);
-            }
-            enviarHelloOnline();
-            atualizarListaLobbyUi();
+        function agendarReconexaoWs() {
+            if (!IS_ONLINE) return;
+            clearTimeout(wsReconnectTimer);
+            wsReconnectTimer = setTimeout(() => {
+                if (IS_ONLINE && (!ws || ws.readyState !== WebSocket.OPEN)) {
+                    abrirConexaoWebSocket();
+                }
+            }, 1500);
         }
 
         function conectarSalaOnline() {
@@ -1765,97 +1911,38 @@
             ovBadge.textContent = IS_HOST ? 'SALA ONLINE • VOCÊ É O HOST' : 'SALA ONLINE • CONVIDADO';
             ovTitulo.textContent = 'Lobby da Arena';
             state = 'lobby';
-
             if (!IS_HOST) seletorModos.classList.add('oculto');
 
             lobbyPeers.set(MY_PID, { pid: MY_PID, name: nomeJogador, carro: cfg.carro, lastSeen: Date.now() });
             atualizarListaLobbyUi();
-
-            iniciarPeerJS();
-
-            if (typeof window.mqtt === 'undefined') return;
-
-            const cid = `lucy_derby_${ROOM_ID}_${MY_PID}_${Math.random().toString(16).slice(2, 6)}`;
-            const topicBase = `lucys/derby/${ROOM_ID}`;
-
-            try {
-                mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-                    clientId: cid,
-                    clean: true,
-                    keepalive: 25,
-                    connectTimeout: 7000,
-                    reconnectPeriod: 2000
-                });
-            } catch {
-                return;
-            }
-
-            const marcarMqttOff = () => {
-                mqttConnected = false;
-                atualizarListaLobbyUi();
-            };
-
-            mqttClient.on('connect', () => {
-                mqttConnected = true;
-                if (IS_HOST) {
-                    mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/p`]);
-                } else {
-                    const subs = [`${topicBase}/lobby`, `${topicBase}/meta`];
-                    if (!p2pClientOpen) subs.push(`${topicBase}/st`);
-                    mqttClient.subscribe(subs);
-                }
-                enviarHelloOnline();
-                atualizarListaLobbyUi();
-            });
-
-            mqttClient.on('offline', marcarMqttOff);
-            mqttClient.on('close', marcarMqttOff);
-            mqttClient.on('error', marcarMqttOff);
-
-            mqttClient.on('message', (topic, payload) => {
-                const raw = typeof payload === 'string' ? payload : new TextDecoder().decode(payload);
-                let msg;
-                try { msg = JSON.parse(raw); } catch { return; }
-
-                const tipo = topic.slice(topic.lastIndexOf('/') + 1);
-                if (tipo === 'st' && !IS_HOST && p2pClientOpen) return;
-                processarMensagemRede(tipo, msg, null);
-            });
+            abrirConexaoWebSocket();
         }
 
-        window.addEventListener('offline', () => { mqttConnected = false; p2pClientOpen = false; atualizarTagNet(); });
-        window.addEventListener('online', () => { atualizarTagNet(); });
+        window.addEventListener('online', () => {
+            if (IS_ONLINE && !temConexaoAtiva()) abrirConexaoWebSocket();
+        });
+        window.addEventListener('offline', () => atualizarListaLobbyUi());
 
         function enviarHelloOnline() {
             if (!IS_ONLINE) return;
-            const payload = { pid: MY_PID, name: nomeJogador, carro: cfg.carro };
-            if (!IS_HOST && p2pClientOpen) {
-                enviarP2P(hostConn, 'hello', payload);
-            }
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/derby/${ROOM_ID}/hello`, JSON.stringify(payload), { qos: 0 });
-            }
+            wsSend('hello', { pid: MY_PID, name: nomeJogador, carro: cfg.carro });
         }
 
         function publicarLobbyHost() {
             if (!IS_ONLINE || !IS_HOST) return;
-            const payload = {
+            wsSend('lobby', {
                 modo: cfg.modo,
+                mapa: cfg.mapa,
                 bots: fillBots ? 1 : 0,
-                p2p: p2pHostReady ? 1 : 0,
                 peers: Array.from(lobbyPeers.values())
-            };
-            for (const conn of p2pConns.values()) enviarP2P(conn, 'lobby', payload);
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/derby/${ROOM_ID}/lobby`, JSON.stringify(payload), { qos: 0 });
-            }
+            });
         }
 
         function publicarPosicaoCliente() {
             if (!IS_ONLINE || IS_HOST || state !== 'playing') return;
             const me = getMyCar();
             if (!me || !me.alive) return;
-            const payload = {
+            wsSend('p', {
                 pid: MY_PID,
                 x: Math.round(me.x),
                 y: Math.round(me.y),
@@ -1863,37 +1950,32 @@
                 vx: Math.round(me.vx),
                 vy: Math.round(me.vy),
                 ta: me.turboActive ? 1 : 0
-            };
-            if (p2pClientOpen && enviarP2P(hostConn, 'p', payload)) return;
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/derby/${ROOM_ID}/p`, JSON.stringify(payload), { qos: 0 });
-            }
+            });
         }
 
         function publicarMetaHost() {
             if (!IS_ONLINE || !IS_HOST) return;
-            const payload = {
+            wsSend('meta', {
                 v: matchVersion,
                 md: modoAtivo,
+                mp: mapaAtivo,
                 c: cars.map((c) => [c.id, c.name, c.carroKey, c.color, c.isBot ? 1 : 0, Math.round(c.maxHp)])
-            };
-            for (const conn of p2pConns.values()) enviarP2P(conn, 'meta', payload);
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/derby/${ROOM_ID}/meta`, JSON.stringify(payload), { qos: 0 });
-            }
+            });
         }
 
-        function montarSnapshotHost() {
+        function publicarEstadoHost() {
+            if (!IS_ONLINE || !IS_HOST) return;
             const kbList = [];
             for (const c of cars) {
                 if (!c.isBot && c.id !== MY_PID && c.kbTimer > 0) {
                     kbList.push([c.id, c.kbSeq, Math.round(c.kbVx), Math.round(c.kbVy)]);
                 }
             }
-            return {
+            wsSend('st', {
                 v: matchVersion,
                 st: state,
                 cd: countdownVal,
+                mp: mapaAtivo,
                 cr: [Math.round(crown.x), Math.round(crown.y), crown.holderId],
                 c: cars.map((c) => [
                     c.id,
@@ -1917,31 +1999,19 @@
                 br: barrels.map((b) => [Math.round(b.x), Math.round(b.y)]),
                 kf: killFeed.slice(0, 3).map((k) => k.text),
                 wn: state === 'gameover' ? (cars.find((c) => c.place === 1)?.name || '') : ''
-            };
-        }
-
-        function temConvidadoNoMqtt() {
-            for (const pid of lobbyPeers.keys()) {
-                if (pid !== MY_PID && !p2pConns.has(pid)) return true;
-            }
-            return false;
-        }
-
-        function publicarEstadoHost(enviarP2PFlag = true, enviarMqttFlag = true) {
-            if (!IS_ONLINE || !IS_HOST) return;
-            const snap = montarSnapshotHost();
-            if (enviarP2PFlag) {
-                for (const conn of p2pConns.values()) enviarP2P(conn, 'st', snap);
-            }
-            if (enviarMqttFlag && mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/derby/${ROOM_ID}/st`, JSON.stringify(snap), { qos: 0 });
-            }
+            });
         }
 
         function aplicarMetaDoHost(msg) {
             if (msg.md && MODOS_INFO[msg.md]) {
                 modoAtivo = msg.md;
+                cfg.modo = msg.md;
                 tagModo.textContent = MODOS_INFO[msg.md].tag;
+            }
+            if (msg.mp && MAPAS_INFO[msg.mp]) {
+                mapaAtivo = msg.mp;
+                cfg.mapa = msg.mp;
+                rebuildArenaCache(msg.mp);
             }
             knownMetaVersion = msg.v || 1;
             if (!Array.isArray(msg.c)) return;
@@ -1981,14 +2051,18 @@
 
         function aplicarSnapshotDoHost(msg) {
             lastSnapAge = 0;
-            if (msg.v && msg.v !== knownMetaVersion) {
-                enviarHelloOnline();
+            if (msg.v && msg.v !== knownMetaVersion) enviarHelloOnline();
+            if (msg.mp && MAPAS_INFO[msg.mp] && msg.mp !== mapaAtivo) {
+                mapaAtivo = msg.mp;
+                cfg.mapa = msg.mp;
+                rebuildArenaCache(msg.mp);
             }
 
             const prevState = state;
             const novaRodada = (msg.st === 'countdown' || msg.st === 'playing') && (prevState === 'lobby' || prevState === 'gameover');
             if (novaRodada) {
                 lastKbSeqApplied = 0;
+                rebuildArenaCache(mapaAtivo);
             }
 
             countdownVal = msg.cd || 0;
@@ -2149,6 +2223,7 @@
             }
 
             atualizarHud(true);
+            atualizarMusicaBassline(false);
         }
 
         // ===== Criação da Arena e Carros (Host / Solo) =====
@@ -2195,7 +2270,10 @@
             matchVersion++;
             knownMetaVersion = matchVersion;
             modoAtivo = cfg.modo;
+            mapaAtivo = cfg.mapa;
             const mc = modoCfg();
+            const mp = mapaCfg();
+            rebuildArenaCache(mapaAtivo);
 
             cars = [];
             pickups = [];
@@ -2205,7 +2283,7 @@
             popups = [];
             killFeed = [];
             remoteStates = {};
-            crown = { x: 0, y: 0, holderId: -1 };
+            crown = { x: mp.crownSpawn.x, y: mp.crownSpawn.y, holderId: -1 };
             matchTime = 0;
             myDeathHandled = false;
             myFinalPos = 0;
@@ -2238,12 +2316,15 @@
             for (let idx = 0; idx < totalNaArena; idx++) {
                 const { id: i, human } = listaSlots[idx];
                 const angPos = (idx / totalNaArena) * Math.PI * 2;
-                const sx = Math.cos(angPos) * (ARENA_RX * 0.74);
-                const sy = Math.sin(angPos) * (ARENA_RY * 0.74);
-                const angFace = Math.atan2(-sy, -sx);
+                const rawSx = Math.cos(angPos) * (ARENA_RX * 0.76);
+                const rawSy = Math.sin(angPos) * (ARENA_RY * 0.76);
+                const sp = clampPointToArena(rawSx, rawSy, 22);
+                const angFace = Math.atan2(-sp.y, -sp.x);
 
                 const isBot = !human;
-                const carroKey = human ? human.carro : BOT_CAR_KEYS[(i + Math.floor(Math.random() * BOT_CAR_KEYS.length)) % BOT_CAR_KEYS.length];
+                const carroKey = human
+                    ? human.carro
+                    : BOT_CAR_KEYS[(i + Math.floor(Math.random() * BOT_CAR_KEYS.length)) % BOT_CAR_KEYS.length];
                 const spec = CARROS[carroKey] || CARROS.muscle;
                 const maxHp = Math.round(spec.hp * mc.hpMult);
 
@@ -2255,8 +2336,8 @@
                     color: carroKey === 'picape' ? '#f8fafc' : CAR_PALETTES[i % CAR_PALETTES.length],
                     stripe: spec.stripe,
                     isBot,
-                    x: sx, y: sy,
-                    tx: sx, ty: sy,
+                    x: sp.x, y: sp.y,
+                    tx: sp.x, ty: sp.y,
                     vx: 0, vy: 0,
                     angle: angFace, tAngle: angFace,
                     r: spec.tipo === 'truck' ? 20 : 17,
@@ -2310,30 +2391,36 @@
             SFX.beep(false);
             atualizarMusicaBassline(true);
             publicarMetaHost();
-            publicarEstadoHost(true, true);
+            publicarEstadoHost();
         }
 
         function spawnPickup() {
             if (pickups.length >= 4) return;
-            const ang = Math.random() * Math.PI * 2;
-            const dist = Math.random() * 0.65;
-            const x = Math.cos(ang) * ARENA_RX * dist;
-            const y = Math.sin(ang) * ARENA_RY * dist;
-            const pool = modoCfg().repairs
-                ? ['repair', 'repair', 'turbo', 'shield', 'dmg']
-                : ['turbo', 'shield', 'dmg'];
-            pickups.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)], r: 15, life: 18 });
+            for (let tries = 0; tries < 14; tries++) {
+                const ang = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 0.65;
+                const x = Math.cos(ang) * ARENA_RX * dist;
+                const y = Math.sin(ang) * ARENA_RY * dist;
+                if (pontoEmObstaculo(x, y, 22)) continue;
+                const pool = modoCfg().repairs
+                    ? ['repair', 'repair', 'turbo', 'shield', 'dmg']
+                    : ['turbo', 'shield', 'dmg'];
+                pickups.push({ x, y, type: pool[Math.floor(Math.random() * pool.length)], r: 15, life: 18 });
+                break;
+            }
         }
 
         function spawnBarrel() {
             if (barrels.length >= 6) return;
-            const ang = Math.random() * Math.PI * 2;
-            const dist = 0.15 + Math.random() * 0.55;
-            barrels.push({
-                x: Math.cos(ang) * ARENA_RX * dist,
-                y: Math.sin(ang) * ARENA_RY * dist,
-                r: 15
-            });
+            for (let tries = 0; tries < 14; tries++) {
+                const ang = Math.random() * Math.PI * 2;
+                const dist = 0.16 + Math.random() * 0.54;
+                const x = Math.cos(ang) * ARENA_RX * dist;
+                const y = Math.sin(ang) * ARENA_RY * dist;
+                if (pontoEmObstaculo(x, y, 24)) continue;
+                barrels.push({ x, y, r: 15 });
+                break;
+            }
         }
 
         function eliminarCarro(alvo) {
@@ -2374,7 +2461,7 @@
             const restantes = cars.filter((c) => c.alive);
             const humanosVivos = restantes.filter((c) => !c.isBot);
 
-            // Se só sobrou 1 carro OU todos os players humanos morreram (só sobraram bots), encerra na hora!
+            // Se sobrou só 1 carro OU todos os players humanos morreram (só restaram Bots), encerra na hora!
             const fimPorUltimo = restantes.length <= 1;
             const fimSoBots = humanosVivos.length === 0;
 
@@ -2407,8 +2494,8 @@
                     }
                 }
                 mostrarTelaFim(campeao ? campeao.name : 'Bots');
-                publicarEstadoHost(true, true);
-                setTimeout(() => { if (state === 'gameover') publicarEstadoHost(true, true); }, 250);
+                publicarEstadoHost();
+                setTimeout(() => { if (state === 'gameover') publicarEstadoHost(); }, 250);
             }
         }
 
@@ -2440,9 +2527,11 @@
 
             if (IS_ONLINE && !IS_HOST) {
                 seletorModos.classList.add('oculto');
+                seletorMapas.classList.remove('oculto');
                 btnJogar.disabled = true;
                 btnJogar.textContent = '⏳ Aguardando Host...';
             } else {
+                seletorMapas.classList.remove('oculto');
                 seletorModos.classList.remove('oculto');
                 btnJogar.disabled = false;
                 btnJogar.textContent = IS_ONLINE ? '🔄 Nova Rodada Online' : '💥 Jogar Novamente';
@@ -2450,6 +2539,7 @@
 
             atualizarListaLobbyUi();
             atualizarUiBotsToggle();
+            atualizarUiModoEMapa();
 
             btnCopiarPlacar.style.display = myFinalScore > 0 ? 'inline-block' : 'none';
             btnCopiarPlacar.textContent = '🏆 Salvar no Rank';
@@ -2467,6 +2557,7 @@
                 ovBadge.textContent = `PAUSADO • ${modoCfg().tag}`;
                 ovTitulo.textContent = 'Pausa';
                 ovResumo.classList.remove('visivel');
+                seletorMapas.classList.add('oculto');
                 seletorModos.classList.add('oculto');
                 btnJogar.textContent = 'Continuar';
                 btnCopiarPlacar.style.display = 'none';
@@ -2474,6 +2565,7 @@
             } else {
                 state = 'playing';
                 btnPausa.textContent = '⏸ Pausar';
+                seletorMapas.classList.remove('oculto');
                 seletorModos.classList.remove('oculto');
                 overlayGame.classList.add('oculto');
             }
@@ -2607,15 +2699,27 @@
 
                 if (alvo) {
                     const dist = Math.hypot(alvo.x - bot.x, alvo.y - bot.y);
-                    const lead = Math.min(0.45, dist / 460);
+                    const lead = Math.min(0.42, dist / 460);
                     goalX = alvo.x + alvo.vx * lead;
                     goalY = alvo.y + alvo.vy * lead;
-                    if (dist < 220 && bot.turbo >= 45) wantTurbo = true;
+                    if (dist < 210 && bot.turbo >= 45) wantTurbo = true;
+                }
+            }
+
+            const aheadX = bot.x + Math.cos(bot.angle) * 58;
+            const aheadY = bot.y + Math.sin(bot.angle) * 58;
+            for (const o of currentObstacles) {
+                if (Math.hypot(aheadX - o.x, aheadY - o.y) < o.r + 24) {
+                    const angAway = Math.atan2(bot.y - o.y, bot.x - o.x) + 0.9;
+                    goalX = bot.x + Math.cos(angAway) * 140;
+                    goalY = bot.y + Math.sin(angAway) * 140;
+                    break;
                 }
             }
 
             if (Math.hypot(bot.x / ARENA_RX, bot.y / ARENA_RY) > 0.85) {
-                goalX = 0; goalY = 0;
+                goalX = mapaCfg().crownSpawn.x;
+                goalY = mapaCfg().crownSpawn.y;
             }
 
             const desired = Math.atan2(goalY - bot.y, goalX - bot.x);
@@ -2666,19 +2770,19 @@
                     if (IS_HOST) publicarLobbyHost();
                 }
                 if (state === 'lobby') {
-                    cam.x = Math.cos(animClock * 0.3) * 120;
-                    cam.y = Math.sin(animClock * 0.3) * 90;
+                    cam.x = Math.cos(animClock * 0.3) * 95;
+                    cam.y = Math.sin(animClock * 0.3) * 75;
                     return;
                 }
             }
 
             if (state === 'menu') {
-                cam.x = Math.cos(animClock * 0.3) * 120;
-                cam.y = Math.sin(animClock * 0.3) * 90;
+                cam.x = Math.cos(animClock * 0.3) * 95;
+                cam.y = Math.sin(animClock * 0.3) * 75;
                 return;
             }
 
-            // ===== MODO CLIENTE ONLINE =====
+            // ===== MODO CLIENTE ONLINE (WebSocket 20Hz + Anti-TP 80ms + Timers 5s) =====
             if (IS_ONLINE && !IS_HOST) {
                 lastSnapAge += dt;
 
@@ -2775,7 +2879,7 @@
                 if (state === 'playing') {
                     clientPosSyncTimer -= dt;
                     if (clientPosSyncTimer <= 0) {
-                        clientPosSyncTimer = p2pClientOpen ? 0.05 : 0.08;
+                        clientPosSyncTimer = 0.05;
                         publicarPosicaoCliente();
                     }
                 }
@@ -2799,7 +2903,7 @@
                         state = 'playing';
                         SFX.beep(true);
                     }
-                    publicarEstadoHost(true, true);
+                    publicarEstadoHost();
                 }
                 atualizarCamera(dt);
                 atualizarMusicaBassline(false);
@@ -2824,7 +2928,7 @@
                 }
             }
 
-            // 1) Movimento + Timers de 5s dos Power-ups
+            // 1) Movimento + Timers de 5s
             for (const c of cars) {
                 if (!c.alive) {
                     c.vx *= 0.9; c.vy *= 0.9;
@@ -3066,7 +3170,7 @@
                 clampCarToArena(cars[i], false);
             }
 
-            // 4) Pickups (Todos com Timer de 5s!) e Coroa
+            // 4) Pickups (Todos com Timer Fixo de 5s!) e Coroa
             for (let i = pickups.length - 1; i >= 0; i--) {
                 const pk = pickups[i];
                 pk.life -= dt;
@@ -3113,20 +3217,11 @@
             atualizarMusicaBassline(false);
 
             if (IS_ONLINE && IS_HOST) {
-                p2pSyncTimer -= dt;
-                if (p2pSyncTimer <= 0) {
-                    p2pSyncTimer = 0.05;
-                    if (p2pConns.size > 0) publicarEstadoHost(true, false);
+                wsSyncTimer -= dt;
+                if (wsSyncTimer <= 0) {
+                    wsSyncTimer = 0.05; // 20Hz cravado via WebSocket Cloudflare
+                    publicarEstadoHost();
                 }
-
-                if (temConvidadoNoMqtt()) {
-                    mqttSyncTimer -= dt;
-                    if (mqttSyncTimer <= 0) {
-                        mqttSyncTimer = 0.08;
-                        publicarEstadoHost(false, true);
-                    }
-                }
-
                 metaSyncTimer -= dt;
                 if (metaSyncTimer <= 0) {
                     metaSyncTimer = 3.0;
@@ -3196,7 +3291,7 @@
                 }
             }
 
-            // Aura vermelha de Fúria (Dano 2x por 5s)
+            // Aura vermelha de Fúria (5s)
             if (c.dmgTimer > 0) {
                 ctx.strokeStyle = 'rgba(255, 37, 87, 0.85)';
                 ctx.lineWidth = 2.2;
@@ -3270,7 +3365,7 @@
             const crownTag = crown.holderId === c.id ? '👑 ' : '';
             ctx.fillText(crownTag + c.name, c.x, c.y - 34);
 
-            // Mini contador de power-up ativo embaixo do carro!
+            // Mini contador de power-up ativo embaixo do carrinho
             let buffLabel = '';
             let buffColor = '#fde047';
             if (c.shield > 0) { buffLabel = `🛡️ ${c.shield.toFixed(1)}s`; buffColor = '#fde047'; }
@@ -3286,7 +3381,7 @@
             }
         }
 
-        // Barra superior/inferior de timers dos power-ups ativos do jogador (igual ao Tank Battle!)
+        // Barra de timers dos power-ups ativos do jogador (estilo Tank Battle)
         function drawActiveBuffsBar() {
             const me = getMyCar();
             if (!me || !me.alive || state !== 'playing') return;
@@ -3318,7 +3413,7 @@
         }
 
         function render() {
-            ctx.fillStyle = '#15121c';
+            ctx.fillStyle = mapaCfg().outerBg || '#15121c';
             ctx.fillRect(0, 0, W, H);
 
             let shx = 0, shy = 0;
@@ -3426,6 +3521,17 @@
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
                 ctx.lineWidth = 1.4;
                 ctx.stroke();
+
+                if (currentObstacles.length > 0) {
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+                    for (const o of currentObstacles) {
+                        const ox = rx + (o.x / ARENA_RX) * (rSize - 5);
+                        const oy = ry + (o.y / ARENA_RY) * (rSize * 0.8 - 4);
+                        ctx.beginPath();
+                        ctx.arc(ox, oy, Math.max(1.5, (o.r / ARENA_RX) * rSize), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
 
                 for (let i = 0; i < cars.length; i++) {
                     const c = cars[i];
@@ -3577,13 +3683,27 @@
             else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') keys.turbo = false;
         });
 
+        document.querySelectorAll('#mapasGrid .btn-mapa').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (IS_ONLINE && !IS_HOST) return;
+                if (!MAPAS_INFO[btn.dataset.mapa]) return;
+                cfg.mapa = btn.dataset.mapa;
+                mapaAtivo = cfg.mapa;
+                rebuildArenaCache(cfg.mapa);
+                salvarConfig();
+                atualizarUiModoEMapa();
+                if (IS_ONLINE && IS_HOST) publicarLobbyHost();
+            });
+        });
+
         document.querySelectorAll('#modosGrid .btn-modo').forEach((btn) => {
             btn.addEventListener('click', () => {
+                if (IS_ONLINE && !IS_HOST) return;
                 if (!MODOS_INFO[btn.dataset.modo]) return;
                 cfg.modo = btn.dataset.modo;
                 modoAtivo = cfg.modo;
                 salvarConfig();
-                atualizarUiModo();
+                atualizarUiModoEMapa();
                 if (IS_ONLINE && IS_HOST) publicarLobbyHost();
             });
         });
@@ -3599,6 +3719,7 @@
 
         async function copiarMeuPlacar(botaoAlvo) {
             const modoNome = MODOS_INFO[modoAtivo]?.nome || 'Clássico';
+            const mapaNome = (MAPAS_INFO[mapaAtivo]?.nome || 'Clássica').replace(/^[^\s]+\s*/, '');
             const recModo = recordes[modoAtivo] || 0;
             const tipoSala = !IS_ONLINE ? 'Solo' : (cars.some((c) => c.isBot) ? 'Online + Bots' : 'Online PvP');
             let copiou = false;
@@ -3612,7 +3733,7 @@
                     modoNome,
                     pontos: Math.floor(myFinalScore),
                     recorde: recModo,
-                    linhaExtra: `┃│🏆 » *Posição:* ${myFinalPos}º | *Abates:* ${myFinalKills} | *Arena:* ${tipoSala}`
+                    linhaExtra: `┃│🏆 » *Posição:* ${myFinalPos}º | *Abates:* ${myFinalKills} | *Mapa:* ${mapaNome} (${tipoSala})`
                 });
             }
 
@@ -3683,7 +3804,7 @@
         });
 
         document.getElementById('btnResetCfg').addEventListener('click', () => {
-            cfg = { ...CFG_PADRAO, tema: cfg.tema, modo: cfg.modo };
+            cfg = { ...CFG_PADRAO, tema: cfg.tema, modo: cfg.modo, mapa: cfg.mapa };
             aplicarConfig();
         });
         document.getElementById('btnSalvarCfg').addEventListener('click', () => {
@@ -3692,6 +3813,7 @@
         });
 
         // Boot inicial
+        rebuildArenaCache(mapaAtivo);
         aplicarConfig();
         if (IS_ONLINE) {
             conectarSalaOnline();
