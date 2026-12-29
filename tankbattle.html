@@ -133,7 +133,7 @@
             white-space: nowrap;
         }
         .tag-online.visivel { display: inline-block; }
-        .tag-online.mqtt { background: #38bdf8; color: #082f49; }
+        .tag-online.warn { background: #facc15; color: #422006; }
         .tag-online.offline { background: #ef4444; color: #fff; }
 
         .hud-inline {
@@ -620,7 +620,7 @@
                 <div class="emblema">🪖</div>
                 <span class="titulo">TANK BATTLE</span>
                 <span class="tag-modo" id="tagModo">CLÁSSICO</span>
-                <span class="tag-online" id="tagOnline">P2P</span>
+                <span class="tag-online" id="tagOnline">WS</span>
             </div>
 
             <div class="hud-inline">
@@ -678,7 +678,7 @@
                     </div>
 
                     <div class="lobby-box" id="lobbyBox">
-                        <div class="lobby-status" id="lobbyStatus">🌐 Conectando à sala online...</div>
+                        <div class="lobby-status" id="lobbyStatus">🌐 Conectando ao servidor WebSocket...</div>
                         <div class="lobby-lista" id="lobbyLista"></div>
                         <div class="lobby-nota" id="lobbyNota">Vagas restantes serão preenchidas por Bots!</div>
                     </div>
@@ -776,9 +776,10 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script>
+        // ===== Servidor WebSocket Cloudflare (Lucy's Multiplayer) =====
+        const WS_SERVER_URL = 'wss://lucys-multiplayer.rubenssousa158.workers.dev';
+
         const params = new URLSearchParams(window.location.search);
         const nomeJogador = (params.get('player') || 'Comandante').trim().slice(0, 16);
         const nomeBot = (params.get('bot') || "LUCY'S BOT").trim();
@@ -869,7 +870,6 @@
                 borderOut: '#ea580c', borderIn: '#fed7aa',
                 wallDark: '#7c2d12', wallMid: '#9a3412', wallEdge: '#fdba74',
                 walls: [
-                    // 4 Bunkers em L nos cantos + Cruz no centro
                     { x: 145, y: 125, w: 85, h: 20 },
                     { x: 210, y: 65,  w: 20, h: 60 },
                     { x: 610, y: 125, w: 85, h: 20 },
@@ -1220,28 +1220,22 @@
         let hudThrottle = 0;
         const hudCache = { hp: '', hpLow: false, vivos: '', kills: '', pts: '', ammo: -1, rel: '' };
 
-        // ===== Rede Híbrida: PeerJS P2P (20Hz) + MQTT Fallback (12.5Hz) =====
-        let mqttClient = null;
-        let mqttConnected = false;
-        let peer = null;
-        let p2pHostReady = false;
-        let hostConn = null;
-        let p2pClientOpen = false;
-        let p2pFallbackActive = false;
-        let p2pRetries = 0;
-        let p2pRetryTimer = null;
-        let p2pFallbackTimer = null;
-        const p2pConns = new Map();
+        // ===== Rede WebSocket Dedicada (Cloudflare Durable Objects • 20Hz) =====
+        let ws = null;
+        let wsConnected = false;
+        let wsPingMs = 0;
+        let wsPingSentAt = 0;
+        let wsReconnectTimer = null;
+        let wsPingTimer = null;
 
         let lobbyPeers = new Map();
-        let p2pSyncTimer = 0;
-        let mqttSyncTimer = 0;
+        let wsSyncTimer = 0;
         let clientPosSyncTimer = 0;
         let metaSyncTimer = 0;
         let helloTimer = 0;
 
-        const cleanSlug = (r) => String(r || '').replace(/[^a-zA-Z0-9_-]/g, '');
-        const getHostPeerId = () => `lucys-tank-${cleanSlug(ROOM_ID)}-host`;
+        const cleanSlug = (r) => String(r || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const getWsRoomName = () => `tk_${cleanSlug(ROOM_ID).slice(-28) || 'geral'}`;
 
         function getMyTank() {
             return tanks.find((t) => t.id === MY_PID) || tanks[0] || null;
@@ -1250,28 +1244,21 @@
         function temConexaoAtiva() {
             if (!IS_ONLINE) return true;
             if (navigator.onLine === false) return false;
-            return IS_HOST ? (p2pHostReady || mqttConnected) : (p2pClientOpen || mqttConnected);
+            return Boolean(ws && ws.readyState === WebSocket.OPEN && wsConnected);
         }
 
         function atualizarTagNet() {
             if (!IS_ONLINE) return;
             const online = temConexaoAtiva();
-            tagOnline.classList.remove('offline', 'mqtt');
+            tagOnline.classList.remove('offline', 'warn');
             if (!online) {
                 tagOnline.textContent = 'OFF';
                 tagOnline.classList.add('offline');
-            } else if (IS_HOST) {
-                if (p2pHostReady && (p2pConns.size > 0 || lobbyPeers.size <= 1)) {
-                    tagOnline.textContent = 'P2P';
-                } else {
-                    tagOnline.textContent = 'MQTT';
-                    tagOnline.classList.add('mqtt');
-                }
-            } else if (p2pClientOpen) {
-                tagOnline.textContent = 'P2P';
+            } else if (wsPingMs > 0) {
+                tagOnline.textContent = `WS ${wsPingMs}ms`;
+                if (wsPingMs > 120) tagOnline.classList.add('warn');
             } else {
-                tagOnline.textContent = 'MQTT';
-                tagOnline.classList.add('mqtt');
+                tagOnline.textContent = 'WS';
             }
         }
 
@@ -1282,8 +1269,7 @@
             lobbyLista.innerHTML = lista.map((p) => {
                 const ehHost = p.pid === 0;
                 const eu = p.pid === MY_PID ? ' (Você)' : '';
-                const via = IS_HOST && !ehHost && p2pConns.has(p.pid) ? ' ⚡' : '';
-                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🪖 '}${p.name.replace(/[<>&]/g, '')}${eu}${via}</span>`;
+                return `<span class="pill-player ${ehHost ? 'host' : ''}">${ehHost ? '👑 ' : '🪖 '}${p.name.replace(/[<>&]/g, '')}${eu}</span>`;
             }).join('');
 
             const botsCount = fillBots ? Math.max(0, TOTAL_TANKS - lista.length) : 0;
@@ -1294,13 +1280,14 @@
             atualizarUiBotsToggle();
             atualizarUiModoEMapa();
 
+            const pingTxt = wsPingMs > 0 ? ` • ${wsPingMs}ms` : '';
+
             if (state === 'lobby') {
                 if (IS_HOST) {
-                    const via = p2pHostReady ? 'P2P + MQTT' : (mqttConnected ? 'MQTT' : 'Conectando...');
                     const todos = lista.length >= EXPECTED_HUMANS && EXPECTED_HUMANS > 1;
                     lobbyStatus.textContent = temConexaoAtiva()
-                        ? (todos ? `🔥 Todos conectados (${lista.length}P • ${via})! Clique em Iniciar!` : `🟢 Sala Pronta (${lista.length}P • ${via})`)
-                        : '🟡 Conectando ao servidor online...';
+                        ? (todos ? `🔥 Todos conectados (${lista.length}P • WS${pingTxt})! Clique em Iniciar!` : `🟢 Sala Pronta (${lista.length}P • WS${pingTxt})`)
+                        : '🟡 Conectando ao servidor WebSocket...';
                     if (!fillBots && lista.length < 2) {
                         btnJogar.disabled = true;
                         btnJogar.textContent = '⏳ Aguardando +1 jogador...';
@@ -1311,10 +1298,9 @@
                             : `👥 Iniciar PvP (${lista.length}P)`;
                     }
                 } else {
-                    const modoRede = p2pClientOpen
-                        ? '⚡ P2P Direto (Ping Baixo)'
-                        : (p2pFallbackActive ? '🔵 MQTT (Fallback 4G)' : '🟡 Fechando P2P...');
-                    lobbyStatus.textContent = temConexaoAtiva() ? `🟢 ${modoRede}` : '🟡 Conectando...';
+                    lobbyStatus.textContent = temConexaoAtiva()
+                        ? `🟢 Conectado via WebSocket${pingTxt}`
+                        : '🟡 Reconectando ao servidor...';
                     btnJogar.disabled = true;
                     btnJogar.textContent = '⏳ Aguardando Host iniciar...';
                 }
@@ -1331,17 +1317,31 @@
             }
         }
 
+        function fecharWebSocket() {
+            clearTimeout(wsReconnectTimer);
+            clearInterval(wsPingTimer);
+            wsReconnectTimer = null;
+            wsPingTimer = null;
+            wsConnected = false;
+            wsPingMs = 0;
+            if (ws) {
+                try {
+                    ws.onopen = null;
+                    ws.onmessage = null;
+                    ws.onclose = null;
+                    ws.onerror = null;
+                    ws.close();
+                } catch {}
+                ws = null;
+            }
+        }
+
         function ativarFallbackSolo() {
             IS_ONLINE = false;
             IS_HOST = true;
             ROOM_ID = '';
             fillBots = true;
-            clearTimeout(p2pRetryTimer);
-            clearTimeout(p2pFallbackTimer);
-            try { mqttClient?.end(true); } catch {}
-            try { peer?.destroy(); } catch {}
-            mqttClient = null; peer = null; hostConn = null;
-            p2pConns.clear(); p2pClientOpen = false;
+            fecharWebSocket();
             tagOnline.classList.remove('visivel');
             lobbyBox.classList.remove('visivel');
             botsToggleWrap.classList.remove('visivel');
@@ -1356,20 +1356,21 @@
             atualizarUiModoEMapa();
         }
 
-        function enviarP2P(conn, tipo, dados) {
-            if (!conn || !conn.open) return false;
-            try { conn.send({ _t: tipo, d: dados }); return true; } catch { return false; }
+        function wsSend(tipo, dados) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+            try {
+                ws.send(JSON.stringify({ type: 'event', name: tipo, payload: dados }));
+                return true;
+            } catch {
+                return false;
+            }
         }
 
-        function processarMensagemRede(tipo, msg, fromConn = null) {
+        function processarMensagemRede(tipo, msg) {
             if (!msg || typeof msg !== 'object') return;
 
             if (tipo === 'hello' && IS_HOST) {
                 if (msg.pid === MY_PID) return;
-                if (fromConn && typeof msg.pid === 'number') {
-                    fromConn._pid = msg.pid;
-                    p2pConns.set(msg.pid, fromConn);
-                }
                 lobbyPeers.set(msg.pid, {
                     pid: msg.pid,
                     name: String(msg.name || `Tanque ${msg.pid + 1}`).slice(0, 16),
@@ -1381,7 +1382,6 @@
                 if (state === 'playing' || state === 'countdown') {
                     publicarMetaHost();
                 }
-                // SEM auto-start! Apenas o Host decide quando clicar em Iniciar!
             } else if (tipo === 'lobby' && !IS_HOST) {
                 if (Array.isArray(msg.peers)) {
                     lobbyPeers.clear();
@@ -1397,16 +1397,9 @@
                     mapaAtivo = msg.mapa;
                     rebuildMapCache(msg.mapa);
                 }
-                if (msg.p2p && !p2pClientOpen && !p2pFallbackActive && peer && peer.open && !hostConn) {
-                    tentarConectarP2PNoHost();
-                }
                 atualizarListaLobbyUi();
             } else if (tipo === 'p' && IS_HOST) {
                 if (typeof msg.pid === 'number' && msg.pid !== MY_PID) {
-                    if (fromConn && !p2pConns.has(msg.pid)) {
-                        fromConn._pid = msg.pid;
-                        p2pConns.set(msg.pid, fromConn);
-                    }
                     const x = Math.max(TANK_R + 10, Math.min(AW - TANK_R - 10, Number(msg.x) || 0));
                     const y = Math.max(TANK_R + 10, Math.min(AH - TANK_R - 10, Number(msg.y) || 0));
                     remoteStates[msg.pid] = {
@@ -1427,107 +1420,104 @@
             }
         }
 
-        function iniciarPeerJS() {
-            if (!IS_ONLINE || typeof window.Peer === 'undefined') {
-                p2pFallbackActive = true;
-                atualizarListaLobbyUi();
-                return;
-            }
-            const peerId = IS_HOST
-                ? getHostPeerId()
-                : `lucys-tank-${cleanSlug(ROOM_ID)}-c${MY_PID}-${Math.random().toString(16).slice(2, 6)}`;
-            try {
-                peer = new window.Peer(peerId, {
-                    debug: 0,
-                    config: {
-                        iceServers: [
-                            { urls: 'stun:stun.l.google.com:19302' },
-                            { urls: 'stun:stun1.l.google.com:19302' }
-                        ]
-                    }
-                });
-            } catch {
-                p2pFallbackActive = true;
-                atualizarListaLobbyUi();
-                return;
-            }
+        function abrirConexaoWebSocket() {
+            if (!IS_ONLINE) return;
+            fecharWebSocket();
 
-            if (IS_HOST) {
-                peer.on('open', () => {
-                    p2pHostReady = true;
-                    atualizarListaLobbyUi();
+            const url = `${WS_SERVER_URL}/?room=${encodeURIComponent(getWsRoomName())}`;
+            let sock;
+            try {
+                sock = new WebSocket(url);
+            } catch {
+                agendarReconexaoWs();
+                return;
+            }
+            ws = sock;
+
+            sock.onopen = () => {
+                if (ws !== sock) return;
+                wsConnected = true;
+
+                // Registra presença no Worker da Cloudflare
+                try {
+                    sock.send(JSON.stringify({
+                        type: 'join',
+                        name: nomeJogador,
+                        extra: { pid: MY_PID, skin: cfg.skin, isGameHost: IS_HOST }
+                    }));
+                } catch {}
+
+                // Mede o ping usando o auto-response "ping" -> "pong" do Worker
+                wsPingSentAt = performance.now();
+                try { sock.send('ping'); } catch {}
+                clearInterval(wsPingTimer);
+                wsPingTimer = setInterval(() => {
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        wsPingSentAt = performance.now();
+                        try { ws.send('ping'); } catch {}
+                    }
+                }, 2500);
+
+                enviarHelloOnline();
+                if (IS_HOST) {
                     publicarLobbyHost();
-                });
-                peer.on('connection', (conn) => {
-                    conn.on('data', (pkt) => { if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn); });
-                    const limpar = () => {
-                        if (typeof conn._pid === 'number' && p2pConns.get(conn._pid) === conn) {
-                            p2pConns.delete(conn._pid);
-                            atualizarListaLobbyUi();
-                        }
-                    };
-                    conn.on('close', limpar);
-                    conn.on('error', limpar);
-                });
-                peer.on('error', () => { p2pHostReady = false; atualizarListaLobbyUi(); });
-            } else {
-                peer.on('open', () => tentarConectarP2PNoHost());
-                peer.on('error', (err) => {
-                    if (err && err.type === 'peer-unavailable' && p2pRetries < 3 && !p2pClientOpen) {
-                        p2pRetries++;
-                        hostConn = null;
-                        clearTimeout(p2pRetryTimer);
-                        p2pRetryTimer = setTimeout(tentarConectarP2PNoHost, 1200);
-                    } else if (!p2pClientOpen) {
-                        ativarModoFallbackMqttCliente();
+                    if (state === 'playing' || state === 'countdown') {
+                        publicarMetaHost();
+                        publicarEstadoHost();
                     }
-                });
-            }
+                }
+                atualizarListaLobbyUi();
+            };
+
+            sock.onmessage = (e) => {
+                if (e.data === 'pong') {
+                    if (wsPingSentAt > 0) {
+                        wsPingMs = Math.max(1, Math.round(performance.now() - wsPingSentAt));
+                        wsPingSentAt = 0;
+                        atualizarTagNet();
+                        if (state === 'lobby') atualizarListaLobbyUi();
+                    }
+                    return;
+                }
+
+                let pkt;
+                try { pkt = JSON.parse(e.data); } catch { return; }
+
+                if (pkt.type === 'event' && pkt.name) {
+                    processarMensagemRede(pkt.name, pkt.payload);
+                } else if (pkt.type === 'player_joined') {
+                    if (IS_HOST) {
+                        publicarLobbyHost();
+                        if (state === 'playing' || state === 'countdown') publicarMetaHost();
+                    } else {
+                        enviarHelloOnline();
+                    }
+                }
+            };
+
+            const aoCair = () => {
+                if (ws !== sock) return;
+                wsConnected = false;
+                clearInterval(wsPingTimer);
+                wsPingTimer = null;
+                atualizarListaLobbyUi();
+                agendarReconexaoWs();
+            };
+
+            sock.onclose = aoCair;
+            sock.onerror = () => {
+                try { sock.close(); } catch {}
+            };
         }
 
-        function tentarConectarP2PNoHost() {
-            if (!peer || !peer.open || p2pClientOpen || IS_HOST) return;
-            try {
-                if (hostConn) { try { hostConn.close(); } catch {} }
-                const conn = peer.connect(getHostPeerId(), { reliable: false, serialization: 'json' });
-                hostConn = conn;
-
-                clearTimeout(p2pFallbackTimer);
-                p2pFallbackTimer = setTimeout(() => {
-                    if (!p2pClientOpen) ativarModoFallbackMqttCliente();
-                }, 3500);
-
-                conn.on('open', () => {
-                    clearTimeout(p2pFallbackTimer);
-                    p2pClientOpen = true;
-                    p2pFallbackActive = false;
-                    if (mqttClient && mqttConnected) {
-                        try { mqttClient.unsubscribe(`lucys/tank/${ROOM_ID}/st`); } catch {}
-                    }
-                    enviarHelloOnline();
-                    atualizarListaLobbyUi();
-                });
-                conn.on('data', (pkt) => { if (pkt && pkt._t) processarMensagemRede(pkt._t, pkt.d, conn); });
-                const aoCair = () => {
-                    if (hostConn === conn) hostConn = null;
-                    if (p2pClientOpen) { p2pClientOpen = false; ativarModoFallbackMqttCliente(); }
-                };
-                conn.on('close', aoCair);
-                conn.on('error', aoCair);
-            } catch {
-                ativarModoFallbackMqttCliente();
-            }
-        }
-
-        function ativarModoFallbackMqttCliente() {
-            p2pFallbackActive = true;
-            p2pClientOpen = false;
-            if (mqttClient && mqttConnected) {
-                const base = `lucys/tank/${ROOM_ID}`;
-                mqttClient.subscribe([`${base}/lobby`, `${base}/meta`, `${base}/st`]);
-            }
-            enviarHelloOnline();
-            atualizarListaLobbyUi();
+        function agendarReconexaoWs() {
+            if (!IS_ONLINE) return;
+            clearTimeout(wsReconnectTimer);
+            wsReconnectTimer = setTimeout(() => {
+                if (IS_ONLINE && (!ws || ws.readyState !== WebSocket.OPEN)) {
+                    abrirConexaoWebSocket();
+                }
+            }, 1500);
         }
 
         function conectarSalaOnline() {
@@ -1542,71 +1532,34 @@
 
             lobbyPeers.set(MY_PID, { pid: MY_PID, name: nomeJogador, skin: cfg.skin, lastSeen: Date.now() });
             atualizarListaLobbyUi();
-
-            iniciarPeerJS();
-
-            if (typeof window.mqtt === 'undefined') return;
-            const cid = `lucy_tank_${ROOM_ID}_${MY_PID}_${Math.random().toString(16).slice(2, 6)}`;
-            const topicBase = `lucys/tank/${ROOM_ID}`;
-
-            try {
-                mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-                    clientId: cid, clean: true, keepalive: 25, connectTimeout: 7000, reconnectPeriod: 2000
-                });
-            } catch { return; }
-
-            const off = () => { mqttConnected = false; atualizarListaLobbyUi(); };
-            mqttClient.on('connect', () => {
-                mqttConnected = true;
-                if (IS_HOST) {
-                    mqttClient.subscribe([`${topicBase}/hello`, `${topicBase}/p`]);
-                } else {
-                    const subs = [`${topicBase}/lobby`, `${topicBase}/meta`];
-                    if (!p2pClientOpen) subs.push(`${topicBase}/st`);
-                    mqttClient.subscribe(subs);
-                }
-                enviarHelloOnline();
-                atualizarListaLobbyUi();
-            });
-            mqttClient.on('offline', off);
-            mqttClient.on('close', off);
-            mqttClient.on('error', off);
-            mqttClient.on('message', (topic, payload) => {
-                const raw = typeof payload === 'string' ? payload : new TextDecoder().decode(payload);
-                let msg;
-                try { msg = JSON.parse(raw); } catch { return; }
-                const tipo = topic.slice(topic.lastIndexOf('/') + 1);
-                if (tipo === 'st' && !IS_HOST && p2pClientOpen) return;
-                processarMensagemRede(tipo, msg, null);
-            });
+            abrirConexaoWebSocket();
         }
+
+        window.addEventListener('online', () => {
+            if (IS_ONLINE && !temConexaoAtiva()) abrirConexaoWebSocket();
+        });
+        window.addEventListener('offline', () => atualizarListaLobbyUi());
 
         function enviarHelloOnline() {
             if (!IS_ONLINE) return;
-            const payload = { pid: MY_PID, name: nomeJogador, skin: cfg.skin };
-            if (!IS_HOST && p2pClientOpen) enviarP2P(hostConn, 'hello', payload);
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/tank/${ROOM_ID}/hello`, JSON.stringify(payload), { qos: 0 });
-            }
+            wsSend('hello', { pid: MY_PID, name: nomeJogador, skin: cfg.skin });
         }
 
         function publicarLobbyHost() {
             if (!IS_ONLINE || !IS_HOST) return;
-            const payload = {
-                modo: cfg.modo, mapa: cfg.mapa, bots: fillBots ? 1 : 0, p2p: p2pHostReady ? 1 : 0,
+            wsSend('lobby', {
+                modo: cfg.modo,
+                mapa: cfg.mapa,
+                bots: fillBots ? 1 : 0,
                 peers: Array.from(lobbyPeers.values())
-            };
-            for (const conn of p2pConns.values()) enviarP2P(conn, 'lobby', payload);
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/tank/${ROOM_ID}/lobby`, JSON.stringify(payload), { qos: 0 });
-            }
+            });
         }
 
         function publicarPosicaoCliente() {
             if (!IS_ONLINE || IS_HOST || state !== 'playing') return;
             const me = getMyTank();
             if (!me || !me.alive) return;
-            const payload = {
+            wsSend('p', {
                 pid: MY_PID,
                 x: Math.round(me.x),
                 y: Math.round(me.y),
@@ -1615,37 +1568,22 @@
                 vy: Math.round(me.vy),
                 fs: myFireSeq,
                 fa: +(myFireAngle.toFixed(2))
-            };
-            if (p2pClientOpen && enviarP2P(hostConn, 'p', payload)) return;
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/tank/${ROOM_ID}/p`, JSON.stringify(payload), { qos: 0 });
-            }
+            });
         }
 
         function publicarMetaHost() {
             if (!IS_ONLINE || !IS_HOST) return;
-            const payload = {
+            wsSend('meta', {
                 v: matchVersion,
                 md: modoAtivo,
                 mp: mapaAtivo,
                 t: tanks.map((t) => [t.id, t.name, t.skin, t.isBot ? 1 : 0, t.maxHp])
-            };
-            for (const conn of p2pConns.values()) enviarP2P(conn, 'meta', payload);
-            if (mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/tank/${ROOM_ID}/meta`, JSON.stringify(payload), { qos: 0 });
-            }
+            });
         }
 
-        function temConvidadoNoMqtt() {
-            for (const pid of lobbyPeers.keys()) {
-                if (pid !== MY_PID && !p2pConns.has(pid)) return true;
-            }
-            return false;
-        }
-
-        function publicarEstadoHost(p2pFlag = true, mqttFlag = true) {
+        function publicarEstadoHost() {
             if (!IS_ONLINE || !IS_HOST) return;
-            const snap = {
+            wsSend('st', {
                 v: matchVersion,
                 st: state,
                 cd: countdownVal,
@@ -1673,13 +1611,7 @@
                 pk: pickups.map((p) => [Math.round(p.x), Math.round(p.y), p.type]),
                 kf: killFeed.slice(0, 3).map((k) => k.text),
                 wn: state === 'gameover' ? (tanks.find((t) => t.place === 1)?.name || '') : ''
-            };
-            if (p2pFlag) {
-                for (const conn of p2pConns.values()) enviarP2P(conn, 'st', snap);
-            }
-            if (mqttFlag && mqttClient && mqttConnected) {
-                mqttClient.publish(`lucys/tank/${ROOM_ID}/st`, JSON.stringify(snap), { qos: 0 });
-            }
+            });
         }
 
         function aplicarMetaDoHost(msg) {
@@ -1955,7 +1887,7 @@
             atualizarHud(true);
             SFX.beep(false);
             publicarMetaHost();
-            publicarEstadoHost(true, true);
+            publicarEstadoHost();
         }
 
         // ===== Colisão Tanque vs Paredes =====
@@ -2061,7 +1993,8 @@
                 me.ammo = Math.max(0, me.ammo - 1);
                 SFX.shoot(me.dmgTimer > 0);
                 navigator.vibrate?.(10);
-                clientPosSyncTimer = 0;
+                publicarPosicaoCliente();
+                clientPosSyncTimer = 0.05;
                 atualizarHud(true);
             }
         }
@@ -2119,8 +2052,8 @@
                     }
                 }
                 mostrarTelaFim(campeao ? campeao.name : '');
-                publicarEstadoHost(true, true);
-                setTimeout(() => { if (state === 'gameover') publicarEstadoHost(true, true); }, 250);
+                publicarEstadoHost();
+                setTimeout(() => { if (state === 'gameover') publicarEstadoHost(); }, 250);
             }
         }
 
@@ -2345,7 +2278,6 @@
 
                 for (const t of tanks) {
                     if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - 24 * dt);
-                    // Decrementa suavemente timers visuais entre snapshots
                     if (t.shieldTimer > 0) t.shieldTimer = Math.max(0, t.shieldTimer - dt);
                     if (t.dmgTimer > 0) t.dmgTimer = Math.max(0, t.dmgTimer - dt);
                     if (t.spdTimer > 0) t.spdTimer = Math.max(0, t.spdTimer - dt);
@@ -2407,7 +2339,7 @@
                 if (state === 'playing') {
                     clientPosSyncTimer -= dt;
                     if (clientPosSyncTimer <= 0) {
-                        clientPosSyncTimer = p2pClientOpen ? 0.05 : 0.08;
+                        clientPosSyncTimer = 0.05; // 20Hz via WebSocket
                         publicarPosicaoCliente();
                     }
                 }
@@ -2429,7 +2361,7 @@
                         state = 'playing';
                         SFX.beep(true);
                     }
-                    publicarEstadoHost(true, true);
+                    publicarEstadoHost();
                 }
                 return;
             }
@@ -2589,7 +2521,6 @@
                             remover = true;
                             spawnParticles(b.x, b.y, '#fde047', 7, 130);
 
-                            // Escudo agora funciona por tempo (5s) em vez de durar infinito!
                             if (alvo.shieldTimer > 0) {
                                 if (alvo.id === MY_PID || b.ownerId === MY_PID) {
                                     SFX.bounce();
@@ -2661,17 +2592,10 @@
             if (hudThrottle <= 0) { hudThrottle = 0.08; atualizarHud(); }
 
             if (IS_ONLINE && IS_HOST) {
-                p2pSyncTimer -= dt;
-                if (p2pSyncTimer <= 0) {
-                    p2pSyncTimer = 0.05;
-                    if (p2pConns.size > 0) publicarEstadoHost(true, false);
-                }
-                if (temConvidadoNoMqtt()) {
-                    mqttSyncTimer -= dt;
-                    if (mqttSyncTimer <= 0) {
-                        mqttSyncTimer = 0.08;
-                        publicarEstadoHost(false, true);
-                    }
+                wsSyncTimer -= dt;
+                if (wsSyncTimer <= 0) {
+                    wsSyncTimer = 0.05; // 20Hz cravado via WebSocket
+                    publicarEstadoHost();
                 }
                 metaSyncTimer -= dt;
                 if (metaSyncTimer <= 0) {
@@ -2700,7 +2624,6 @@
                 return;
             }
 
-            // Escudo por 5s (pisca rápido nos últimos 1.5s avisando que está acabando!)
             if (t.shieldTimer > 0) {
                 const piscando = t.shieldTimer < 1.5 && Math.floor(animClock * 16) % 2 === 0;
                 if (!piscando) {
@@ -2755,7 +2678,6 @@
 
             ctx.restore();
 
-            // Barra de Vida (9 acertos) + Nick
             const hpPct = Math.max(0, Math.min(1, t.hp / (t.maxHp || BASE_HP)));
             const bw = 34;
             ctx.fillStyle = 'rgba(9, 7, 15, 0.85)';
@@ -2769,7 +2691,6 @@
             ctx.fillStyle = t.id === MY_PID ? '#fde047' : (t.isBot ? '#cbd5e1' : '#67e8f9');
             ctx.fillText(`${t.name} (${t.hp})`, t.x, t.y - 33);
 
-            // Timer de 5s de recarga abaixo do tanque
             if (t.reloadTimer > 0) {
                 const relMax = modoCfg().reload * (t.fastRelTimer > 0 ? 0.5 : 1);
                 const pct = Math.max(0, Math.min(1, 1 - t.reloadTimer / relMax));
