@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Dados • Royale Casino</title>
+    <style>
+        :root {
+            --bg-1: #061310;
+            --bg-2: #0c2920;
+            --gold: #f5b942;
+            --gold-bright: #fef08a;
+            --ruby: #ff2557;
+            --emerald: #10b981;
+            --panel: rgba(8, 22, 18, 0.92);
+            --ink: #f8fafc;
+            --muted: #94b8ad;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.28), transparent 55%),
+                radial-gradient(circle at 50% 100%, rgba(245, 185, 66, 0.16), transparent 55%),
+                linear-gradient(180deg, var(--bg-2), var(--bg-1));
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 440px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+            gap: 8px;
+        }
+
+        /* Topo */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .emblem {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #059669, #064e3b);
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 14px rgba(245, 185, 66, 0.3);
+        }
+
+        .brand h1 {
+            font-size: 0.92rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            background: linear-gradient(180deg, #fff6c2, #f5b942);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            line-height: 1.05;
+        }
+
+        .brand-sub {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.66rem;
+            color: var(--muted);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .dot-status {
+            width: 7px; height: 7px; border-radius: 50%; background: #facc15; display: inline-block;
+        }
+        .dot-status.on { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+        .dot-status.off { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+        .icon-btn {
+            width: 34px; height: 34px; border-radius: 10px;
+            border: 1px solid rgba(245, 185, 66, 0.4);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--gold-bright);
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+
+        /* Histórico de Rolagens */
+        .hist-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            overflow-x: auto;
+            min-height: 26px;
+            padding: 2px 0;
+        }
+        .hist-label {
+            font-size: 0.6rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .hist-pill {
+            font-size: 0.66rem;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            flex-shrink: 0;
+        }
+        .hist-pill.win { background: rgba(16, 185, 129, 0.25); border-color: #34d399; color: #a7f3d0; }
+        .hist-pill.loss { background: rgba(239, 68, 68, 0.2); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+        /* Mesa Verde de Dados */
+        .table-stage {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dice-felt {
+            background: radial-gradient(circle at 50% 45%, #115e46, #072d22);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 16px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow:
+                0 0 0 3px rgba(6, 78, 59, 0.7),
+                0 10px 26px rgba(0, 0, 0, 0.55),
+                inset 0 0 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .dice-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .die {
+            width: 82px;
+            height: 82px;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #ffffff, #e2e8f0);
+            border: 2px solid #cbd5e1;
+            box-shadow:
+                0 8px 18px rgba(0, 0, 0, 0.5),
+                inset 0 3px 6px rgba(255, 255, 255, 0.9),
+                inset 0 -4px 6px rgba(148, 163, 184, 0.55);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 11px;
+            gap: 4px;
+            transition: transform 0.16s ease;
+        }
+
+        .die.rolling {
+            animation: shakeDice 0.16s linear infinite;
+        }
+
+        .die.win-glow {
+            box-shadow: 0 0 24px rgba(253, 224, 71, 0.9), 0 8px 18px rgba(0, 0, 0, 0.45);
+            border-color: #fde047;
+        }
+
+        .pip {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #1e293b;
+            margin: auto;
+            opacity: 0;
+            box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.5);
+        }
+        .pip.on { opacity: 1; }
+        .die.red-center .pip.center-pip.on { background: #dc2626; }
+
+        @keyframes shakeDice {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1.04); }
+            25% { transform: translate(-5px, -4px) rotate(-14deg) scale(1.06); }
+            50% { transform: translate(5px, 3px) rotate(12deg) scale(1.03); }
+            75% { transform: translate(-4px, 4px) rotate(-10deg) scale(1.06); }
+            100% { transform: translate(0, 0) rotate(0deg) scale(1.04); }
+        }
+
+        .sum-badge {
+            background: rgba(6, 19, 16, 0.8);
+            border: 1.5px solid rgba(245, 185, 66, 0.55);
+            border-radius: 999px;
+            padding: 4px 16px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: var(--gold-bright);
+            letter-spacing: 0.4px;
+        }
+
+        /* 6 Opções de Aposta */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .opt-card {
+            background: rgba(9, 27, 22, 0.92);
+            border: 1.5px solid rgba(245, 185, 66, 0.28);
+            border-radius: 12px;
+            padding: 8px 4px;
+            text-align: center;
+            color: var(--ink);
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .opt-card:active { transform: scale(0.95); }
+        .opt-card .opt-title { display: block; font-size: 0.7rem; font-weight: 900; }
+        .opt-card .opt-sub { display: block; font-size: 0.56rem; color: var(--muted); margin-top: 1px; }
+        .opt-card .opt-mult {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            background: rgba(245, 185, 66, 0.16);
+            color: var(--gold-bright);
+        }
+
+        .opt-card.selecionado {
+            border-color: #fde047;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.35), rgba(6, 78, 59, 0.75));
+            box-shadow: 0 0 14px rgba(253, 224, 71, 0.35);
+        }
+        .opt-card.selecionado .opt-mult {
+            background: #fde047;
+            color: #14281f;
+        }
+
+        /* Faixa de Resultado */
+        .msg-strip {
+            min-height: 36px;
+            background: var(--panel);
+            border: 1.5px solid rgba(245, 185, 66, 0.38);
+            border-radius: 12px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--muted);
+        }
+        .msg-strip.won { border-color: #4ade80; color: #bbf7d0; background: rgba(16, 185, 129, 0.22); }
+        .msg-strip.loss { border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+
+        /* Carteira */
+        .wallet-bar {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .stat-box {
+            background: var(--panel);
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            border-radius: 12px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        .stat-box span {
+            display: block; font-size: 0.55rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
+        }
+        .stat-box strong {
+            display: block; margin-top: 2px; font-size: 0.86rem;
+            font-weight: 900; font-variant-numeric: tabular-nums; color: var(--gold-bright);
+        }
+        .stat-box.ret strong { color: #86efac; }
+
+        /* Dock de Aposta (- | ROLAR | +) */
+        .controls-dock {
+            background: linear-gradient(180deg, rgba(10, 34, 26, 0.96), rgba(5, 17, 13, 0.98));
+            border: 1.5px solid rgba(245, 185, 66, 0.45);
+            border-radius: 18px;
+            padding: 10px 14px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .bet-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            background: linear-gradient(180deg, #0d4b37, #06251b);
+            color: var(--gold-bright);
+            font-size: 1.7rem;
+            font-weight: 900;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .bet-btn:active { transform: scale(0.9); }
+        .bet-btn:disabled { opacity: 0.4; }
+
+        .roll-btn {
+            flex: 1;
+            height: 60px;
+            border-radius: 999px;
+            border: 3px solid #fef08a;
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+        }
+        .roll-btn:active { transform: scale(0.96); }
+        .roll-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="topbar">
+            <div class="brand">
+                <div class="emblem">🎲</div>
+                <div>
+                    <h1>Lucy's Dados</h1>
+                    <div class="brand-sub">
+                        <span class="dot-status" id="dotStatus"></span>
+                        <span id="txtPlayer">Conectando...</span>
+                    </div>
+                </div>
+            </div>
+            <button class="icon-btn" id="btnSom" title="Som">🔊</button>
+        </div>
+
+        <div class="hist-bar" id="histBar">
+            <span class="hist-label">Histórico:</span>
+            <span class="hist-pill" id="histVazio">Nenhuma jogada</span>
+        </div>
+
+        <div class="table-stage">
+            <div class="dice-felt">
+                <div class="dice-row">
+                    <div class="die red-center" id="die1"></div>
+                    <div class="die red-center" id="die2"></div>
+                </div>
+                <div class="sum-badge" id="sumBadge">SOMA: --</div>
+            </div>
+
+            <div class="options-grid" id="optionsGrid">
+                <button class="opt-card selecionado" data-opt="baixo" data-mult="2.2">
+                    <span class="opt-title">⬇️ Abaixo 7</span>
+                    <span class="opt-sub">Soma 2 a 6</span>
+                    <span class="opt-mult">2.2x</span>
+                </button>
+                <button class="opt-card" data-opt="sete" data-mult="5.5">
+                    <span class="opt-title">🎯 Exato 7</span>
+                    <span class="opt-sub">Na mosca</span>
+                    <span class="opt-mult">5.5x</span>
+                </button>
+                <button class="opt-card" data-opt="alto" data-mult="2.2">
+                    <span class="opt-title">⬆️ Acima 7</span>
+                    <span class="opt-sub">Soma 8 a 12</span>
+                    <span class="opt-mult">2.2x</span>
+                </button>
+                <button class="opt-card" data-opt="par" data-mult="1.9">
+                    <span class="opt-title">🔵 Par</span>
+                    <span class="opt-sub">2,4,6,8,10,12</span>
+                    <span class="opt-mult">1.9x</span>
+                </button>
+                <button class="opt-card" data-opt="dupla" data-mult="5.5">
+                    <span class="opt-title">👯 Dupla</span>
+                    <span class="opt-sub">Dados iguais</span>
+                    <span class="opt-mult">5.5x</span>
+                </button>
+                <button class="opt-card" data-opt="impar" data-mult="1.9">
+                    <span class="opt-title">🔴 Ímpar</span>
+                    <span class="opt-sub">3,5,7,9,11</span>
+                    <span class="opt-mult">1.9x</span>
+                </button>
+            </div>
+
+            <div class="msg-strip" id="msgStrip">
+                Conectando à sua carteira de Moedas Douradas...
+            </div>
+        </div>
+
+        <div class="wallet-bar">
+            <div class="stat-box">
+                <span>🪙 Seu Saldo</span>
+                <strong id="valSaldo">---</strong>
+            </div>
+            <div class="stat-box">
+                <span>💵 Aposta</span>
+                <strong id="valAposta">10</strong>
+            </div>
+            <div class="stat-box ret">
+                <span>💰 Possível Prêmio</span>
+                <strong id="valRetorno">22</strong>
+            </div>
+        </div>
+
+        <div class="controls-dock">
+            <button class="bet-btn" id="btnMenos" aria-label="Diminuir aposta">−</button>
+            <button class="roll-btn" id="btnRolar">
+                <span>🎲</span>
+                <span id="rollTxt">ROLAR DADOS</span>
+            </button>
+            <button class="bet-btn" id="btnMais" aria-label="Aumentar aposta">+</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const TOKEN = (params.get('tk') || '').trim();
+        const SEGREDO = (params.get('sk') || '').trim();
+        const PLAYER_NAME = (params.get('player') || 'Jogador').trim().slice(0, 18);
+        const WS_BASE = (params.get('ws') || 'wss://lucys-multiplayer.rubenssousa158.workers.dev').replace(/\/+$/, '');
+        const WS_URL = `${WS_BASE}/?room=lucys_cassino_hub`;
+
+        // Mapa de pintas do dado 3x3 (índices 0..8)
+        const PIP_MAP = {
+            1: [4],
+            2: [0, 8],
+            3: [0, 4, 8],
+            4: [0, 2, 6, 8],
+            5: [0, 2, 4, 6, 8],
+            6: [0, 2, 3, 5, 6, 8]
+        };
+
+        let valoresAposta = [10, 20, 50, 100, 200, 500, 1000, 2500, 5000, 10000];
+        let idxAposta = 0;
+        let opcaoAtual = 'baixo';
+        let multAtual = 2.2;
+        let saldoAtual = 0;
+        let carregouSaldo = false;
+        let rolando = false;
+        let somAtivo = true;
+
+        let ws = null;
+        let wsConectado = false;
+        let pingTimer = null;
+        let reconnectTimer = null;
+        let reqSeq = 0;
+        const pendentes = new Map();
+
+        const dotStatus = document.getElementById('dotStatus');
+        const txtPlayer = document.getElementById('txtPlayer');
+        const histBar = document.getElementById('histBar');
+        const die1 = document.getElementById('die1');
+        const die2 = document.getElementById('die2');
+        const sumBadge = document.getElementById('sumBadge');
+        const msgStrip = document.getElementById('msgStrip');
+        const valSaldo = document.getElementById('valSaldo');
+        const valAposta = document.getElementById('valAposta');
+        const valRetorno = document.getElementById('valRetorno');
+        const btnMenos = document.getElementById('btnMenos');
+        const btnMais = document.getElementById('btnMais');
+        const btnRolar = document.getElementById('btnRolar');
+        const rollTxt = document.getElementById('rollTxt');
+        const btnSom = document.getElementById('btnSom');
+
+        const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
+        const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        // Monta as 9 pintas de cada dado
+        [die1, die2].forEach((el) => {
+            for (let i = 0; i < 9; i++) {
+                const p = document.createElement('span');
+                p.className = 'pip' + (i === 4 ? ' center-pip' : '');
+                el.appendChild(p);
+            }
+        });
+
+        function desenharDado(el, face) {
+            const ativos = PIP_MAP[face] || PIP_MAP[1];
+            const pips = el.children;
+            for (let i = 0; i < 9; i++) {
+                pips[i].classList.toggle('on', ativos.includes(i));
+            }
+        }
+
+        let audioCtx = null;
+        function beep(freq, endFreq, dur, type = 'triangle', vol = 0.06, delay = 0) {
+            if (!somAtivo) return;
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            } catch {}
+        }
+
+        const SFX = {
+            click: () => beep(520, 680, 0.045, 'sine', 0.05),
+            shake: () => beep(220 + Math.random() * 180, 140, 0.04, 'triangle', 0.04),
+            win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, f * 1.02, 0.12, 'triangle', 0.08, i * 0.07)),
+            loss: () => beep(210, 120, 0.18, 'sawtooth', 0.06)
+        };
+
+        function setStatus(ok, texto) {
+            dotStatus.classList.remove('on', 'off');
+            if (ok === true) dotStatus.classList.add('on');
+            else if (ok === false) dotStatus.classList.add('off');
+            txtPlayer.textContent = texto;
+        }
+
+        function setMsg(texto, tipo = '') {
+            msgStrip.className = 'msg-strip' + (tipo ? ` ${tipo}` : '');
+            msgStrip.textContent = texto;
+        }
+
+        function atualizarControles() {
+            const aposta = valoresAposta[idxAposta] || 10;
+            valAposta.textContent = fmt(aposta);
+            valRetorno.textContent = fmt(Math.floor(aposta * multAtual));
+            btnMenos.disabled = rolando || idxAposta <= 0;
+            btnMais.disabled = rolando || idxAposta >= valoresAposta.length - 1;
+        }
+
+        function addHistorico(d1, d2, ganhou) {
+            const vazio = document.getElementById('histVazio');
+            if (vazio) vazio.remove();
+            const pill = document.createElement('span');
+            pill.className = `hist-pill ${ganhou ? 'win' : 'loss'}`;
+            pill.textContent = `${d1}+${d2}=${d1 + d2}`;
+            const label = histBar.querySelector('.hist-label');
+            histBar.insertBefore(pill, label.nextSibling);
+            const pills = histBar.querySelectorAll('.hist-pill');
+            if (pills.length > 10) pills[pills.length - 1].remove();
+        }
+
+        function enviarReq(action, extra = {}) {
+            return new Promise((resolve) => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    return resolve({ ok: false, motivo: 'offline', mensagem: 'Sem conexão com a bot. Reconectando...' });
+                }
+                const reqId = `d_${Date.now()}_${++reqSeq}`;
+                const timer = setTimeout(() => {
+                    pendentes.delete(reqId);
+                    resolve({ ok: false, motivo: 'timeout', mensagem: 'Tempo esgotado. Tente novamente!' });
+                }, 8000);
+
+                pendentes.set(reqId, { resolve, timer });
+                try {
+                    ws.send(JSON.stringify({
+                        type: 'casino_req',
+                        reqId,
+                        action,
+                        token: TOKEN,
+                        segredo: SEGREDO,
+                        ...extra
+                    }));
+                } catch {
+                    clearTimeout(timer);
+                    pendentes.delete(reqId);
+                    resolve({ ok: false, motivo: 'erro_envio', mensagem: 'Falha ao enviar aposta.' });
+                }
+            });
+        }
+
+        async function carregarEstadoInicial() {
+            if (!TOKEN || !SEGREDO) {
+                setStatus(false, 'Card inválido');
+                setMsg('Abra o jogo pelo card enviado pela Lucy no grupo!', 'loss');
+                return;
+            }
+            const res = await enviarReq('estado');
+            if (!res.ok) {
+                setStatus(false, res.motivo === 'bot_offline' ? 'Bot reconectando...' : 'Sessão expirada');
+                setMsg(res.mensagem || 'Não foi possível carregar seu saldo.', 'loss');
+                return;
+            }
+            saldoAtual = Number(res.saldo) || 0;
+            carregouSaldo = true;
+            if (Array.isArray(res.valoresAposta) && res.valoresAposta.length > 0) {
+                valoresAposta = res.valoresAposta;
+            }
+            valSaldo.textContent = fmt(saldoAtual);
+            setStatus(true, `${res.nome || PLAYER_NAME} • Online`);
+            atualizarControles();
+            setMsg('Escolha a aposta, ajuste o valor (- / +) e role os dados!');
+        }
+
+        function conectarWS() {
+            clearTimeout(reconnectTimer);
+            clearInterval(pingTimer);
+            if (ws) { try { ws.close(); } catch {} }
+
+            setStatus(null, `${PLAYER_NAME} • Conectando...`);
+            let sock;
+            try {
+                sock = new WebSocket(WS_URL);
+            } catch {
+                agendarReconexao();
+                return;
+            }
+            ws = sock;
+
+            sock.onopen = () => {
+                if (ws !== sock) return;
+                wsConectado = true;
+                pingTimer = setInterval(() => {
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        try { ws.send('ping'); } catch {}
+                    }
+                }, 18000);
+                carregarEstadoInicial();
+            };
+
+            sock.onmessage = (ev) => {
+                if (ev.data === 'pong') return;
+                let msg;
+                try { msg = JSON.parse(ev.data); } catch { return; }
+                if (msg.type === 'casino_res' && msg.reqId && pendentes.has(msg.reqId)) {
+                    const item = pendentes.get(msg.reqId);
+                    clearTimeout(item.timer);
+                    pendentes.delete(msg.reqId);
+                    item.resolve(msg.data || { ok: false, mensagem: 'Resposta vazia.' });
+                }
+            };
+
+            const aoFechar = () => {
+                if (ws !== sock) return;
+                wsConectado = false;
+                clearInterval(pingTimer);
+                setStatus(false, 'Reconectando...');
+                for (const [id, item] of pendentes.entries()) {
+                    clearTimeout(item.timer);
+                    item.resolve({ ok: false, motivo: 'desconectado', mensagem: 'Conexão caiu. Reconectando...' });
+                    pendentes.delete(id);
+                }
+                agendarReconexao();
+            };
+
+            sock.onclose = aoFechar;
+            sock.onerror = () => { try { sock.close(); } catch {} };
+        }
+
+        function agendarReconexao() {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(() => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) conectarWS();
+            }, 2500);
+        }
+
+        async function executarRolagem() {
+            if (rolando) return;
+            if (!wsConectado || !carregouSaldo) {
+                SFX.loss();
+                setMsg('Aguarde a conexão com a bot ficar online!', 'loss');
+                return;
+            }
+
+            const aposta = valoresAposta[idxAposta] || 10;
+            if (saldoAtual < aposta) {
+                SFX.loss();
+                setMsg(`Saldo insuficiente! Você tem ${fmt(saldoAtual)} Moedas.`, 'loss');
+                return;
+            }
+
+            rolando = true;
+            btnRolar.disabled = true;
+            rollTxt.textContent = 'ROLANDO...';
+            atualizarControles();
+            die1.classList.remove('win-glow');
+            die2.classList.remove('win-glow');
+            die1.classList.add('rolling');
+            die2.classList.add('rolling');
+            sumBadge.textContent = 'ROLANDO...';
+            setMsg('🎲 Agitando os dados na mesa...');
+
+            const itv = setInterval(() => {
+                desenharDado(die1, Math.floor(Math.random() * 6) + 1);
+                desenharDado(die2, Math.floor(Math.random() * 6) + 1);
+                SFX.shake();
+            }, 95);
+
+            const [res] = await Promise.all([
+                enviarReq('dados', { aposta, opcao: opcaoAtual }),
+                dormir(720)
+            ]);
+
+            clearInterval(itv);
+            die1.classList.remove('rolling');
+            die2.classList.remove('rolling');
+
+            if (!res.ok) {
+                if (typeof res.saldo === 'number') {
+                    saldoAtual = res.saldo;
+                    valSaldo.textContent = fmt(saldoAtual);
+                }
+                SFX.loss();
+                sumBadge.textContent = 'SOMA: --';
+                setMsg(res.mensagem || 'Erro ao rolar dados.', 'loss');
+                rolando = false;
+                btnRolar.disabled = false;
+                rollTxt.textContent = 'ROLAR DADOS';
+                atualizarControles();
+                return;
+            }
+
+            const [d1, d2] = res.dados || [1, 1];
+            desenharDado(die1, d1);
+            desenharDado(die2, d2);
+            sumBadge.textContent = `SOMA: ${res.soma} (${d1} + ${d2})`;
+
+            saldoAtual = Number(res.saldo) || 0;
+            valSaldo.textContent = fmt(saldoAtual);
+            addHistorico(d1, d2, res.ganhou);
+
+            if (res.ganhou) {
+                die1.classList.add('win-glow');
+                die2.classList.add('win-glow');
+                SFX.win();
+                setMsg(`🎉 VOCÊ GANHOU +${fmt(res.premio)} Moedas (${res.opcao?.nome || opcaoAtual})!`, 'won');
+            } else {
+                SFX.loss();
+                setMsg(`❌ Deu ${res.soma} (${d1} + ${d2}). Não bateu ${res.opcao?.nome || opcaoAtual}.`, 'loss');
+            }
+
+            rolando = false;
+            btnRolar.disabled = false;
+            rollTxt.textContent = 'ROLAR DADOS';
+            atualizarControles();
+        }
+
+        // Seleção das 6 opções
+        document.querySelectorAll('#optionsGrid .opt-card').forEach((card) => {
+            card.addEventListener('click', () => {
+                if (rolando) return;
+                document.querySelectorAll('#optionsGrid .opt-card').forEach((c) => c.classList.remove('selecionado'));
+                card.classList.add('selecionado');
+                opcaoAtual = card.dataset.opt;
+                multAtual = Number(card.dataset.mult) || 2;
+                SFX.click();
+                atualizarControles();
+            });
+        });
+
+        btnMenos.addEventListener('click', () => {
+            if (rolando || idxAposta <= 0) return;
+            idxAposta--;
+            SFX.click();
+            atualizarControles();
+        });
+
+        btnMais.addEventListener('click', () => {
+            if (rolando || idxAposta >= valoresAposta.length - 1) return;
+            idxAposta++;
+            SFX.click();
+            atualizarControles();
+        });
+
+        btnRolar.addEventListener('click', executarRolagem);
+
+        btnSom.addEventListener('click', () => {
+            somAtivo = !somAtivo;
+            btnSom.textContent = somAtivo ? '🔊' : '🔇';
+        });
+
+        desenharDado(die1, 3);
+        desenharDado(die2, 4);
+        atualizarControles();
+        conectarWS();
+    </script>
+</body>
+</html>
