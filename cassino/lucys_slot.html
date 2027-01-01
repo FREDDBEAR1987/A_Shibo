@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Lucy's Slot • Fortune Casino</title>
+    <title>Lucy's Slot • Fortune Wine</title>
     <style>
         :root {
-            --bg-1: #16040b;
-            --bg-2: #2d0614;
+            --bg-1: #14030a;
+            --bg-2: #2b0614;
             --gold: #f5b942;
             --gold-bright: #fef08a;
-            --gold-dark: #9a5b07;
             --ruby: #ff2557;
             --ruby-dark: #881337;
-            --panel: rgba(25, 7, 15, 0.92);
+            --wine: #b91c48;
+            --panel: rgba(24, 6, 14, 0.92);
             --ink: #fff8eb;
             --muted: #d6b6c2;
         }
@@ -33,8 +33,8 @@
             height: 100dvh;
             overflow: hidden;
             background:
-                radial-gradient(circle at 50% 0%, rgba(255, 37, 87, 0.35), transparent 55%),
-                radial-gradient(circle at 50% 100%, rgba(245, 185, 66, 0.2), transparent 55%),
+                radial-gradient(circle at 50% 0%, rgba(255, 37, 87, 0.32), transparent 52%),
+                radial-gradient(circle at 50% 100%, rgba(245, 185, 66, 0.18), transparent 55%),
                 linear-gradient(180deg, var(--bg-2), var(--bg-1));
             color: var(--ink);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -48,84 +48,68 @@
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
-            gap: 8px;
+            padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+            gap: 6px;
             position: relative;
         }
 
-        /* Topo */
+        /* Topo compacto */
         .topbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             min-width: 0;
         }
 
-        .mascot {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: linear-gradient(145deg, var(--ruby), var(--ruby-dark));
-            border: 2px solid var(--gold);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 21px;
-            box-shadow: 0 0 14px rgba(245, 185, 66, 0.35);
-            flex-shrink: 0;
-        }
-
-        .brand-txt h1 {
-            font-size: 0.92rem;
+        .brand h1 {
+            font-size: 0.86rem;
             font-weight: 900;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
             background: linear-gradient(180deg, #fff6c2, #f5b942);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-transform: uppercase;
-            line-height: 1.05;
         }
 
-        .brand-sub {
-            display: flex;
+        .status-pill {
+            display: inline-flex;
             align-items: center;
-            gap: 5px;
-            font-size: 0.66rem;
+            gap: 4px;
+            font-size: 0.62rem;
             color: var(--muted);
             font-weight: 700;
-            margin-top: 2px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(245, 185, 66, 0.28);
+            border-radius: 999px;
+            padding: 2px 8px;
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .dot-status {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #facc15;
-            display: inline-block;
-        }
-        .dot-status.on { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-        .dot-status.off { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .dot-status { width: 6px; height: 6px; border-radius: 50%; background: #facc15; flex-shrink: 0; }
+        .dot-status.on { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+        .dot-status.off { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
-        .top-actions {
-            display: flex;
-            gap: 6px;
-        }
+        .top-actions { display: flex; gap: 5px; }
 
         .icon-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
             border: 1px solid rgba(245, 185, 66, 0.4);
             background: rgba(255, 255, 255, 0.06);
             color: var(--gold-bright);
-            font-size: 0.95rem;
+            font-size: 0.86rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -133,36 +117,150 @@
         }
         .icon-btn:active { transform: scale(0.92); }
 
-        /* Banner Fortune / Multiplicador */
-        .banner-lucy {
-            background: linear-gradient(90deg, rgba(136, 19, 55, 0.85), rgba(180, 83, 9, 0.55), rgba(136, 19, 55, 0.85));
-            border: 1.5px solid rgba(245, 185, 66, 0.6);
-            border-radius: 12px;
-            padding: 7px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        /* Palco da Lucy no Topo + Garrafa de Vinho 0/50 no Canto */
+        .lucy-stage {
+            position: relative;
+            height: clamp(104px, 18.5dvh, 148px);
+            flex-shrink: 0;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            background: radial-gradient(circle at 50% 45%, #470a20, #16030a);
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(255, 37, 87, 0.25);
         }
 
-        .banner-left {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 0.74rem;
+        .lucy-stage.tease {
+            border-color: #fde047;
+            box-shadow: 0 0 26px rgba(255, 37, 87, 0.85), 0 0 12px rgba(253, 224, 71, 0.7);
+            animation: stageShake 0.22s linear infinite;
+        }
+
+        .lucy-stage.bonus-ativo {
+            border-color: #fde047;
+            box-shadow: 0 0 24px rgba(253, 224, 71, 0.65);
+        }
+
+        .lucy-stage.miss-mode {
+            border-color: #fb7185;
+            background: radial-gradient(circle at 50% 45%, #fff1f2, #ffe4e6);
+        }
+
+        .lucy-sprite {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            display: block;
+            transition: opacity 0.16s ease;
+        }
+
+        .lucy-stage.miss-mode .lucy-sprite {
+            object-fit: contain;
+        }
+
+        /* Balão / Faixa de Fala da Lucy */
+        .lucy-speech {
+            position: absolute;
+            left: 8px;
+            bottom: 7px;
+            max-width: calc(100% - 86px);
+            background: rgba(16, 3, 9, 0.86);
+            border: 1px solid rgba(245, 185, 66, 0.65);
+            border-radius: 10px;
+            padding: 4px 9px;
+            font-size: 0.68rem;
             font-weight: 800;
-            color: #fff3c4;
+            color: #fef08a;
+            line-height: 1.2;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
         }
 
-        .badge-10x {
-            background: linear-gradient(135deg, #fde047, #d97706);
-            color: #2b080d;
+        .lucy-stage.miss-mode .lucy-speech {
+            background: rgba(136, 19, 55, 0.94);
+            color: #fff;
+        }
+
+        /* Medidor da Garrafinha de Vinho no Canto Superior Direito */
+        .bottle-widget {
+            position: absolute;
+            right: 7px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 64px;
+            padding: 5px 4px 4px;
+            border-radius: 13px;
+            background: rgba(15, 3, 8, 0.88);
+            border: 1.5px solid rgba(245, 185, 66, 0.72);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+            transition: transform 0.16s ease, box-shadow 0.2s ease;
+            z-index: 4;
+        }
+
+        .bottle-widget.pulse {
+            transform: translateY(-50%) scale(1.16);
+            box-shadow: 0 0 22px rgba(255, 37, 87, 0.95), 0 0 12px rgba(253, 224, 71, 0.9);
+            border-color: #fef08a;
+        }
+
+        .bottle-widget.full {
+            border-color: #fde047;
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.75);
+            animation: fullBottlePulse 1s ease-in-out infinite alternate;
+        }
+
+        .bottle-svg {
+            width: 34px;
+            height: 54px;
+            display: block;
+            overflow: visible;
+        }
+
+        .bottle-count {
             font-size: 0.66rem;
             font-weight: 900;
-            padding: 3px 8px;
-            border-radius: 999px;
+            color: #fef08a;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .bottle-tag {
+            font-size: 0.48rem;
+            font-weight: 900;
             letter-spacing: 0.4px;
-            box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+            text-transform: uppercase;
+            color: #fda4af;
+        }
+        .bottle-widget.full .bottle-tag { color: #fde047; }
+
+        /* Faixa de Bônus Ativo (10 Giros Grátis) */
+        .bonus-hud {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: linear-gradient(90deg, #7f0725, #b45309, #7f0725);
+            border: 1.5px solid #fde047;
+            border-radius: 11px;
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 14px rgba(253, 224, 71, 0.35);
+        }
+        .bonus-hud.show { display: flex; }
+        .bonus-pill {
+            background: #fde047;
+            color: #2b080d;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 900;
         }
 
         /* Máquina 3x3 */
@@ -172,49 +270,48 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .slot-frame {
             position: relative;
             background: linear-gradient(180deg, #4c0b22, #1f040e);
-            border: 3px solid var(--gold);
-            border-radius: 20px;
-            padding: 10px;
+            border: 2.5px solid var(--gold);
+            border-radius: 18px;
+            padding: 8px;
             box-shadow:
-                0 0 0 3px rgba(136, 19, 55, 0.75),
-                0 12px 30px rgba(0, 0, 0, 0.65),
-                inset 0 0 24px rgba(245, 185, 66, 0.16);
+                0 0 0 2px rgba(136, 19, 55, 0.75),
+                0 10px 26px rgba(0, 0, 0, 0.65),
+                inset 0 0 20px rgba(245, 185, 66, 0.16);
         }
 
         .slot-frame.bonus-glow {
             border-color: #fde047;
             box-shadow:
                 0 0 0 3px rgba(255, 37, 87, 0.9),
-                0 0 32px rgba(253, 224, 71, 0.65),
-                inset 0 0 30px rgba(253, 224, 71, 0.28);
+                0 0 28px rgba(253, 224, 71, 0.65),
+                inset 0 0 26px rgba(253, 224, 71, 0.25);
         }
 
         .reels-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            gap: 7px;
             background: #100308;
-            border-radius: 14px;
-            padding: 8px;
-            border: 1.5px solid rgba(245, 185, 66, 0.32);
-            position: relative;
+            border-radius: 12px;
+            padding: 7px;
+            border: 1.5px solid rgba(245, 185, 66, 0.3);
         }
 
         .cell {
-            aspect-ratio: 1 / 0.92;
-            border-radius: 12px;
+            aspect-ratio: 1 / 0.86;
+            border-radius: 11px;
             background: radial-gradient(circle at 50% 35%, #3a0d1d, #19050c);
             border: 1.5px solid rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: clamp(2rem, 11vw, 3.1rem);
+            font-size: clamp(1.75rem, 9.5vw, 2.7rem);
             position: relative;
             overflow: hidden;
             transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -222,127 +319,121 @@
 
         .cell .sym {
             display: inline-block;
-            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
-            transition: transform 0.15s ease;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
         }
 
         .cell.spinning .sym {
-            animation: reelBlur 0.11s linear infinite;
+            animation: reelBlur 0.1s linear infinite;
             opacity: 0.85;
         }
 
         .cell.landed .sym {
-            animation: landBounce 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+            animation: landBounce 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+        }
+
+        .cell.locked {
+            border-color: #f5b942;
+            background: radial-gradient(circle at 50% 40%, rgba(185, 28, 72, 0.55), rgba(38, 6, 18, 0.95));
+            box-shadow: 0 0 14px rgba(245, 185, 66, 0.55), inset 0 0 10px rgba(253, 224, 71, 0.22);
+        }
+
+        .cell.locked::after {
+            content: '🔒';
+            position: absolute;
+            right: 4px;
+            bottom: 2px;
+            font-size: 0.65rem;
+            opacity: 0.88;
+        }
+
+        .cell.just-locked {
+            animation: lockPop 0.38s ease;
         }
 
         .cell.win {
             border-color: #fde047;
-            background: radial-gradient(circle at 50% 45%, rgba(253, 224, 71, 0.35), rgba(255, 37, 87, 0.45));
-            box-shadow: 0 0 18px rgba(253, 224, 71, 0.75), inset 0 0 12px rgba(255, 255, 255, 0.25);
+            background: radial-gradient(circle at 50% 45%, rgba(253, 224, 71, 0.35), rgba(255, 37, 87, 0.48));
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.78), inset 0 0 12px rgba(255, 255, 255, 0.25);
             z-index: 2;
         }
 
-        .cell.win .sym {
-            animation: winPulse 0.65s ease-in-out infinite alternate;
-        }
+        .cell.win .sym { animation: winPulse 0.6s ease-in-out infinite alternate; }
 
-        @keyframes reelBlur {
-            0% { transform: translateY(-14px) scaleY(1.18); filter: blur(1.2px); }
-            50% { transform: translateY(14px) scaleY(1.18); filter: blur(1.2px); }
-            100% { transform: translateY(-14px) scaleY(1.18); filter: blur(1.2px); }
-        }
-
-        @keyframes landBounce {
-            0% { transform: translateY(-12px) scale(0.92); }
-            65% { transform: translateY(4px) scale(1.08); }
-            100% { transform: translateY(0) scale(1); }
-        }
-
-        @keyframes winPulse {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.16); }
+        /* Garrafa voadora até o medidor */
+        .flying-wine {
+            position: fixed;
+            font-size: 1.9rem;
+            pointer-events: none;
+            z-index: 90;
+            filter: drop-shadow(0 0 10px rgba(255, 37, 87, 0.95));
+            transition: transform 0.62s cubic-bezier(0.22, 0.9, 0.3, 1), opacity 0.62s ease;
         }
 
         /* Display de Resultado */
         .win-strip {
-            min-height: 40px;
-            background: rgba(16, 4, 10, 0.86);
-            border: 1.5px solid rgba(245, 185, 66, 0.42);
-            border-radius: 12px;
-            padding: 6px 12px;
+            min-height: 34px;
+            background: rgba(16, 4, 10, 0.88);
+            border: 1.5px solid rgba(245, 185, 66, 0.4);
+            border-radius: 11px;
+            padding: 5px 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.74rem;
             font-weight: 800;
             color: var(--muted);
         }
-
         .win-strip.won {
             border-color: #fde047;
-            background: linear-gradient(90deg, rgba(180, 83, 9, 0.35), rgba(253, 224, 71, 0.2), rgba(180, 83, 9, 0.35));
+            background: linear-gradient(90deg, rgba(180, 83, 9, 0.35), rgba(253, 224, 71, 0.22), rgba(180, 83, 9, 0.35));
             color: #fef08a;
-            text-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
         }
+        .win-strip.error { border-color: #ef4444; color: #fecaca; }
 
-        .win-strip.error {
-            border-color: #ef4444;
-            color: #fecaca;
-        }
-
-        /* Painel Saldo + Aposta + Ganho */
+        /* Carteira */
         .wallet-bar {
             display: grid;
             grid-template-columns: 1.2fr 1fr 1fr;
             gap: 6px;
+            flex-shrink: 0;
         }
 
         .stat-box {
             background: var(--panel);
             border: 1px solid rgba(245, 185, 66, 0.35);
-            border-radius: 12px;
-            padding: 6px 8px;
+            border-radius: 11px;
+            padding: 5px 6px;
             text-align: center;
         }
-
         .stat-box span {
-            display: block;
-            font-size: 0.56rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--muted);
+            display: block; font-size: 0.54rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);
         }
-
         .stat-box strong {
-            display: block;
-            margin-top: 2px;
-            font-size: 0.88rem;
-            font-weight: 900;
-            font-variant-numeric: tabular-nums;
-            color: var(--gold-bright);
+            display: block; margin-top: 1px; font-size: 0.84rem;
+            font-weight: 900; font-variant-numeric: tabular-nums; color: var(--gold-bright);
         }
-
         .stat-box.win-box strong { color: #86efac; }
 
-        /* Controles Inferiores (Estilo Tigrinho: Turbo | - | GIRAR | + | Auto) */
+        /* Controles Inferiores */
         .controls-dock {
             background: linear-gradient(180deg, rgba(44, 9, 22, 0.96), rgba(18, 4, 10, 0.98));
             border: 1.5px solid rgba(245, 185, 66, 0.45);
-            border-radius: 18px;
-            padding: 10px 10px 12px;
+            border-radius: 16px;
+            padding: 8px 10px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            flex-shrink: 0;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
         }
 
         .side-pill {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
+            width: 48px;
+            height: 46px;
+            border-radius: 13px;
             border: 1.5px solid rgba(245, 185, 66, 0.35);
             background: rgba(255, 255, 255, 0.05);
             color: var(--muted);
@@ -352,42 +443,40 @@
             justify-content: center;
             gap: 2px;
             cursor: pointer;
-            font-size: 0.55rem;
+            font-size: 0.52rem;
             font-weight: 900;
             text-transform: uppercase;
         }
-        .side-pill .ico { font-size: 1.05rem; line-height: 1; }
+        .side-pill .ico { font-size: 0.98rem; line-height: 1; }
         .side-pill.ativo {
             border-color: #fde047;
-            background: rgba(245, 185, 66, 0.2);
+            background: rgba(245, 185, 66, 0.22);
             color: #fef08a;
-            box-shadow: 0 0 12px rgba(245, 185, 66, 0.3);
         }
 
         .bet-btn {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             border: 2px solid var(--gold);
             background: linear-gradient(180deg, #521026, #280612);
             color: var(--gold-bright);
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: 900;
             line-height: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
         }
         .bet-btn:active { transform: scale(0.9); }
-        .bet-btn:disabled { opacity: 0.4; }
+        .bet-btn:disabled { opacity: 0.35; }
 
         .spin-btn {
-            width: 82px;
-            height: 82px;
+            width: 76px;
+            height: 76px;
             border-radius: 50%;
-            border: 3.5px solid #fef08a;
+            border: 3px solid #fef08a;
             background: radial-gradient(circle at 35% 25%, #ff577f, #d9043d 55%, #7f0725);
             color: #fff;
             display: flex;
@@ -395,93 +484,121 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow:
-                0 0 0 4px rgba(245, 185, 66, 0.3),
-                0 8px 24px rgba(255, 37, 87, 0.55);
+            box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.3), 0 6px 20px rgba(255, 37, 87, 0.55);
             transition: transform 0.12s ease;
-            position: relative;
+        }
+        .spin-btn.bonus-btn {
+            background: radial-gradient(circle at 35% 25%, #fde047, #d97706 60%, #7c2d12);
+            color: #24060d;
+            box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.4), 0 0 26px rgba(253, 224, 71, 0.7);
         }
         .spin-btn:active { transform: scale(0.92); }
-        .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-        .spin-btn .spin-ico { font-size: 1.85rem; line-height: 1; }
-        .spin-btn .spin-lbl { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.6px; margin-top: 2px; }
-        .spin-btn.girando .spin-ico { animation: rotateSpin 0.55s linear infinite; }
+        .spin-btn:disabled { opacity: 0.65; }
+        .spin-btn .spin-ico { font-size: 1.65rem; line-height: 1; }
+        .spin-btn .spin-lbl { font-size: 0.56rem; font-weight: 900; letter-spacing: 0.5px; margin-top: 2px; }
+        .spin-btn.girando .spin-ico { animation: rotateSpin 0.5s linear infinite; }
 
-        @keyframes rotateSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Overlay Grande Vitória */
-        .bigwin-overlay {
+        /* Modal Roda de Multiplicador do Jackpot & Grande Vitória */
+        .overlay-modal {
             position: fixed;
             inset: 0;
-            background: rgba(12, 2, 6, 0.82);
+            background: rgba(10, 2, 6, 0.88);
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 40;
-            padding: 20px;
+            z-index: 60;
+            padding: 18px;
         }
-        .bigwin-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+        .overlay-modal.show { display: flex; animation: fadeIn 0.2s ease; }
 
-        .bigwin-card {
+        .jackpot-card {
             width: 100%;
             max-width: 340px;
-            background: radial-gradient(circle at 50% 20%, #68122f, #21040e);
+            background: radial-gradient(circle at 50% 15%, #6d1030, #1f040d);
             border: 3px solid #fde047;
             border-radius: 22px;
-            padding: 22px 18px;
+            padding: 16px;
             text-align: center;
-            box-shadow: 0 0 40px rgba(253, 224, 71, 0.55);
+            box-shadow: 0 0 42px rgba(253, 224, 71, 0.55);
         }
-        .bigwin-tag {
-            font-size: 0.72rem;
-            font-weight: 900;
-            color: #2b080d;
-            background: linear-gradient(135deg, #fef08a, #f59e0b);
+
+        .jp-gif {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid #fde047;
+            margin: 0 auto 10px;
+            display: block;
+            box-shadow: 0 0 20px rgba(255, 37, 87, 0.6);
+        }
+
+        .jp-tag {
             display: inline-block;
-            padding: 4px 12px;
+            background: linear-gradient(135deg, #fef08a, #f59e0b);
+            color: #2b080d;
+            font-size: 0.66rem;
+            font-weight: 900;
+            padding: 3px 12px;
             border-radius: 999px;
-            margin-bottom: 10px;
             text-transform: uppercase;
+            margin-bottom: 6px;
         }
-        .bigwin-title {
-            font-size: 1.55rem;
+
+        .jp-title {
+            font-size: 1.25rem;
             font-weight: 900;
             color: #fef08a;
-            text-shadow: 0 0 18px rgba(253, 224, 71, 0.65);
+            text-transform: uppercase;
         }
-        .bigwin-val {
-            font-size: 2rem;
+
+        .mult-wheel {
+            margin: 12px auto;
+            width: 120px;
+            height: 76px;
+            border-radius: 16px;
+            background: #120309;
+            border: 3px solid #fde047;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.35rem;
+            font-weight: 900;
+            color: #fde047;
+            text-shadow: 0 0 16px rgba(253, 224, 71, 0.8);
+            box-shadow: inset 0 0 18px rgba(255, 37, 87, 0.45);
+        }
+
+        .jp-desc {
+            font-size: 0.76rem;
+            color: #fce7f3;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+
+        .jp-val {
+            font-size: 1.9rem;
             font-weight: 900;
             color: #fff;
-            margin: 10px 0 14px;
+            margin: 8px 0 12px;
+            text-shadow: 0 0 16px rgba(253, 224, 71, 0.6);
         }
-        .bigwin-btn {
-            background: linear-gradient(135deg, #f5b942, #d97706);
+
+        .jp-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #fde047, #d97706);
             color: #24060d;
             border: none;
             border-radius: 12px;
-            padding: 10px 24px;
-            font-size: 0.85rem;
+            padding: 11px 16px;
+            font-size: 0.86rem;
             font-weight: 900;
+            text-transform: uppercase;
             cursor: pointer;
         }
+        .jp-btn:disabled { opacity: 0.5; }
 
         /* Modal Tabela de Prêmios */
-        .modal-bg {
-            position: fixed;
-            inset: 0;
-            background: rgba(8, 2, 5, 0.8);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 50;
-            padding: 14px;
-        }
-        .modal-bg.show { display: flex; }
-
         .modal-card {
             width: 100%;
             max-width: 380px;
@@ -500,38 +617,52 @@
             padding-bottom: 8px;
             border-bottom: 1px solid rgba(245, 185, 66, 0.25);
         }
-        .modal-head h2 { font-size: 0.9rem; color: var(--gold-bright); }
+        .modal-head h2 { font-size: 0.88rem; color: var(--gold-bright); }
         .close-btn {
             width: 28px; height: 28px; border-radius: 8px;
             border: 1px solid rgba(245, 185, 66, 0.4);
             background: rgba(255, 255, 255, 0.08);
             color: #fff; font-weight: 900; cursor: pointer;
         }
-        .pay-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-            margin-bottom: 10px;
-        }
+        .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
         .pay-item {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(245, 185, 66, 0.22);
             border-radius: 10px;
-            padding: 8px;
+            padding: 7px 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 800;
         }
-        .pay-item .em { font-size: 1.35rem; }
+        .pay-item .em { font-size: 1.25rem; }
         .pay-item .ml { color: var(--gold-bright); }
-        .rules-txt {
-            font-size: 0.72rem;
-            line-height: 1.45;
-            color: var(--muted);
-        }
+        .rules-txt { font-size: 0.7rem; line-height: 1.45; color: var(--muted); }
 
+        @keyframes reelBlur {
+            0% { transform: translateY(-13px) scaleY(1.16); filter: blur(1.2px); }
+            50% { transform: translateY(13px) scaleY(1.16); filter: blur(1.2px); }
+            100% { transform: translateY(-13px) scaleY(1.16); filter: blur(1.2px); }
+        }
+        @keyframes landBounce {
+            0% { transform: translateY(-10px) scale(0.92); }
+            65% { transform: translateY(3px) scale(1.08); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes lockPop {
+            0% { transform: scale(0.75); }
+            60% { transform: scale(1.14); }
+            100% { transform: scale(1); }
+        }
+        @keyframes winPulse { 0% { transform: scale(1); } 100% { transform: scale(1.14); } }
+        @keyframes rotateSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes fullBottlePulse { 0% { transform: translateY(-50%) scale(1); } 100% { transform: translateY(-50%) scale(1.07); } }
+        @keyframes stageShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -539,14 +670,11 @@
     <div class="app">
         <div class="topbar">
             <div class="brand">
-                <div class="mascot">🐯</div>
-                <div class="brand-txt">
-                    <h1>Lucy's Slot</h1>
-                    <div class="brand-sub">
-                        <span class="dot-status" id="dotStatus"></span>
-                        <span id="txtPlayer">Conectando...</span>
-                    </div>
-                </div>
+                <h1>🍷 Lucy's Slot</h1>
+                <span class="status-pill">
+                    <span class="dot-status" id="dotStatus"></span>
+                    <span id="txtPlayer">Conectando...</span>
+                </span>
             </div>
             <div class="top-actions">
                 <button class="icon-btn" id="btnSom" title="Som">🔊</button>
@@ -554,22 +682,54 @@
             </div>
         </div>
 
-        <div class="banner-lucy">
-            <div class="banner-left">
-                <span>😈</span>
-                <span id="txtBanner">WILD SUBSTITUI TUDO • 5 LINHAS</span>
+        <!-- Palco da Lucy + Garrafa de Vinho 0/50 -->
+        <div class="lucy-stage" id="lucyStage">
+            <img class="lucy-sprite" id="lucySprite" src="img/lucy_idle.gif" alt="Lucy" />
+            <div class="lucy-speech" id="lucySpeech">🍷 Pegue garrafas para encher o vinho da Lucy!</div>
+
+            <div class="bottle-widget" id="bottleWidget">
+                <svg class="bottle-svg" viewBox="0 0 40 66" aria-hidden="true">
+                    <defs>
+                        <clipPath id="bottleClip">
+                            <path d="M16 4 H24 V18 L31 28 V58 C31 61 29 63 26 63 H14 C11 63 9 61 9 58 V28 L16 18 Z" />
+                        </clipPath>
+                        <linearGradient id="wineGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ff2557" />
+                            <stop offset="60%" stop-color="#be123c" />
+                            <stop offset="100%" stop-color="#6b0723" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Fundo interno escuro da garrafa -->
+                    <path d="M16 4 H24 V18 L31 28 V58 C31 61 29 63 26 63 H14 C11 63 9 61 9 58 V28 L16 18 Z" fill="rgba(255,255,255,0.08)" />
+                    <!-- Líquido de Vinho Dinâmico (altura controlada via JS de y=63 até y=14) -->
+                    <rect id="wineFill" x="6" y="63" width="28" height="0" fill="url(#wineGrad)" clip-path="url(#bottleClip)" />
+                    <!-- Rolha dourada -->
+                    <rect x="16" y="1" width="8" height="4" rx="1.5" fill="#f5b942" />
+                    <!-- Contorno brilhante -->
+                    <path d="M16 4 H24 V18 L31 28 V58 C31 61 29 63 26 63 H14 C11 63 9 61 9 58 V28 L16 18 Z" fill="none" stroke="#fef08a" stroke-width="2" />
+                    <!-- Brilho lateral -->
+                    <path d="M13 31 V55" stroke="rgba(255,255,255,0.38)" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <span class="bottle-count" id="bottleCount">0/50</span>
+                <span class="bottle-tag" id="bottleTag">JACKPOT</span>
             </div>
-            <span class="badge-10x">CARTA CHEIA 10x</span>
+        </div>
+
+        <!-- Barra exclusiva quando os 10 Giros Grátis do Jackpot estão ativos -->
+        <div class="bonus-hud" id="bonusHud">
+            <span id="bonusTargetTxt">🎯 Alvo: 🍷 + 🧧</span>
+            <span class="bonus-pill" id="bonusMultPill">5x</span>
+            <span id="bonusSpinsTxt">🎟️ 10/10</span>
         </div>
 
         <div class="machine-wrap">
             <div class="slot-frame" id="slotFrame">
                 <div class="reels-grid" id="reelsGrid">
-                    <div class="cell" data-idx="0"><span class="sym">🍊</span></div>
-                    <div class="cell" data-idx="1"><span class="sym">😈</span></div>
+                    <div class="cell" data-idx="0"><span class="sym">🍒</span></div>
+                    <div class="cell" data-idx="1"><span class="sym">🍷</span></div>
                     <div class="cell" data-idx="2"><span class="sym">👑</span></div>
                     <div class="cell" data-idx="3"><span class="sym">💎</span></div>
-                    <div class="cell" data-idx="4"><span class="sym">😈</span></div>
+                    <div class="cell" data-idx="4"><span class="sym">🍷</span></div>
                     <div class="cell" data-idx="5"><span class="sym">🪙</span></div>
                     <div class="cell" data-idx="6"><span class="sym">🧧</span></div>
                     <div class="cell" data-idx="7"><span class="sym">🧨</span></div>
@@ -606,7 +766,7 @@
             <button class="bet-btn" id="btnMenos" aria-label="Diminuir aposta">−</button>
 
             <button class="spin-btn" id="btnGirar" aria-label="Girar">
-                <span class="spin-ico" id="spinIco">🎰</span>
+                <span class="spin-ico" id="spinIco">🍷</span>
                 <span class="spin-lbl" id="spinLbl">GIRAR</span>
             </button>
 
@@ -619,36 +779,51 @@
         </div>
     </div>
 
-    <div class="bigwin-overlay" id="bigwinOverlay">
-        <div class="bigwin-card">
-            <div class="bigwin-tag" id="bigwinTag">SUPER VITÓRIA</div>
-            <div class="bigwin-title" id="bigwinTitle">CARTA DA LUCY!</div>
-            <div class="bigwin-val" id="bigwinVal">+0 🪙</div>
-            <button class="bigwin-btn" id="btnFecharBigwin">CONTINUAR</button>
+    <!-- Modal Roda de Multiplicador (Início dos 10 Giros Grátis) -->
+    <div class="overlay-modal" id="wheelOverlay">
+        <div class="jackpot-card">
+            <img class="jp-gif" src="img/lucy_jackpot.gif" alt="Lucy Jackpot" />
+            <div class="jp-tag" id="wheelTag">🍷 JACKPOT DA LUCY LIBERADO!</div>
+            <div class="jp-title">MULTIPLICADOR DA RODADA</div>
+            <div class="mult-wheel" id="multWheel">2x</div>
+            <div class="jp-desc" id="wheelDesc">Sorteando multiplicador de 2x até 10x...</div>
+            <button class="jp-btn" id="btnIniciarBonus" disabled>SORTEANDO...</button>
         </div>
     </div>
 
-    <div class="modal-bg" id="modalInfo">
+    <!-- Modal Grande Vitória / Fim do Jackpot -->
+    <div class="overlay-modal" id="bigwinOverlay">
+        <div class="jackpot-card">
+            <img class="jp-gif" id="bigwinGif" src="img/lucy_jackpot.gif" alt="Lucy" />
+            <div class="jp-tag" id="bigwinTag">SUPER VITÓRIA</div>
+            <div class="jp-title" id="bigwinTitle">JACKPOT DA LUCY!</div>
+            <div class="jp-val" id="bigwinVal">+0 🪙</div>
+            <div class="jp-desc" id="bigwinDesc"></div>
+            <button class="jp-btn" id="btnFecharBigwin">CONTINUAR</button>
+        </div>
+    </div>
+
+    <!-- Modal Tabela de Prêmios -->
+    <div class="overlay-modal" id="modalInfo">
         <div class="modal-card">
             <div class="modal-head">
-                <h2>🐯 Tabela de Prêmios • Lucy's Slot</h2>
+                <h2>🍷 Tabela de Prêmios • Lucy's Slot</h2>
                 <button class="close-btn" id="btnFecharInfo">✕</button>
             </div>
             <div class="pay-grid">
-                <div class="pay-item"><span class="em">😈</span><span>Wild Lucy</span><span class="ml">30x</span></div>
-                <div class="pay-item"><span class="em">👑</span><span>Coroa</span><span class="ml">15x</span></div>
-                <div class="pay-item"><span class="em">💎</span><span>Diamante</span><span class="ml">6x</span></div>
-                <div class="pay-item"><span class="em">🪙</span><span>Ouro</span><span class="ml">3x</span></div>
-                <div class="pay-item"><span class="em">🧧</span><span>Envelope</span><span class="ml">2x</span></div>
-                <div class="pay-item"><span class="em">🧨</span><span>Fogos</span><span class="ml">1.2x</span></div>
-                <div class="pay-item"><span class="em">🍊</span><span>Laranja</span><span class="ml">0.8x</span></div>
+                <div class="pay-item"><span class="em">🍷</span><span>Vinho Wild</span><span class="ml">20x</span></div>
+                <div class="pay-item"><span class="em">👑</span><span>Coroa</span><span class="ml">12x</span></div>
+                <div class="pay-item"><span class="em">💎</span><span>Diamante</span><span class="ml">5x</span></div>
+                <div class="pay-item"><span class="em">🪙</span><span>Ouro</span><span class="ml">2.5x</span></div>
+                <div class="pay-item"><span class="em">🧧</span><span>Envelope</span><span class="ml">1.5x</span></div>
+                <div class="pay-item"><span class="em">🧨</span><span>Fogos</span><span class="ml">0.9x</span></div>
+                <div class="pay-item"><span class="em">🍊</span><span>Laranja</span><span class="ml">0.6x</span></div>
+                <div class="pay-item"><span class="em">🍒</span><span>Cereja</span><span class="ml">0.4x</span></div>
             </div>
             <div class="rules-txt">
-                • <b>5 Linhas:</b> Topo, Centro, Base e as 2 Diagonais.<br />
-                • <b>Wild 😈:</b> Substitui qualquer símbolo para fechar linha.<br />
-                • <b>Carta da Lucy:</b> Pode ativar aleatoriamente garantindo linhas premiadas.<br />
-                • <b>Carta Cheia 10x:</b> Fechou todos os 9 espaços iguais (+ Wilds)? O prêmio total multiplica por <b>10x</b>!<br />
-                • Todos os sorteios e saldos são validados diretamente na bot em tempo real.
+                • <b>Garrafa de Vinho 🍷:</b> Substitui qualquer símbolo, aumenta em <b>+25%</b> o ganho de cada linha premiada e enche a garrafa no canto!<br />
+                • <b>Medidor 0/50:</b> Ao chegar em <b>25/50</b> a Lucy começa a dançar. Em <b>50/50</b>, ao pegar mais uma garrafa ela pode liberar o Jackpot (ou provocar se não quiser soltar na hora)!<br />
+                • <b>Jackpot (10 Giros Grátis):</b> Sorteia um multiplicador de <b>2x até 10x</b> e libera <b>10 giros grátis</b> onde os símbolos alvo e garrafas ficam grudados. Feche os <b>9 blocos</b> para o Jackpot Máximo!
             </div>
         </div>
     </div>
@@ -661,15 +836,30 @@
         const WS_BASE = (params.get('ws') || 'wss://lucys-multiplayer.rubenssousa158.workers.dev').replace(/\/+$/, '');
         const WS_URL = `${WS_BASE}/?room=lucys_cassino_hub`;
 
-        const POOL_EMOJIS = ['🍊', '🧨', '🧧', '🪙', '💎', '👑', '😈'];
+        const SPRITES = {
+            idle: 'img/lucy_idle.gif',
+            dance: 'img/lucy_dance.gif',
+            miss: 'img/lucy_miss.gif',
+            jackpot: 'img/lucy_jackpot.gif'
+        };
+
+        // Pré-carrega os 4 GIFs para trocas instantâneas sem piscar
+        Object.values(SPRITES).forEach((src) => { const im = new Image(); im.src = src; });
+
+        const POOL_EMOJIS = ['🍒', '🍊', '🧨', '🧧', '🪙', '💎', '👑', '🍷'];
         let valoresAposta = [10, 20, 50, 100, 200, 500, 1000, 2500, 5000, 10000];
         let idxAposta = 0;
         let saldoAtual = 0;
+        let garrafasAtuais = 0;
+        let metaGarrafas = 50;
+        let bonusAtual = null;
+
         let carregouSaldo = false;
         let girando = false;
         let turboAtivo = false;
         let autoAtivo = false;
         let somAtivo = true;
+        let spriteAtual = 'idle';
 
         let ws = null;
         let wsConectado = false;
@@ -680,7 +870,19 @@
 
         const dotStatus = document.getElementById('dotStatus');
         const txtPlayer = document.getElementById('txtPlayer');
-        const txtBanner = document.getElementById('txtBanner');
+        const lucyStage = document.getElementById('lucyStage');
+        const lucySprite = document.getElementById('lucySprite');
+        const lucySpeech = document.getElementById('lucySpeech');
+        const bottleWidget = document.getElementById('bottleWidget');
+        const wineFill = document.getElementById('wineFill');
+        const bottleCount = document.getElementById('bottleCount');
+        const bottleTag = document.getElementById('bottleTag');
+
+        const bonusHud = document.getElementById('bonusHud');
+        const bonusTargetTxt = document.getElementById('bonusTargetTxt');
+        const bonusMultPill = document.getElementById('bonusMultPill');
+        const bonusSpinsTxt = document.getElementById('bonusSpinsTxt');
+
         const slotFrame = document.getElementById('slotFrame');
         const cells = Array.from(document.querySelectorAll('#reelsGrid .cell'));
         const winStrip = document.getElementById('winStrip');
@@ -690,20 +892,30 @@
         const btnMenos = document.getElementById('btnMenos');
         const btnMais = document.getElementById('btnMais');
         const btnGirar = document.getElementById('btnGirar');
+        const spinIco = document.getElementById('spinIco');
         const spinLbl = document.getElementById('spinLbl');
         const btnTurbo = document.getElementById('btnTurbo');
         const btnAuto = document.getElementById('btnAuto');
         const btnSom = document.getElementById('btnSom');
+
+        const wheelOverlay = document.getElementById('wheelOverlay');
+        const wheelTag = document.getElementById('wheelTag');
+        const multWheel = document.getElementById('multWheel');
+        const wheelDesc = document.getElementById('wheelDesc');
+        const btnIniciarBonus = document.getElementById('btnIniciarBonus');
+
         const bigwinOverlay = document.getElementById('bigwinOverlay');
+        const bigwinGif = document.getElementById('bigwinGif');
         const bigwinTag = document.getElementById('bigwinTag');
         const bigwinTitle = document.getElementById('bigwinTitle');
         const bigwinVal = document.getElementById('bigwinVal');
+        const bigwinDesc = document.getElementById('bigwinDesc');
         const modalInfo = document.getElementById('modalInfo');
 
         const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
         const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
-        // Áudio WebAudio sintético (zero arquivos externos)
+        // Áudio sintético
         let audioCtx = null;
         function beep(freq, endFreq, dur, type = 'triangle', vol = 0.06, delay = 0) {
             if (!somAtivo) return;
@@ -732,12 +944,144 @@
 
         const SFX = {
             click: () => beep(520, 680, 0.045, 'sine', 0.05),
-            spin: () => beep(240, 440, 0.12, 'sawtooth', 0.05),
-            stop: (col) => beep(260 + col * 70, 180 + col * 50, 0.07, 'triangle', 0.07),
+            spin: () => beep(240, 440, 0.11, 'sawtooth', 0.045),
+            stop: (col) => beep(260 + col * 70, 180 + col * 50, 0.07, 'triangle', 0.065),
+            bottle: () => { beep(640, 960, 0.08, 'sine', 0.07); beep(960, 1280, 0.09, 'sine', 0.06, 0.06); },
+            lock: () => beep(740, 1180, 0.09, 'triangle', 0.075),
+            tease: () => [330, 392, 466, 554, 659].forEach((f, i) => beep(f, f * 1.05, 0.14, 'sawtooth', 0.05, i * 0.12)),
+            miss: () => { beep(340, 260, 0.14, 'triangle', 0.07); beep(240, 150, 0.24, 'triangle', 0.07, 0.14); },
             win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, f * 1.02, 0.12, 'triangle', 0.08, i * 0.07)),
-            bigwin: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => beep(f, f * 1.04, 0.16, 'square', 0.06, i * 0.08)),
+            jackpot: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => beep(f, f * 1.04, 0.16, 'square', 0.06, i * 0.08)),
             err: () => beep(190, 120, 0.14, 'sawtooth', 0.06)
         };
+
+        function setLucyMood(mood, fala) {
+            lucyStage.classList.remove('tease', 'bonus-ativo', 'miss-mode');
+            let targetSprite = 'idle';
+
+            if (mood === 'tease') {
+                targetSprite = 'jackpot';
+                lucyStage.classList.add('tease');
+            } else if (mood === 'miss') {
+                targetSprite = 'miss';
+                lucyStage.classList.add('miss-mode');
+            } else if (mood === 'jackpot') {
+                targetSprite = 'jackpot';
+                lucyStage.classList.add('bonus-ativo');
+            } else {
+                // Normal: 0..24 usa idle, 25..50 usa dance!
+                targetSprite = garrafasAtuais >= Math.floor(metaGarrafas / 2) ? 'dance' : 'idle';
+            }
+
+            if (spriteAtual !== targetSprite) {
+                spriteAtual = targetSprite;
+                lucySprite.src = SPRITES[targetSprite];
+            }
+
+            if (fala) {
+                lucySpeech.textContent = fala;
+            } else if (bonusAtual?.ativo) {
+                lucySpeech.textContent = `🔥 BÔNUS ${bonusAtual.multiplicador}x! Encha os 9 blocos!`;
+            } else if (garrafasAtuais >= metaGarrafas) {
+                lucySpeech.textContent = '🍷 GARRAFA CHEIA! Mais 1 vinho pode liberar o Jackpot!';
+            } else if (garrafasAtuais >= Math.floor(metaGarrafas / 2)) {
+                lucySpeech.textContent = `💃 Já passou da metade (${garrafasAtuais}/${metaGarrafas})! Continua!`;
+            } else {
+                lucySpeech.textContent = `🍷 Junte ${metaGarrafas} garrafas para o Jackpot da Lucy!`;
+            }
+        }
+
+        function atualizarGarrafaUi(qtd, pulsar = false) {
+            garrafasAtuais = Math.max(0, Math.min(metaGarrafas, Number(qtd) || 0));
+            const pct = garrafasAtuais / Math.max(1, metaGarrafas);
+            const maxH = 49; // de y=63 até y=14
+            const h = Math.round(maxH * pct);
+            const y = 63 - h;
+            wineFill.setAttribute('y', String(y));
+            wineFill.setAttribute('height', String(h));
+
+            bottleCount.textContent = `${garrafasAtuais}/${metaGarrafas}`;
+            const cheia = garrafasAtuais >= metaGarrafas;
+            bottleWidget.classList.toggle('full', cheia);
+            bottleTag.textContent = cheia ? 'CHEIA!' : 'JACKPOT';
+
+            if (pulsar) {
+                bottleWidget.classList.add('pulse');
+                setTimeout(() => bottleWidget.classList.remove('pulse'), 380);
+            }
+        }
+
+        async function animarGarrafasVoando(indices = []) {
+            if (!Array.isArray(indices) || indices.length === 0) return;
+            const destino = bottleWidget.getBoundingClientRect();
+            const destX = destino.left + destino.width / 2;
+            const destY = destino.top + destino.height / 2;
+
+            const anims = indices.map((idx, n) => new Promise((resolve) => {
+                const cell = cells[idx];
+                if (!cell) return resolve();
+                const orig = cell.getBoundingClientRect();
+                const el = document.createElement('div');
+                el.className = 'flying-wine';
+                el.textContent = '🍷';
+                el.style.left = `${orig.left + orig.width / 2 - 14}px`;
+                el.style.top = `${orig.top + orig.height / 2 - 16}px`;
+                document.body.appendChild(el);
+
+                setTimeout(() => {
+                    SFX.bottle();
+                    const dx = destX - (orig.left + orig.width / 2);
+                    const dy = destY - (orig.top + orig.height / 2);
+                    el.style.transform = `translate(${dx}px, ${dy}px) scale(0.45) rotate(24deg)`;
+                    el.style.opacity = '0.35';
+                    setTimeout(() => {
+                        el.remove();
+                        bottleWidget.classList.add('pulse');
+                        setTimeout(() => bottleWidget.classList.remove('pulse'), 280);
+                        resolve();
+                    }, 600);
+                }, n * 110);
+            }));
+
+            await Promise.all(anims);
+        }
+
+        function atualizarUiModoBonus() {
+            const ativo = Boolean(bonusAtual && bonusAtual.ativo);
+            bonusHud.classList.toggle('show', ativo);
+            slotFrame.classList.toggle('bonus-glow', ativo);
+            btnGirar.classList.toggle('bonus-btn', ativo);
+
+            if (ativo) {
+                bonusTargetTxt.textContent = `🎯 Alvo: ${bonusAtual.alvoEmoji} + 🍷 (${bonusAtual.totalFixados || 0}/9)`;
+                bonusMultPill.textContent = `${bonusAtual.multiplicador}x`;
+                bonusSpinsTxt.textContent = `🎟️ ${bonusAtual.girosRestantes}/${bonusAtual.girosTotais}`;
+                spinIco.textContent = '🔥';
+                spinLbl.textContent = `GRÁTIS (${bonusAtual.girosRestantes})`;
+                valAposta.textContent = fmt(bonusAtual.apostaBase);
+
+                // Pinta os blocos fixados na tela
+                const gradeFixa = bonusAtual.gradeFixa || [];
+                cells.forEach((cel, i) => {
+                    cel.classList.remove('win', 'spinning');
+                    const item = gradeFixa[i];
+                    if (item && item.fixado && item.emoji) {
+                        cel.querySelector('.sym').textContent = item.emoji;
+                        cel.classList.add('locked');
+                    } else {
+                        cel.querySelector('.sym').textContent = '';
+                        cel.classList.remove('locked');
+                    }
+                });
+                setLucyMood('jackpot');
+            } else {
+                spinIco.textContent = '🍷';
+                spinLbl.textContent = 'GIRAR';
+                cells.forEach((cel) => cel.classList.remove('locked', 'just-locked'));
+                atualizarControlesAposta();
+                setLucyMood('normal');
+            }
+        }
 
         function setStatus(ok, texto) {
             dotStatus.classList.remove('on', 'off');
@@ -752,10 +1096,11 @@
         }
 
         function atualizarControlesAposta() {
-            const aposta = valoresAposta[idxAposta] || 10;
+            const emBonus = Boolean(bonusAtual?.ativo);
+            const aposta = emBonus ? bonusAtual.apostaBase : (valoresAposta[idxAposta] || 10);
             valAposta.textContent = fmt(aposta);
-            btnMenos.disabled = girando || idxAposta <= 0;
-            btnMais.disabled = girando || idxAposta >= valoresAposta.length - 1;
+            btnMenos.disabled = girando || emBonus || idxAposta <= 0;
+            btnMais.disabled = girando || emBonus || idxAposta >= valoresAposta.length - 1;
         }
 
         function enviarReq(action, extra = {}) {
@@ -766,7 +1111,7 @@
                 const reqId = `r_${Date.now()}_${++reqSeq}`;
                 const timer = setTimeout(() => {
                     pendentes.delete(reqId);
-                    resolve({ ok: false, motivo: 'timeout', mensagem: 'Tempo esgotado. Tente girar novamente!' });
+                    resolve({ ok: false, motivo: 'timeout', mensagem: 'Tempo esgotado. Tente novamente!' });
                 }, 8000);
 
                 pendentes.set(reqId, { resolve, timer });
@@ -800,14 +1145,25 @@
                 return;
             }
             saldoAtual = Number(res.saldo) || 0;
+            metaGarrafas = Number(res.metaGarrafas) || 50;
             carregouSaldo = true;
             if (Array.isArray(res.valoresAposta) && res.valoresAposta.length > 0) {
                 valoresAposta = res.valoresAposta;
             }
+            bonusAtual = res.bonus || null;
+
             valSaldo.textContent = fmt(saldoAtual);
-            setStatus(true, `${res.nome || PLAYER_NAME} • Online`);
-            atualizarControlesAposta();
-            setMsg('Escolha sua aposta (- / +) e toque em GIRAR!');
+            atualizarGarrafaUi(res.garrafas || 0, false);
+            setStatus(true, res.nome || PLAYER_NAME);
+
+            if (bonusAtual?.ativo) {
+                atualizarUiModoBonus();
+                setMsg(`🔥 Retomando seus ${bonusAtual.girosRestantes} Giros Grátis (${bonusAtual.multiplicador}x)!`, 'won');
+            } else {
+                atualizarControlesAposta();
+                setLucyMood('normal');
+                setMsg('Ajuste a aposta (- / +) e toque em GIRAR!');
+            }
         }
 
         function conectarWS() {
@@ -815,23 +1171,16 @@
             clearInterval(pingTimer);
             if (ws) { try { ws.close(); } catch {} }
 
-            setStatus(null, `${PLAYER_NAME} • Conectando...`);
+            setStatus(null, `${PLAYER_NAME}...`);
             let sock;
-            try {
-                sock = new WebSocket(WS_URL);
-            } catch {
-                agendarReconexao();
-                return;
-            }
+            try { sock = new WebSocket(WS_URL); } catch { agendarReconexao(); return; }
             ws = sock;
 
             sock.onopen = () => {
                 if (ws !== sock) return;
                 wsConectado = true;
                 pingTimer = setInterval(() => {
-                    if (ws && ws.readyState === WebSocket.OPEN) {
-                        try { ws.send('ping'); } catch {}
-                    }
+                    if (ws && ws.readyState === WebSocket.OPEN) { try { ws.send('ping'); } catch {} }
                 }, 18000);
                 carregarEstadoInicial();
             };
@@ -877,12 +1226,159 @@
             btnAuto.classList.remove('ativo');
         }
 
+        async function mostrarRodaMultiplicador(bonus, motivo) {
+            pararAuto();
+            wheelTag.textContent = motivo === 'surpresa'
+                ? '⚡ JACKPOT SURPRESA DA LUCY!'
+                : '🍷 GARRAFA ESTOUROU • JACKPOT!';
+            wheelDesc.textContent = 'Sorteando multiplicador da rodada (2x até 10x)...';
+            btnIniciarBonus.disabled = true;
+            btnIniciarBonus.textContent = 'SORTEANDO...';
+            wheelOverlay.classList.add('show');
+
+            const opcoes = [2, 3, 5, 8, 10];
+            SFX.jackpot();
+            for (let i = 0; i < 16; i++) {
+                multWheel.textContent = `${opcoes[i % opcoes.length]}x`;
+                beep(360 + i * 35, 380 + i * 35, 0.05, 'triangle', 0.05);
+                await dormir(75 + i * 8);
+            }
+
+            multWheel.textContent = `${bonus.multiplicador}x`;
+            SFX.jackpot();
+            wheelDesc.innerHTML =
+                `<b>10 Giros Grátis</b> liberados com multiplicador <b>${bonus.multiplicador}x</b>!<br />` +
+                `Símbolo Alvo: <b>${bonus.alvoEmoji} ${bonus.alvoNome}</b> + <b>🍷 Vinho Wild</b>.<br />` +
+                `Encha os <b>9 blocos</b> para o Jackpot Máximo!`;
+            btnIniciarBonus.disabled = false;
+            btnIniciarBonus.textContent = '🔥 INICIAR 10 GIROS GRÁTIS!';
+        }
+
+        async function executarGiroBonus() {
+            girando = true;
+            btnGirar.disabled = true;
+            btnGirar.classList.add('girando');
+            atualizarControlesAposta();
+            setMsg(`🔥 Giro grátis! Buscando ${bonusAtual.alvoEmoji} e 🍷...`, 'won');
+            SFX.spin();
+
+            // Gira SOMENTE os blocos que ainda não estão fixados!
+            const vazios = [];
+            cells.forEach((c, idx) => {
+                if (!c.classList.contains('locked')) {
+                    vazios.push(idx);
+                    c.classList.add('spinning');
+                }
+            });
+
+            const poolBonus = [bonusAtual.alvoEmoji, '🍷', '✨', ''];
+            const itv = setInterval(() => {
+                vazios.forEach((i) => {
+                    cells[i].querySelector('.sym').textContent = poolBonus[Math.floor(Math.random() * poolBonus.length)];
+                });
+            }, 75);
+
+            const [res] = await Promise.all([
+                enviarReq('slot', { aposta: bonusAtual.apostaBase }),
+                dormir(turboAtivo ? 260 : 520)
+            ]);
+
+            clearInterval(itv);
+            vazios.forEach((i) => cells[i].classList.remove('spinning'));
+
+            if (!res.ok) {
+                SFX.err();
+                pararAuto();
+                setMsg(res.mensagem || 'Erro no giro grátis.', 'error');
+                girando = false;
+                btnGirar.disabled = false;
+                btnGirar.classList.remove('girando');
+                return;
+            }
+
+            const novosSet = new Set(res.novosFixados || []);
+            cells.forEach((cel, i) => {
+                const item = res.grade?.[i];
+                if (item && item.fixado && item.emoji) {
+                    cel.querySelector('.sym').textContent = item.emoji;
+                    cel.classList.add('locked');
+                    if (novosSet.has(i)) {
+                        cel.classList.add('just-locked');
+                        setTimeout(() => cel.classList.remove('just-locked'), 420);
+                    }
+                } else {
+                    cel.querySelector('.sym').textContent = '';
+                    cel.classList.remove('locked');
+                }
+            });
+
+            if (novosSet.size > 0) {
+                SFX.lock();
+                setMsg(`🔒 Grudou +${novosSet.size}! Total: ${res.totalFixados}/9 blocos!`, 'won');
+            } else {
+                SFX.stop(1);
+                setMsg(`Nenhum bloco novo... (${res.totalFixados}/9 fixados)`);
+            }
+
+            if (res.bonusFinalizado) {
+                bonusAtual = null;
+                saldoAtual = Number(res.saldo) || 0;
+                valSaldo.textContent = fmt(saldoAtual);
+                valGanho.textContent = fmt(res.premio || 0);
+                atualizarGarrafaUi(res.garrafas || 0, false);
+
+                const celWin = new Set();
+                (res.linhasPremiadas || []).forEach((ln) => (ln.indices || []).forEach((i) => celWin.add(i)));
+                celWin.forEach((i) => cells[i]?.classList.add('win'));
+
+                pararAuto();
+                await dormir(520);
+
+                if (res.premio > 0) {
+                    SFX.jackpot();
+                    bigwinGif.src = SPRITES.jackpot;
+                    bigwinTag.textContent = res.jackpotFechado
+                        ? `🔥 CARTA CHEIA 9/9 • ${res.multiplicadorBonus}x 🔥`
+                        : `🍷 BÔNUS FINALIZADO • ${res.multiplicadorBonus}x`;
+                    bigwinTitle.textContent = res.jackpotFechado ? 'JACKPOT MÁXIMO!!' : 'VITÓRIA NO BÔNUS!';
+                    bigwinVal.textContent = `+${fmt(res.premio)} 🪙`;
+                    bigwinDesc.textContent = `Você fechou ${res.totalFixados}/9 blocos nos 10 Giros Grátis!`;
+                    bigwinOverlay.classList.add('show');
+                    setMsg(`🏆 Bônus encerrado: +${fmt(res.premio)} Moedas Douradas!`, 'won');
+                } else {
+                    SFX.miss();
+                    setLucyMood('miss', '😈 Quase fechou! Não formou linha nos 10 giros...');
+                    setMsg(`Bônus encerrado (${res.totalFixados}/9 blocos, sem linha fechada).`);
+                    await dormir(1500);
+                }
+
+                atualizarUiModoBonus();
+            } else {
+                bonusAtual = res.bonus;
+                atualizarUiModoBonus();
+            }
+
+            girando = false;
+            btnGirar.disabled = false;
+            btnGirar.classList.remove('girando');
+            atualizarControlesAposta();
+
+            if (autoAtivo && bonusAtual?.ativo) {
+                await dormir(turboAtivo ? 320 : 650);
+                if (autoAtivo && !girando && bonusAtual?.ativo) executarGiro();
+            }
+        }
+
         async function executarGiro() {
             if (girando) return;
             if (!wsConectado || !carregouSaldo) {
                 SFX.err();
                 setMsg('Aguarde a conexão com a bot ficar online!', 'error');
                 return;
+            }
+
+            if (bonusAtual?.ativo) {
+                return executarGiroBonus();
             }
 
             const aposta = valoresAposta[idxAposta] || 10;
@@ -899,12 +1395,10 @@
             spinLbl.textContent = '...';
             atualizarControlesAposta();
             valGanho.textContent = '0';
-            slotFrame.classList.remove('bonus-glow');
-            cells.forEach((c) => c.classList.remove('win', 'landed'));
-            setMsg('🐯 Girando os rolos...');
+            cells.forEach((c) => c.classList.remove('win', 'landed', 'locked'));
+            setMsg('🍷 Girando os rolos...');
             SFX.spin();
 
-            // Começa a girar visualmente enquanto busca o resultado real na bot
             const intervalosCol = [];
             for (let col = 0; col < 3; col++) {
                 const idxs = [col, col + 3, col + 6];
@@ -913,13 +1407,13 @@
                     idxs.forEach((i) => {
                         cells[i].querySelector('.sym').textContent = POOL_EMOJIS[Math.floor(Math.random() * POOL_EMOJIS.length)];
                     });
-                }, 70);
+                }, 68);
                 intervalosCol.push(itv);
             }
 
             const [res] = await Promise.all([
                 enviarReq('slot', { aposta }),
-                dormir(turboAtivo ? 260 : 520)
+                dormir(turboAtivo ? 240 : 480)
             ]);
 
             if (!res.ok) {
@@ -940,54 +1434,49 @@
                 return;
             }
 
-            // Mostra saldo descontado antes de revelar o prêmio
+            // Mostra saldo debitado
             valSaldo.textContent = fmt(res.saldoAntes - res.aposta);
 
-            if (res.bonusLucy) {
-                slotFrame.classList.add('bonus-glow');
-                txtBanner.textContent = `✨ CARTA DA LUCY ATIVADA! (${res.simboloBonus || '😈'})`;
-                setMsg('🔥 CARTA DA LUCY ATIVADA!', 'won');
-                await dormir(turboAtivo ? 220 : 480);
-            }
-
-            // Para coluna 1 -> coluna 2 -> coluna 3 com os símbolos reais sorteados na bot
-            const passoCol = turboAtivo ? 130 : 280;
+            // Para as 3 colunas em sequência
+            const passoCol = turboAtivo ? 120 : 250;
             for (let col = 0; col < 3; col++) {
                 clearInterval(intervalosCol[col]);
                 const idxs = [col, col + 3, col + 6];
                 idxs.forEach((i) => {
                     const cel = cells[i];
                     cel.classList.remove('spinning');
-                    cel.querySelector('.sym').textContent = res.grade[i]?.emoji || '🍊';
+                    cel.querySelector('.sym').textContent = res.grade[i]?.emoji || '🍒';
                     cel.classList.add('landed');
                 });
                 SFX.stop(col);
                 if (col < 2) await dormir(passoCol);
             }
 
+            // Se caiu Garrafa de Vinho 🍷, voa direto pra garrafinha no canto superior!
+            if (Array.isArray(res.indicesGarrafas) && res.indicesGarrafas.length > 0) {
+                await animarGarrafasVoando(res.indicesGarrafas);
+                atualizarGarrafaUi(res.garrafas, true);
+            }
+
             saldoAtual = Number(res.saldo) || 0;
             valSaldo.textContent = fmt(saldoAtual);
             valGanho.textContent = fmt(res.premio || 0);
 
-            // Destaca todas as células das linhas vencedoras
-            const celulasVencedoras = new Set();
-            if (Array.isArray(res.linhasPremiadas)) {
-                res.linhasPremiadas.forEach((ln) => {
-                    (ln.indices || []).forEach((idx) => celulasVencedoras.add(idx));
-                });
-            }
-            celulasVencedoras.forEach((idx) => cells[idx]?.classList.add('win'));
+            const celWin = new Set();
+            (res.linhasPremiadas || []).forEach((ln) => (ln.indices || []).forEach((idx) => celWin.add(idx)));
+            celWin.forEach((idx) => cells[idx]?.classList.add('win'));
 
             if (res.premio > 0) {
-                const qtdLinhas = res.linhasPremiadas?.length || 1;
-                const extra10x = res.cartaCheia ? ' • CARTA CHEIA 10x!!' : '';
-                setMsg(`🎉 GANHOU +${fmt(res.premio)} Moedas (${qtdLinhas} linha${qtdLinhas > 1 ? 's' : ''})${extra10x}`, 'won');
-
-                if (res.cartaCheia || res.premio >= aposta * 5) {
-                    SFX.bigwin();
-                    bigwinTag.textContent = res.cartaCheia ? '🔥 CARTA CHEIA 10x 🔥' : (res.bonusLucy ? '😈 CARTA DA LUCY' : '🏆 GRANDE VITÓRIA');
-                    bigwinTitle.textContent = res.cartaCheia ? 'JACKPOT MÁXIMO!' : 'VOCÊ FORROU!';
+                const qtdL = res.linhasPremiadas?.length || 1;
+                const boostTxt = res.linhasPremiadas?.some((l) => l.bonusVinho) ? ' 🍷+Bônus!' : '';
+                setMsg(`🎉 GANHOU +${fmt(res.premio)} Moedas (${qtdL} linha${qtdL > 1 ? 's' : ''})${boostTxt}`, 'won');
+                if (res.cartaCheia || res.premio >= aposta * 8) {
+                    SFX.jackpot();
+                    bigwinGif.src = SPRITES.jackpot;
+                    bigwinTag.textContent = res.cartaCheia ? '🔥 CARTA CHEIA 10x 🔥' : '🏆 GRANDE VITÓRIA';
+                    bigwinTitle.textContent = 'VOCÊ FORROU!';
                     bigwinVal.textContent = `+${fmt(res.premio)} 🪙`;
+                    bigwinDesc.textContent = 'Belo acerto nas linhas da Lucy!';
                     bigwinOverlay.classList.add('show');
                     pararAuto();
                 } else {
@@ -997,32 +1486,50 @@
                 setMsg('Não foi dessa vez! Tente novamente.');
             }
 
-            if (!res.bonusLucy) {
-                txtBanner.textContent = 'WILD SUBSTITUI TUDO • 5 LINHAS';
+            // Suspense "QUASE SOLTOU" (dança do jackpot -> muda pra lucy_miss -> volta ao normal)
+            if (res.quaseJackpot && !res.bonusIniciado) {
+                setLucyMood('tease', '⚡ A LUCY VAI LIBERAR O JACKPOT?!');
+                SFX.tease();
+                await dormir(turboAtivo ? 650 : 1150);
+
+                setLucyMood('miss', '😈 Não foi dessa vez! A Lucy segurou a carta...');
+                SFX.miss();
+                await dormir(turboAtivo ? 850 : 1450);
+
+                setLucyMood('normal');
+            } else if (res.bonusIniciado && res.bonus) {
+                // LIBEROU O JACKPOT!
+                bonusAtual = res.bonus;
+                setLucyMood('jackpot', '🔥 JACKPOT LIBERADO!!');
+                await dormir(350);
+                await mostrarRodaMultiplicador(bonusAtual, res.motivoJackpot);
+                atualizarUiModoBonus();
+            } else {
+                setLucyMood('normal');
             }
 
             girando = false;
             btnGirar.disabled = false;
             btnGirar.classList.remove('girando');
-            spinLbl.textContent = 'GIRAR';
+            if (!bonusAtual?.ativo) spinLbl.textContent = 'GIRAR';
             atualizarControlesAposta();
 
-            if (autoAtivo) {
-                await dormir(turboAtivo ? 420 : 900);
-                if (autoAtivo && !girando) executarGiro();
+            if (autoAtivo && !bonusAtual?.ativo) {
+                await dormir(turboAtivo ? 380 : 820);
+                if (autoAtivo && !girando && !bonusAtual?.ativo) executarGiro();
             }
         }
 
         // Eventos dos botões
         btnMenos.addEventListener('click', () => {
-            if (girando || idxAposta <= 0) return;
+            if (girando || bonusAtual?.ativo || idxAposta <= 0) return;
             idxAposta--;
             SFX.click();
             atualizarControlesAposta();
         });
 
         btnMais.addEventListener('click', () => {
-            if (girando || idxAposta >= valoresAposta.length - 1) return;
+            if (girando || bonusAtual?.ativo || idxAposta >= valoresAposta.length - 1) return;
             idxAposta++;
             SFX.click();
             atualizarControlesAposta();
@@ -1048,12 +1555,19 @@
             btnSom.textContent = somAtivo ? '🔊' : '🔇';
         });
 
+        btnIniciarBonus.addEventListener('click', () => {
+            wheelOverlay.classList.remove('show');
+            atualizarUiModoBonus();
+            setMsg(`🔥 Toque em GRÁTIS para começar seus 10 Giros (${bonusAtual?.multiplicador || 2}x)!`, 'won');
+        });
+
         document.getElementById('btnInfo').addEventListener('click', () => modalInfo.classList.add('show'));
         document.getElementById('btnFecharInfo').addEventListener('click', () => modalInfo.classList.remove('show'));
         modalInfo.addEventListener('click', (e) => { if (e.target === modalInfo) modalInfo.classList.remove('show'); });
         document.getElementById('btnFecharBigwin').addEventListener('click', () => bigwinOverlay.classList.remove('show'));
 
         atualizarControlesAposta();
+        atualizarGarrafaUi(0, false);
         conectarWS();
     </script>
 </body>
