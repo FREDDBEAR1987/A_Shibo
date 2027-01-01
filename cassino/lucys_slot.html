@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Slot • Fortune Casino</title>
+    <style>
+        :root {
+            --bg-1: #16040b;
+            --bg-2: #2d0614;
+            --gold: #f5b942;
+            --gold-bright: #fef08a;
+            --gold-dark: #9a5b07;
+            --ruby: #ff2557;
+            --ruby-dark: #881337;
+            --panel: rgba(25, 7, 15, 0.92);
+            --ink: #fff8eb;
+            --muted: #d6b6c2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255, 37, 87, 0.35), transparent 55%),
+                radial-gradient(circle at 50% 100%, rgba(245, 185, 66, 0.2), transparent 55%),
+                linear-gradient(180deg, var(--bg-2), var(--bg-1));
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 440px;
+            height: 100dvh;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+            gap: 8px;
+            position: relative;
+        }
+
+        /* Topo */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .mascot {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, var(--ruby), var(--ruby-dark));
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            box-shadow: 0 0 14px rgba(245, 185, 66, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-txt h1 {
+            font-size: 0.92rem;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            background: linear-gradient(180deg, #fff6c2, #f5b942);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            line-height: 1.05;
+        }
+
+        .brand-sub {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.66rem;
+            color: var(--muted);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .dot-status {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #facc15;
+            display: inline-block;
+        }
+        .dot-status.on { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+        .dot-status.off { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+        .top-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid rgba(245, 185, 66, 0.4);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--gold-bright);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+
+        /* Banner Fortune / Multiplicador */
+        .banner-lucy {
+            background: linear-gradient(90deg, rgba(136, 19, 55, 0.85), rgba(180, 83, 9, 0.55), rgba(136, 19, 55, 0.85));
+            border: 1.5px solid rgba(245, 185, 66, 0.6);
+            border-radius: 12px;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .banner-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #fff3c4;
+        }
+
+        .badge-10x {
+            background: linear-gradient(135deg, #fde047, #d97706);
+            color: #2b080d;
+            font-size: 0.66rem;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+        }
+
+        /* Máquina 3x3 */
+        .machine-wrap {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .slot-frame {
+            position: relative;
+            background: linear-gradient(180deg, #4c0b22, #1f040e);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 10px;
+            box-shadow:
+                0 0 0 3px rgba(136, 19, 55, 0.75),
+                0 12px 30px rgba(0, 0, 0, 0.65),
+                inset 0 0 24px rgba(245, 185, 66, 0.16);
+        }
+
+        .slot-frame.bonus-glow {
+            border-color: #fde047;
+            box-shadow:
+                0 0 0 3px rgba(255, 37, 87, 0.9),
+                0 0 32px rgba(253, 224, 71, 0.65),
+                inset 0 0 30px rgba(253, 224, 71, 0.28);
+        }
+
+        .reels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #100308;
+            border-radius: 14px;
+            padding: 8px;
+            border: 1.5px solid rgba(245, 185, 66, 0.32);
+            position: relative;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 0.92;
+            border-radius: 12px;
+            background: radial-gradient(circle at 50% 35%, #3a0d1d, #19050c);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(2rem, 11vw, 3.1rem);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cell .sym {
+            display: inline-block;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+            transition: transform 0.15s ease;
+        }
+
+        .cell.spinning .sym {
+            animation: reelBlur 0.11s linear infinite;
+            opacity: 0.85;
+        }
+
+        .cell.landed .sym {
+            animation: landBounce 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+        }
+
+        .cell.win {
+            border-color: #fde047;
+            background: radial-gradient(circle at 50% 45%, rgba(253, 224, 71, 0.35), rgba(255, 37, 87, 0.45));
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.75), inset 0 0 12px rgba(255, 255, 255, 0.25);
+            z-index: 2;
+        }
+
+        .cell.win .sym {
+            animation: winPulse 0.65s ease-in-out infinite alternate;
+        }
+
+        @keyframes reelBlur {
+            0% { transform: translateY(-14px) scaleY(1.18); filter: blur(1.2px); }
+            50% { transform: translateY(14px) scaleY(1.18); filter: blur(1.2px); }
+            100% { transform: translateY(-14px) scaleY(1.18); filter: blur(1.2px); }
+        }
+
+        @keyframes landBounce {
+            0% { transform: translateY(-12px) scale(0.92); }
+            65% { transform: translateY(4px) scale(1.08); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        @keyframes winPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.16); }
+        }
+
+        /* Display de Resultado */
+        .win-strip {
+            min-height: 40px;
+            background: rgba(16, 4, 10, 0.86);
+            border: 1.5px solid rgba(245, 185, 66, 0.42);
+            border-radius: 12px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--muted);
+        }
+
+        .win-strip.won {
+            border-color: #fde047;
+            background: linear-gradient(90deg, rgba(180, 83, 9, 0.35), rgba(253, 224, 71, 0.2), rgba(180, 83, 9, 0.35));
+            color: #fef08a;
+            text-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+        }
+
+        .win-strip.error {
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        /* Painel Saldo + Aposta + Ganho */
+        .wallet-bar {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            gap: 6px;
+        }
+
+        .stat-box {
+            background: var(--panel);
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            border-radius: 12px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 0.56rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+        }
+
+        .stat-box strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.88rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--gold-bright);
+        }
+
+        .stat-box.win-box strong { color: #86efac; }
+
+        /* Controles Inferiores (Estilo Tigrinho: Turbo | - | GIRAR | + | Auto) */
+        .controls-dock {
+            background: linear-gradient(180deg, rgba(44, 9, 22, 0.96), rgba(18, 4, 10, 0.98));
+            border: 1.5px solid rgba(245, 185, 66, 0.45);
+            border-radius: 18px;
+            padding: 10px 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+        }
+
+        .side-pill {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(245, 185, 66, 0.35);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            font-size: 0.55rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .side-pill .ico { font-size: 1.05rem; line-height: 1; }
+        .side-pill.ativo {
+            border-color: #fde047;
+            background: rgba(245, 185, 66, 0.2);
+            color: #fef08a;
+            box-shadow: 0 0 12px rgba(245, 185, 66, 0.3);
+        }
+
+        .bet-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            background: linear-gradient(180deg, #521026, #280612);
+            color: var(--gold-bright);
+            font-size: 1.6rem;
+            font-weight: 900;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+        .bet-btn:active { transform: scale(0.9); }
+        .bet-btn:disabled { opacity: 0.4; }
+
+        .spin-btn {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: 3.5px solid #fef08a;
+            background: radial-gradient(circle at 35% 25%, #ff577f, #d9043d 55%, #7f0725);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow:
+                0 0 0 4px rgba(245, 185, 66, 0.3),
+                0 8px 24px rgba(255, 37, 87, 0.55);
+            transition: transform 0.12s ease;
+            position: relative;
+        }
+        .spin-btn:active { transform: scale(0.92); }
+        .spin-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .spin-btn .spin-ico { font-size: 1.85rem; line-height: 1; }
+        .spin-btn .spin-lbl { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.6px; margin-top: 2px; }
+        .spin-btn.girando .spin-ico { animation: rotateSpin 0.55s linear infinite; }
+
+        @keyframes rotateSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Overlay Grande Vitória */
+        .bigwin-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 2, 6, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 40;
+            padding: 20px;
+        }
+        .bigwin-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+
+        .bigwin-card {
+            width: 100%;
+            max-width: 340px;
+            background: radial-gradient(circle at 50% 20%, #68122f, #21040e);
+            border: 3px solid #fde047;
+            border-radius: 22px;
+            padding: 22px 18px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(253, 224, 71, 0.55);
+        }
+        .bigwin-tag {
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #2b080d;
+            background: linear-gradient(135deg, #fef08a, #f59e0b);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .bigwin-title {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #fef08a;
+            text-shadow: 0 0 18px rgba(253, 224, 71, 0.65);
+        }
+        .bigwin-val {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #fff;
+            margin: 10px 0 14px;
+        }
+        .bigwin-btn {
+            background: linear-gradient(135deg, #f5b942, #d97706);
+            color: #24060d;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Modal Tabela de Prêmios */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 2, 5, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 14px;
+        }
+        .modal-bg.show { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 380px;
+            background: #1f0610;
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 14px;
+            max-height: 85dvh;
+            overflow-y: auto;
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(245, 185, 66, 0.25);
+        }
+        .modal-head h2 { font-size: 0.9rem; color: var(--gold-bright); }
+        .close-btn {
+            width: 28px; height: 28px; border-radius: 8px;
+            border: 1px solid rgba(245, 185, 66, 0.4);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff; font-weight: 900; cursor: pointer;
+        }
+        .pay-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .pay-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(245, 185, 66, 0.22);
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+        .pay-item .em { font-size: 1.35rem; }
+        .pay-item .ml { color: var(--gold-bright); }
+        .rules-txt {
+            font-size: 0.72rem;
+            line-height: 1.45;
+            color: var(--muted);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="topbar">
+            <div class="brand">
+                <div class="mascot">🐯</div>
+                <div class="brand-txt">
+                    <h1>Lucy's Slot</h1>
+                    <div class="brand-sub">
+                        <span class="dot-status" id="dotStatus"></span>
+                        <span id="txtPlayer">Conectando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn" id="btnSom" title="Som">🔊</button>
+                <button class="icon-btn" id="btnInfo" title="Prêmios">ℹ️</button>
+            </div>
+        </div>
+
+        <div class="banner-lucy">
+            <div class="banner-left">
+                <span>😈</span>
+                <span id="txtBanner">WILD SUBSTITUI TUDO • 5 LINHAS</span>
+            </div>
+            <span class="badge-10x">CARTA CHEIA 10x</span>
+        </div>
+
+        <div class="machine-wrap">
+            <div class="slot-frame" id="slotFrame">
+                <div class="reels-grid" id="reelsGrid">
+                    <div class="cell" data-idx="0"><span class="sym">🍊</span></div>
+                    <div class="cell" data-idx="1"><span class="sym">😈</span></div>
+                    <div class="cell" data-idx="2"><span class="sym">👑</span></div>
+                    <div class="cell" data-idx="3"><span class="sym">💎</span></div>
+                    <div class="cell" data-idx="4"><span class="sym">😈</span></div>
+                    <div class="cell" data-idx="5"><span class="sym">🪙</span></div>
+                    <div class="cell" data-idx="6"><span class="sym">🧧</span></div>
+                    <div class="cell" data-idx="7"><span class="sym">🧨</span></div>
+                    <div class="cell" data-idx="8"><span class="sym">🍊</span></div>
+                </div>
+            </div>
+
+            <div class="win-strip" id="winStrip">
+                Conectando à sua carteira de Moedas Douradas...
+            </div>
+        </div>
+
+        <div class="wallet-bar">
+            <div class="stat-box">
+                <span>🪙 Seu Saldo</span>
+                <strong id="valSaldo">---</strong>
+            </div>
+            <div class="stat-box">
+                <span>💵 Aposta</span>
+                <strong id="valAposta">10</strong>
+            </div>
+            <div class="stat-box win-box">
+                <span>🏆 Ganho</span>
+                <strong id="valGanho">0</strong>
+            </div>
+        </div>
+
+        <div class="controls-dock">
+            <button class="side-pill" id="btnTurbo">
+                <span class="ico">⚡</span>
+                <span>Turbo</span>
+            </button>
+
+            <button class="bet-btn" id="btnMenos" aria-label="Diminuir aposta">−</button>
+
+            <button class="spin-btn" id="btnGirar" aria-label="Girar">
+                <span class="spin-ico" id="spinIco">🎰</span>
+                <span class="spin-lbl" id="spinLbl">GIRAR</span>
+            </button>
+
+            <button class="bet-btn" id="btnMais" aria-label="Aumentar aposta">+</button>
+
+            <button class="side-pill" id="btnAuto">
+                <span class="ico">🔁</span>
+                <span>Auto</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="bigwin-overlay" id="bigwinOverlay">
+        <div class="bigwin-card">
+            <div class="bigwin-tag" id="bigwinTag">SUPER VITÓRIA</div>
+            <div class="bigwin-title" id="bigwinTitle">CARTA DA LUCY!</div>
+            <div class="bigwin-val" id="bigwinVal">+0 🪙</div>
+            <button class="bigwin-btn" id="btnFecharBigwin">CONTINUAR</button>
+        </div>
+    </div>
+
+    <div class="modal-bg" id="modalInfo">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>🐯 Tabela de Prêmios • Lucy's Slot</h2>
+                <button class="close-btn" id="btnFecharInfo">✕</button>
+            </div>
+            <div class="pay-grid">
+                <div class="pay-item"><span class="em">😈</span><span>Wild Lucy</span><span class="ml">30x</span></div>
+                <div class="pay-item"><span class="em">👑</span><span>Coroa</span><span class="ml">15x</span></div>
+                <div class="pay-item"><span class="em">💎</span><span>Diamante</span><span class="ml">6x</span></div>
+                <div class="pay-item"><span class="em">🪙</span><span>Ouro</span><span class="ml">3x</span></div>
+                <div class="pay-item"><span class="em">🧧</span><span>Envelope</span><span class="ml">2x</span></div>
+                <div class="pay-item"><span class="em">🧨</span><span>Fogos</span><span class="ml">1.2x</span></div>
+                <div class="pay-item"><span class="em">🍊</span><span>Laranja</span><span class="ml">0.8x</span></div>
+            </div>
+            <div class="rules-txt">
+                • <b>5 Linhas:</b> Topo, Centro, Base e as 2 Diagonais.<br />
+                • <b>Wild 😈:</b> Substitui qualquer símbolo para fechar linha.<br />
+                • <b>Carta da Lucy:</b> Pode ativar aleatoriamente garantindo linhas premiadas.<br />
+                • <b>Carta Cheia 10x:</b> Fechou todos os 9 espaços iguais (+ Wilds)? O prêmio total multiplica por <b>10x</b>!<br />
+                • Todos os sorteios e saldos são validados diretamente na bot em tempo real.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const TOKEN = (params.get('tk') || '').trim();
+        const SEGREDO = (params.get('sk') || '').trim();
+        const PLAYER_NAME = (params.get('player') || 'Jogador').trim().slice(0, 18);
+        const WS_BASE = (params.get('ws') || 'wss://lucys-multiplayer.rubenssousa158.workers.dev').replace(/\/+$/, '');
+        const WS_URL = `${WS_BASE}/?room=lucys_cassino_hub`;
+
+        const POOL_EMOJIS = ['🍊', '🧨', '🧧', '🪙', '💎', '👑', '😈'];
+        let valoresAposta = [10, 20, 50, 100, 200, 500, 1000, 2500, 5000, 10000];
+        let idxAposta = 0;
+        let saldoAtual = 0;
+        let carregouSaldo = false;
+        let girando = false;
+        let turboAtivo = false;
+        let autoAtivo = false;
+        let somAtivo = true;
+
+        let ws = null;
+        let wsConectado = false;
+        let pingTimer = null;
+        let reconnectTimer = null;
+        let reqSeq = 0;
+        const pendentes = new Map();
+
+        const dotStatus = document.getElementById('dotStatus');
+        const txtPlayer = document.getElementById('txtPlayer');
+        const txtBanner = document.getElementById('txtBanner');
+        const slotFrame = document.getElementById('slotFrame');
+        const cells = Array.from(document.querySelectorAll('#reelsGrid .cell'));
+        const winStrip = document.getElementById('winStrip');
+        const valSaldo = document.getElementById('valSaldo');
+        const valAposta = document.getElementById('valAposta');
+        const valGanho = document.getElementById('valGanho');
+        const btnMenos = document.getElementById('btnMenos');
+        const btnMais = document.getElementById('btnMais');
+        const btnGirar = document.getElementById('btnGirar');
+        const spinLbl = document.getElementById('spinLbl');
+        const btnTurbo = document.getElementById('btnTurbo');
+        const btnAuto = document.getElementById('btnAuto');
+        const btnSom = document.getElementById('btnSom');
+        const bigwinOverlay = document.getElementById('bigwinOverlay');
+        const bigwinTag = document.getElementById('bigwinTag');
+        const bigwinTitle = document.getElementById('bigwinTitle');
+        const bigwinVal = document.getElementById('bigwinVal');
+        const modalInfo = document.getElementById('modalInfo');
+
+        const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
+        const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        // Áudio WebAudio sintético (zero arquivos externos)
+        let audioCtx = null;
+        function beep(freq, endFreq, dur, type = 'triangle', vol = 0.06, delay = 0) {
+            if (!somAtivo) return;
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            } catch {}
+        }
+
+        const SFX = {
+            click: () => beep(520, 680, 0.045, 'sine', 0.05),
+            spin: () => beep(240, 440, 0.12, 'sawtooth', 0.05),
+            stop: (col) => beep(260 + col * 70, 180 + col * 50, 0.07, 'triangle', 0.07),
+            win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, f * 1.02, 0.12, 'triangle', 0.08, i * 0.07)),
+            bigwin: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => beep(f, f * 1.04, 0.16, 'square', 0.06, i * 0.08)),
+            err: () => beep(190, 120, 0.14, 'sawtooth', 0.06)
+        };
+
+        function setStatus(ok, texto) {
+            dotStatus.classList.remove('on', 'off');
+            if (ok === true) dotStatus.classList.add('on');
+            else if (ok === false) dotStatus.classList.add('off');
+            txtPlayer.textContent = texto;
+        }
+
+        function setMsg(texto, tipo = '') {
+            winStrip.className = 'win-strip' + (tipo ? ` ${tipo}` : '');
+            winStrip.textContent = texto;
+        }
+
+        function atualizarControlesAposta() {
+            const aposta = valoresAposta[idxAposta] || 10;
+            valAposta.textContent = fmt(aposta);
+            btnMenos.disabled = girando || idxAposta <= 0;
+            btnMais.disabled = girando || idxAposta >= valoresAposta.length - 1;
+        }
+
+        function enviarReq(action, extra = {}) {
+            return new Promise((resolve) => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    return resolve({ ok: false, motivo: 'offline', mensagem: 'Sem conexão com a bot. Reconectando...' });
+                }
+                const reqId = `r_${Date.now()}_${++reqSeq}`;
+                const timer = setTimeout(() => {
+                    pendentes.delete(reqId);
+                    resolve({ ok: false, motivo: 'timeout', mensagem: 'Tempo esgotado. Tente girar novamente!' });
+                }, 8000);
+
+                pendentes.set(reqId, { resolve, timer });
+                try {
+                    ws.send(JSON.stringify({
+                        type: 'casino_req',
+                        reqId,
+                        action,
+                        token: TOKEN,
+                        segredo: SEGREDO,
+                        ...extra
+                    }));
+                } catch {
+                    clearTimeout(timer);
+                    pendentes.delete(reqId);
+                    resolve({ ok: false, motivo: 'erro_envio', mensagem: 'Falha ao enviar aposta.' });
+                }
+            });
+        }
+
+        async function carregarEstadoInicial() {
+            if (!TOKEN || !SEGREDO) {
+                setStatus(false, 'Card inválido');
+                setMsg('Abra o jogo pelo card enviado pela Lucy no grupo!', 'error');
+                return;
+            }
+            const res = await enviarReq('estado');
+            if (!res.ok) {
+                setStatus(false, res.motivo === 'bot_offline' ? 'Bot reconectando...' : 'Sessão expirada');
+                setMsg(res.mensagem || 'Não foi possível carregar seu saldo.', 'error');
+                return;
+            }
+            saldoAtual = Number(res.saldo) || 0;
+            carregouSaldo = true;
+            if (Array.isArray(res.valoresAposta) && res.valoresAposta.length > 0) {
+                valoresAposta = res.valoresAposta;
+            }
+            valSaldo.textContent = fmt(saldoAtual);
+            setStatus(true, `${res.nome || PLAYER_NAME} • Online`);
+            atualizarControlesAposta();
+            setMsg('Escolha sua aposta (- / +) e toque em GIRAR!');
+        }
+
+        function conectarWS() {
+            clearTimeout(reconnectTimer);
+            clearInterval(pingTimer);
+            if (ws) { try { ws.close(); } catch {} }
+
+            setStatus(null, `${PLAYER_NAME} • Conectando...`);
+            let sock;
+            try {
+                sock = new WebSocket(WS_URL);
+            } catch {
+                agendarReconexao();
+                return;
+            }
+            ws = sock;
+
+            sock.onopen = () => {
+                if (ws !== sock) return;
+                wsConectado = true;
+                pingTimer = setInterval(() => {
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        try { ws.send('ping'); } catch {}
+                    }
+                }, 18000);
+                carregarEstadoInicial();
+            };
+
+            sock.onmessage = (ev) => {
+                if (ev.data === 'pong') return;
+                let msg;
+                try { msg = JSON.parse(ev.data); } catch { return; }
+                if (msg.type === 'casino_res' && msg.reqId && pendentes.has(msg.reqId)) {
+                    const item = pendentes.get(msg.reqId);
+                    clearTimeout(item.timer);
+                    pendentes.delete(msg.reqId);
+                    item.resolve(msg.data || { ok: false, mensagem: 'Resposta vazia.' });
+                }
+            };
+
+            const aoFechar = () => {
+                if (ws !== sock) return;
+                wsConectado = false;
+                clearInterval(pingTimer);
+                setStatus(false, 'Reconectando...');
+                for (const [id, item] of pendentes.entries()) {
+                    clearTimeout(item.timer);
+                    item.resolve({ ok: false, motivo: 'desconectado', mensagem: 'Conexão caiu. Reconectando...' });
+                    pendentes.delete(id);
+                }
+                agendarReconexao();
+            };
+
+            sock.onclose = aoFechar;
+            sock.onerror = () => { try { sock.close(); } catch {} };
+        }
+
+        function agendarReconexao() {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(() => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) conectarWS();
+            }, 2500);
+        }
+
+        function pararAuto() {
+            autoAtivo = false;
+            btnAuto.classList.remove('ativo');
+        }
+
+        async function executarGiro() {
+            if (girando) return;
+            if (!wsConectado || !carregouSaldo) {
+                SFX.err();
+                setMsg('Aguarde a conexão com a bot ficar online!', 'error');
+                return;
+            }
+
+            const aposta = valoresAposta[idxAposta] || 10;
+            if (saldoAtual < aposta) {
+                SFX.err();
+                pararAuto();
+                setMsg(`Saldo insuficiente! Você tem ${fmt(saldoAtual)} Moedas.`, 'error');
+                return;
+            }
+
+            girando = true;
+            btnGirar.disabled = true;
+            btnGirar.classList.add('girando');
+            spinLbl.textContent = '...';
+            atualizarControlesAposta();
+            valGanho.textContent = '0';
+            slotFrame.classList.remove('bonus-glow');
+            cells.forEach((c) => c.classList.remove('win', 'landed'));
+            setMsg('🐯 Girando os rolos...');
+            SFX.spin();
+
+            // Começa a girar visualmente enquanto busca o resultado real na bot
+            const intervalosCol = [];
+            for (let col = 0; col < 3; col++) {
+                const idxs = [col, col + 3, col + 6];
+                idxs.forEach((i) => cells[i].classList.add('spinning'));
+                const itv = setInterval(() => {
+                    idxs.forEach((i) => {
+                        cells[i].querySelector('.sym').textContent = POOL_EMOJIS[Math.floor(Math.random() * POOL_EMOJIS.length)];
+                    });
+                }, 70);
+                intervalosCol.push(itv);
+            }
+
+            const [res] = await Promise.all([
+                enviarReq('slot', { aposta }),
+                dormir(turboAtivo ? 260 : 520)
+            ]);
+
+            if (!res.ok) {
+                intervalosCol.forEach(clearInterval);
+                cells.forEach((c) => c.classList.remove('spinning'));
+                if (typeof res.saldo === 'number') {
+                    saldoAtual = res.saldo;
+                    valSaldo.textContent = fmt(saldoAtual);
+                }
+                SFX.err();
+                pararAuto();
+                setMsg(res.mensagem || 'Erro ao girar.', 'error');
+                girando = false;
+                btnGirar.disabled = false;
+                btnGirar.classList.remove('girando');
+                spinLbl.textContent = 'GIRAR';
+                atualizarControlesAposta();
+                return;
+            }
+
+            // Mostra saldo descontado antes de revelar o prêmio
+            valSaldo.textContent = fmt(res.saldoAntes - res.aposta);
+
+            if (res.bonusLucy) {
+                slotFrame.classList.add('bonus-glow');
+                txtBanner.textContent = `✨ CARTA DA LUCY ATIVADA! (${res.simboloBonus || '😈'})`;
+                setMsg('🔥 CARTA DA LUCY ATIVADA!', 'won');
+                await dormir(turboAtivo ? 220 : 480);
+            }
+
+            // Para coluna 1 -> coluna 2 -> coluna 3 com os símbolos reais sorteados na bot
+            const passoCol = turboAtivo ? 130 : 280;
+            for (let col = 0; col < 3; col++) {
+                clearInterval(intervalosCol[col]);
+                const idxs = [col, col + 3, col + 6];
+                idxs.forEach((i) => {
+                    const cel = cells[i];
+                    cel.classList.remove('spinning');
+                    cel.querySelector('.sym').textContent = res.grade[i]?.emoji || '🍊';
+                    cel.classList.add('landed');
+                });
+                SFX.stop(col);
+                if (col < 2) await dormir(passoCol);
+            }
+
+            saldoAtual = Number(res.saldo) || 0;
+            valSaldo.textContent = fmt(saldoAtual);
+            valGanho.textContent = fmt(res.premio || 0);
+
+            // Destaca todas as células das linhas vencedoras
+            const celulasVencedoras = new Set();
+            if (Array.isArray(res.linhasPremiadas)) {
+                res.linhasPremiadas.forEach((ln) => {
+                    (ln.indices || []).forEach((idx) => celulasVencedoras.add(idx));
+                });
+            }
+            celulasVencedoras.forEach((idx) => cells[idx]?.classList.add('win'));
+
+            if (res.premio > 0) {
+                const qtdLinhas = res.linhasPremiadas?.length || 1;
+                const extra10x = res.cartaCheia ? ' • CARTA CHEIA 10x!!' : '';
+                setMsg(`🎉 GANHOU +${fmt(res.premio)} Moedas (${qtdLinhas} linha${qtdLinhas > 1 ? 's' : ''})${extra10x}`, 'won');
+
+                if (res.cartaCheia || res.premio >= aposta * 5) {
+                    SFX.bigwin();
+                    bigwinTag.textContent = res.cartaCheia ? '🔥 CARTA CHEIA 10x 🔥' : (res.bonusLucy ? '😈 CARTA DA LUCY' : '🏆 GRANDE VITÓRIA');
+                    bigwinTitle.textContent = res.cartaCheia ? 'JACKPOT MÁXIMO!' : 'VOCÊ FORROU!';
+                    bigwinVal.textContent = `+${fmt(res.premio)} 🪙`;
+                    bigwinOverlay.classList.add('show');
+                    pararAuto();
+                } else {
+                    SFX.win();
+                }
+            } else {
+                setMsg('Não foi dessa vez! Tente novamente.');
+            }
+
+            if (!res.bonusLucy) {
+                txtBanner.textContent = 'WILD SUBSTITUI TUDO • 5 LINHAS';
+            }
+
+            girando = false;
+            btnGirar.disabled = false;
+            btnGirar.classList.remove('girando');
+            spinLbl.textContent = 'GIRAR';
+            atualizarControlesAposta();
+
+            if (autoAtivo) {
+                await dormir(turboAtivo ? 420 : 900);
+                if (autoAtivo && !girando) executarGiro();
+            }
+        }
+
+        // Eventos dos botões
+        btnMenos.addEventListener('click', () => {
+            if (girando || idxAposta <= 0) return;
+            idxAposta--;
+            SFX.click();
+            atualizarControlesAposta();
+        });
+
+        btnMais.addEventListener('click', () => {
+            if (girando || idxAposta >= valoresAposta.length - 1) return;
+            idxAposta++;
+            SFX.click();
+            atualizarControlesAposta();
+        });
+
+        btnGirar.addEventListener('click', executarGiro);
+
+        btnTurbo.addEventListener('click', () => {
+            turboAtivo = !turboAtivo;
+            btnTurbo.classList.toggle('ativo', turboAtivo);
+            SFX.click();
+        });
+
+        btnAuto.addEventListener('click', () => {
+            autoAtivo = !autoAtivo;
+            btnAuto.classList.toggle('ativo', autoAtivo);
+            SFX.click();
+            if (autoAtivo && !girando) executarGiro();
+        });
+
+        btnSom.addEventListener('click', () => {
+            somAtivo = !somAtivo;
+            btnSom.textContent = somAtivo ? '🔊' : '🔇';
+        });
+
+        document.getElementById('btnInfo').addEventListener('click', () => modalInfo.classList.add('show'));
+        document.getElementById('btnFecharInfo').addEventListener('click', () => modalInfo.classList.remove('show'));
+        modalInfo.addEventListener('click', (e) => { if (e.target === modalInfo) modalInfo.classList.remove('show'); });
+        document.getElementById('btnFecharBigwin').addEventListener('click', () => bigwinOverlay.classList.remove('show'));
+
+        atualizarControlesAposta();
+        conectarWS();
+    </script>
+</body>
+</html>
