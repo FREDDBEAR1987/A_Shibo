@@ -78,7 +78,7 @@
         }
         .board {
             width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-            border-radius: 8px; overflow: hidden; border: 1.5px solid rgba(0,0,0,0.5);
+            border-radius: 8px; overflow: hidden; border: 1.5px solid rgba(0,0,0,0.5); position: relative;
         }
         .sq {
             position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -90,21 +90,44 @@
         .sq.hint::after {
             content: ''; width: 32%; height: 32%; border-radius: 50%;
             background: rgba(74, 222, 128, 0.85); box-shadow: 0 0 10px #4ade80;
+            animation: hintPop 0.2s ease;
         }
         .sq.hint-cap::after {
             content: ''; width: 72%; height: 72%; border-radius: 50%;
             border: 3.5px solid #fde047; background: rgba(255, 37, 87, 0.35); box-shadow: 0 0 12px #ff2557;
+            animation: hintPop 0.2s ease;
         }
         .piece {
             width: 78%; height: 78%; border-radius: 50%; position: relative;
             display: flex; align-items: center; justify-content: center;
-            transition: transform 0.14s ease;
+            will-change: transform;
             box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 3px 5px rgba(255,255,255,0.45);
         }
         .piece.w { background: radial-gradient(circle at 32% 28%, #ffffff, #e2e8f0 62%, #94a3b8); border: 2.5px solid #f5b942; color: #b45309; }
         .piece.b { background: radial-gradient(circle at 32% 28%, #ff4d79, #be123c 60%, #5c061d); border: 2.5px solid #fde047; color: #fef08a; }
         .piece.must { animation: pulsePiece 0.8s ease-in-out infinite alternate; }
+        .piece.sliding {
+            z-index: 25;
+            box-shadow: 0 10px 18px rgba(0,0,0,0.72), 0 0 14px rgba(253, 224, 71, 0.55);
+        }
         .piece .crown { font-size: clamp(0.85rem, 4vw, 1.25rem); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65)); }
+        .piece.promoted .crown { animation: crownPop 0.55s cubic-bezier(0.22, 1.6, 0.36, 1); }
+
+        .piece.ghost-cap {
+            position: absolute;
+            pointer-events: none;
+            z-index: 15;
+            animation: capVanish 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .cap-ring {
+            position: absolute;
+            width: 82%; height: 82%;
+            border-radius: 50%;
+            border: 3px solid #fde047;
+            pointer-events: none;
+            z-index: 16;
+            animation: capRingBurst 0.42s ease-out forwards;
+        }
 
         .status-strip {
             min-height: 32px; background: rgba(16, 4, 10, 0.88); border: 1px solid rgba(245,185,66,0.35); border-radius: 10px;
@@ -129,7 +152,7 @@
         }
         .btn-quit:active { transform: scale(0.94); }
 
-        /* Overlays (Apostas, Cancelado/Saldo, Fim de Jogo, Confirmar Desistência) */
+        /* Overlays */
         .overlay {
             position: fixed; inset: 0; background: rgba(9, 2, 6, 0.9);
             display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40;
@@ -189,6 +212,17 @@
         .result-val.loss { color: #fca5a5; }
 
         @keyframes pulsePiece { 0% { transform: scale(1); } 100% { transform: scale(1.09); box-shadow: 0 0 14px #fde047; } }
+        @keyframes hintPop { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes crownPop { 0% { transform: scale(0.2) rotate(-25deg); } 65% { transform: scale(1.4) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes capVanish {
+            0% { transform: scale(1); opacity: 1; }
+            35% { transform: scale(1.18); opacity: 0.95; filter: brightness(1.5); }
+            100% { transform: scale(0.1); opacity: 0; }
+        }
+        @keyframes capRingBurst {
+            0% { transform: scale(0.5); opacity: 0.95; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
     </style>
 </head>
 <body>
@@ -316,6 +350,7 @@
         let selPos = null;
         let lastSyncMs = Date.now();
         let fimJaMostrado = false;
+        let ultimaChaveMove = '';
 
         const $ = (id) => document.getElementById(id);
         const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
@@ -337,8 +372,9 @@
         }
         const SFX = {
             click: () => beep(520, 660, 0.04, 'sine', 0.04),
-            move: () => beep(300, 220, 0.06, 'triangle', 0.06),
+            move: () => beep(300, 220, 0.07, 'triangle', 0.06),
             cap: () => { beep(420, 720, 0.08, 'square', 0.06); beep(680, 960, 0.08, 'triangle', 0.06, 0.06); },
+            promo: () => [587, 784, 1046].forEach((f, i) => beep(f, f * 1.05, 0.09, 'triangle', 0.07, i * 0.06)),
             win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, f, 0.12, 'triangle', 0.08, i * 0.08)),
             err: () => beep(190, 110, 0.14, 'sawtooth', 0.06)
         };
@@ -425,15 +461,42 @@
             $('btnMais').disabled = travado || idxAposta >= valoresAposta.length - 1;
         }
 
+        function montarChaveMove(st) {
+            if (!st || !st.ultimoMovimento) return '';
+            const lm = st.ultimoMovimento;
+            const caps = (st.capturadas || [0, 0]).join(',');
+            const pecaDestino = st.board?.[lm.to[0]]?.[lm.to[1]] || '';
+            return `${lm.from[0]},${lm.from[1]}>${lm.to[0]},${lm.to[1]}|${caps}|${st.turno}|${pecaDestino}`;
+        }
+
         function aplicarEstado(novo) {
             if (!novo || !novo.pvp) return;
-            const prevTurno = estado?.jogoEstado?.turno;
-            const prevCaps = estado?.jogoEstado?.capturadas ? (estado.jogoEstado.capturadas[0] + estado.jogoEstado.capturadas[1]) : 0;
+            const prevBoard = estado?.jogoEstado?.board || null;
+
+            const novaChaveMove = montarChaveMove(novo.jogoEstado);
+            let animInfo = null;
+
+            if (prevBoard && novo.jogoEstado?.ultimoMovimento && novaChaveMove && novaChaveMove !== ultimaChaveMove) {
+                const lm = novo.jogoEstado.ultimoMovimento;
+                const pecaAntes = prevBoard[lm.from[0]]?.[lm.from[1]] || null;
+                const pecaDepois = novo.jogoEstado.board?.[lm.to[0]]?.[lm.to[1]] || null;
+                const pecaCap = lm.cap ? (prevBoard[lm.cap[0]]?.[lm.cap[1]] || null) : null;
+                const promoveu = Boolean(
+                    (pecaAntes === 'w' && pecaDepois === 'W') ||
+                    (pecaAntes === 'b' && pecaDepois === 'B')
+                );
+                animInfo = { from: lm.from, to: lm.to, cap: lm.cap, pecaCap, promoveu };
+
+                if (promoveu) SFX.promo();
+                else if (lm.cap) SFX.cap();
+                else SFX.move();
+                selPos = null;
+            }
+            if (novaChaveMove) ultimaChaveMove = novaChaveMove;
 
             estado = novo;
             lastSyncMs = Date.now();
 
-            // Atualiza lista de valores permitidos preservando escolha se possível
             if (Array.isArray(novo.valoresAposta) && novo.valoresAposta.length > 0) {
                 const atualVal = valoresAposta[idxAposta];
                 valoresAposta = novo.valoresAposta;
@@ -459,15 +522,8 @@
                 const caps = novo.jogoEstado.capturadas || [0, 0];
                 $('capMe').textContent = `Capturas: ${caps[novo.meuSeat] || 0}`;
                 $('capAdv').textContent = `Capturas: ${caps[novo.meuSeat === 0 ? 1 : 0] || 0}`;
-                const totalCaps = caps[0] + caps[1];
-                if (prevTurno !== undefined && (prevTurno !== novo.jogoEstado.turno || totalCaps !== prevCaps)) {
-                    if (totalCaps > prevCaps) SFX.cap();
-                    else SFX.move();
-                    selPos = null;
-                }
             }
 
-            // Controle de Overlays conforme status
             if (novo.status === 'aguardando_oponente' || novo.status === 'apostas') {
                 $('ovBet').classList.add('show');
                 $('ovEnd').classList.remove('show');
@@ -478,7 +534,7 @@
                 $('vsS0').textContent = j0 ? (j0.apostaConfirmada ? `✅ Apostou ${fmt(j0.aposta)} 🪙` : (j0.conectado ? '🟢 Escolhendo...' : '🟡 Entrando')) : 'Aguardando';
                 $('vsS0').className = j0?.apostaConfirmada ? 'ok' : '';
                 $('vsP1').textContent = j1 ? j1.nome : 'Aguardando...';
-                $('vsS1').textContent = j1 ? (j1.apostaConfirmada ? `✅ Apostou ${fmt(j1.aposta)} 🪙` : (j1.conectado ? '🟢 Escolhendo...' : '🟡 Aguardando abrir')) : 'Digite &dama no grupo';
+                $('vsS1').textContent = j1 ? (j1.apostaConfirmada ? `✅ Apostou ${fmt(j1.aposta)} 🪙` : (j1.conectado ? '🟢 Escolhendo...' : '🟡 Aguardando abrir')) : 'Digite &aceitar no grupo';
                 $('vsS1').className = j1?.apostaConfirmada ? 'ok' : '';
 
                 $('betWallet').textContent = `🪙 Seu Saldo: ${fmt(novo.meuSaldo)} Moedas Douradas`;
@@ -521,17 +577,17 @@
                 } else {
                     $('statusStrip').textContent = `⏳ Vez de ${novo.adversario?.nome || 'adversário'}...`;
                 }
-                renderBoard();
+                renderBoard(animInfo);
             } else if (novo.status === 'cancelada' || novo.status === 'finalizada') {
                 $('ovBet').classList.remove('show');
                 $('ovConfirmQuit').classList.remove('show');
                 $('barMe').classList.remove('vez');
                 $('barAdv').classList.remove('vez');
-                if (novo.jogoEstado) renderBoard();
+                if (novo.jogoEstado) renderBoard(animInfo);
 
                 if (!fimJaMostrado) {
                     fimJaMostrado = true;
-                    mostrarTelaFim(novo);
+                    setTimeout(() => mostrarTelaFim(novo), animInfo ? 380 : 0);
                 }
             }
         }
@@ -586,7 +642,7 @@
             $('ovEnd').classList.add('show');
         }
 
-        function renderBoard() {
+        function renderBoard(animInfo = null) {
             const boardEl = $('board');
             boardEl.innerHTML = '';
             const st = estado?.jogoEstado;
@@ -604,6 +660,7 @@
             }
 
             const lm = st.ultimoMovimento;
+            const sqMap = new Map();
 
             for (let vr = 0; vr < 8; vr++) {
                 for (let vc = 0; vc < 8; vc++) {
@@ -629,11 +686,67 @@
                         if (p === 'W' || p === 'B') {
                             pe.innerHTML = '<span class="crown">👑</span>';
                         }
+                        if (animInfo?.promoveu && animInfo.to[0] === r && animInfo.to[1] === c) {
+                            pe.classList.add('promoted');
+                        }
                         sq.appendChild(pe);
                     }
 
                     sq.addEventListener('click', () => aoClicarCasa(r, c));
+                    sqMap.set(chave, sq);
                     boardEl.appendChild(sq);
+                }
+            }
+
+            // Animação fluida (FLIP) da peça deslizando de "from" até "to" + estouro na peça capturada
+            if (animInfo) {
+                const fromSq = sqMap.get(`${animInfo.from[0]},${animInfo.from[1]}`);
+                const toSq = sqMap.get(`${animInfo.to[0]},${animInfo.to[1]}`);
+                const pieceEl = toSq?.querySelector('.piece');
+
+                if (fromSq && toSq && pieceEl) {
+                    const rFrom = fromSq.getBoundingClientRect();
+                    const rTo = toSq.getBoundingClientRect();
+                    const dx = rFrom.left - rTo.left;
+                    const dy = rFrom.top - rTo.top;
+
+                    pieceEl.classList.add('sliding');
+                    pieceEl.style.transition = 'none';
+                    pieceEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.12)`;
+
+                    // Força reflow para o navegador registrar a posição inicial
+                    void pieceEl.offsetWidth;
+
+                    requestAnimationFrame(() => {
+                        pieceEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+                        pieceEl.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+                    });
+
+                    setTimeout(() => {
+                        pieceEl.classList.remove('sliding');
+                        pieceEl.style.transition = '';
+                        pieceEl.style.transform = '';
+                    }, 310);
+                }
+
+                if (animInfo.cap && animInfo.pecaCap) {
+                    const capSq = sqMap.get(`${animInfo.cap[0]},${animInfo.cap[1]}`);
+                    if (capSq) {
+                        const ghost = document.createElement('div');
+                        const ehW = animInfo.pecaCap === 'w' || animInfo.pecaCap === 'W';
+                        ghost.className = `piece ${ehW ? 'w' : 'b'} ghost-cap`;
+                        if (animInfo.pecaCap === 'W' || animInfo.pecaCap === 'B') {
+                            ghost.innerHTML = '<span class="crown">👑</span>';
+                        }
+                        const ring = document.createElement('div');
+                        ring.className = 'cap-ring';
+                        capSq.appendChild(ghost);
+                        capSq.appendChild(ring);
+                        setTimeout(() => {
+                            ghost.remove();
+                            ring.remove();
+                        }, 440);
+                    }
                 }
             }
         }
@@ -642,7 +755,6 @@
             if (!estado || estado.status !== 'jogando' || estado.jogoEstado?.turno !== estado.meuSeat) return;
             const legais = estado.movimentosLegais || [];
 
-            // Se já tem peça selecionada e clicou em um destino válido -> envia lance pra bot!
             if (selPos) {
                 const lance = legais.find((m) => m.from[0] === selPos[0] && m.from[1] === selPos[1] && m.to[0] === r && m.to[1] === c);
                 if (lance) {
@@ -659,7 +771,6 @@
                 }
             }
 
-            // Senão, tenta selecionar uma peça que tenha movimentos legais
             const temMov = legais.some((m) => m.from[0] === r && m.from[1] === c);
             if (temMov) {
                 selPos = [r, c];
@@ -677,7 +788,6 @@
             }
         }
 
-        // Botões da tela de apostas e ações
         $('btnMenos').addEventListener('click', () => { if (idxAposta > 0) { idxAposta--; SFX.click(); atualizarPickerAposta(); } });
         $('btnMais').addEventListener('click', () => { if (idxAposta < valoresAposta.length - 1) { idxAposta++; SFX.click(); atualizarPickerAposta(); } });
 
@@ -715,7 +825,6 @@
         $('btnCloseEnd').addEventListener('click', () => $('ovEnd').classList.remove('show'));
         $('btnSom').addEventListener('click', () => { somAtivo = !somAtivo; $('btnSom').textContent = somAtivo ? '🔊' : '🔇'; });
 
-        // Atualização suave do cronômetro
         setInterval(() => {
             if (!estado) return;
             const dec = Date.now() - lastSyncMs;
