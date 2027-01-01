@@ -253,7 +253,7 @@
         }
         .opt-card:active { transform: scale(0.95); }
         .opt-card .opt-title { display: block; font-size: 0.7rem; font-weight: 900; }
-        .opt-card .opt-sub { display: block; font-size: 0.56rem; color: var(--muted); margin-top: 1px; }
+        .opt-card .opt-sub { display: block; font-size: 0.54rem; color: var(--muted); margin-top: 1px; }
         .opt-card .opt-mult {
             display: inline-block;
             margin-top: 4px;
@@ -286,7 +286,7 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: 800;
             color: var(--muted);
         }
@@ -401,35 +401,35 @@
             </div>
 
             <div class="options-grid" id="optionsGrid">
-                <button class="opt-card selecionado" data-opt="baixo" data-mult="2.2">
-                    <span class="opt-title">⬇️ Abaixo 7</span>
-                    <span class="opt-sub">Soma 2 a 6</span>
-                    <span class="opt-mult">2.2x</span>
+                <button class="opt-card selecionado" data-opt="baixo" data-mult="3.1">
+                    <span class="opt-title">⬇️ Baixo</span>
+                    <span class="opt-sub">Soma 2 a 5</span>
+                    <span class="opt-mult">3.1x</span>
                 </button>
-                <button class="opt-card" data-opt="sete" data-mult="5.5">
+                <button class="opt-card" data-opt="sete" data-mult="5.2">
                     <span class="opt-title">🎯 Exato 7</span>
                     <span class="opt-sub">Na mosca</span>
-                    <span class="opt-mult">5.5x</span>
+                    <span class="opt-mult">5.2x</span>
                 </button>
-                <button class="opt-card" data-opt="alto" data-mult="2.2">
-                    <span class="opt-title">⬆️ Acima 7</span>
-                    <span class="opt-sub">Soma 8 a 12</span>
-                    <span class="opt-mult">2.2x</span>
+                <button class="opt-card" data-opt="alto" data-mult="3.1">
+                    <span class="opt-title">⬆️ Alto</span>
+                    <span class="opt-sub">Soma 9 a 12</span>
+                    <span class="opt-mult">3.1x</span>
                 </button>
-                <button class="opt-card" data-opt="par" data-mult="1.9">
+                <button class="opt-card" data-opt="par" data-mult="2.6">
                     <span class="opt-title">🔵 Par</span>
-                    <span class="opt-sub">2,4,6,8,10,12</span>
-                    <span class="opt-mult">1.9x</span>
+                    <span class="opt-sub">Sem dupla</span>
+                    <span class="opt-mult">2.6x</span>
                 </button>
-                <button class="opt-card" data-opt="dupla" data-mult="5.5">
+                <button class="opt-card" data-opt="dupla" data-mult="5.2">
                     <span class="opt-title">👯 Dupla</span>
                     <span class="opt-sub">Dados iguais</span>
-                    <span class="opt-mult">5.5x</span>
+                    <span class="opt-mult">5.2x</span>
                 </button>
-                <button class="opt-card" data-opt="impar" data-mult="1.9">
+                <button class="opt-card" data-opt="impar" data-mult="2.6">
                     <span class="opt-title">🔴 Ímpar</span>
-                    <span class="opt-sub">3,5,7,9,11</span>
-                    <span class="opt-mult">1.9x</span>
+                    <span class="opt-sub">Sem 7</span>
+                    <span class="opt-mult">2.6x</span>
                 </button>
             </div>
 
@@ -449,7 +449,7 @@
             </div>
             <div class="stat-box ret">
                 <span>💰 Possível Prêmio</span>
-                <strong id="valRetorno">22</strong>
+                <strong id="valRetorno">31</strong>
             </div>
         </div>
 
@@ -471,7 +471,6 @@
         const WS_BASE = (params.get('ws') || 'wss://lucys-multiplayer.rubenssousa158.workers.dev').replace(/\/+$/, '');
         const WS_URL = `${WS_BASE}/?room=lucys_cassino_hub`;
 
-        // Mapa de pintas do dado 3x3 (índices 0..8)
         const PIP_MAP = {
             1: [4],
             2: [0, 8],
@@ -484,7 +483,7 @@
         let valoresAposta = [10, 20, 50, 100, 200, 500, 1000, 2500, 5000, 10000];
         let idxAposta = 0;
         let opcaoAtual = 'baixo';
-        let multAtual = 2.2;
+        let multAtual = 3.1;
         let saldoAtual = 0;
         let carregouSaldo = false;
         let rolando = false;
@@ -516,7 +515,6 @@
         const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
         const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
-        // Monta as 9 pintas de cada dado
         [die1, die2].forEach((el) => {
             for (let i = 0; i < 9; i++) {
                 const p = document.createElement('span');
@@ -784,7 +782,15 @@
                 setMsg(`🎉 VOCÊ GANHOU +${fmt(res.premio)} Moedas (${res.opcao?.nome || opcaoAtual})!`, 'won');
             } else {
                 SFX.loss();
-                setMsg(`❌ Deu ${res.soma} (${d1} + ${d2}). Não bateu ${res.opcao?.nome || opcaoAtual}.`, 'loss');
+                if (opcaoAtual === 'par' && d1 === d2) {
+                    setMsg(`❌ Deu Dupla (${d1}+${d2}=${res.soma})! No Par, Dupla é da banca.`, 'loss');
+                } else if (opcaoAtual === 'impar' && res.soma === 7) {
+                    setMsg(`❌ Deu 7 (${d1}+${d2})! No Ímpar, o 7 é da banca.`, 'loss');
+                } else if ((opcaoAtual === 'baixo' || opcaoAtual === 'alto') && res.soma >= 6 && res.soma <= 8) {
+                    setMsg(`❌ Deu ${res.soma} (${d1}+${d2}) — Zona da Banca (6, 7, 8)!`, 'loss');
+                } else {
+                    setMsg(`❌ Deu ${res.soma} (${d1} + ${d2}). Não bateu ${res.opcao?.nome || opcaoAtual}.`, 'loss');
+                }
             }
 
             rolando = false;
@@ -793,14 +799,13 @@
             atualizarControles();
         }
 
-        // Seleção das 6 opções
         document.querySelectorAll('#optionsGrid .opt-card').forEach((card) => {
             card.addEventListener('click', () => {
                 if (rolando) return;
                 document.querySelectorAll('#optionsGrid .opt-card').forEach((c) => c.classList.remove('selecionado'));
                 card.classList.add('selecionado');
                 opcaoAtual = card.dataset.opt;
-                multAtual = Number(card.dataset.mult) || 2;
+                multAtual = Number(card.dataset.mult) || 2.6;
                 SFX.click();
                 atualizarControles();
             });
