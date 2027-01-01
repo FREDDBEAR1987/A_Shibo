@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Lucy's Dama • PvP Apostado</title>
+    <style>
+        :root {
+            --bg-1: #12040a;
+            --bg-2: #280714;
+            --gold: #f5b942;
+            --gold-bright: #fef08a;
+            --ruby: #ff2557;
+            --panel: rgba(24, 7, 15, 0.94);
+            --ink: #fff8eb;
+            --muted: #d6b6c2;
+            --sq-light: #f1d9b5;
+            --sq-dark: #7a3e28;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+        html, body {
+            width: 100%; height: 100dvh; overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, rgba(255, 37, 87, 0.28), transparent 55%), linear-gradient(180deg, var(--bg-2), var(--bg-1));
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+        }
+        .app {
+            width: 100%; max-width: 440px; height: 100dvh; margin: 0 auto;
+            display: flex; flex-direction: column; padding: 7px 10px calc(8px + env(safe-area-inset-bottom)); gap: 6px; position: relative;
+        }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; }
+        .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .brand h1 {
+            font-size: 0.86rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;
+            background: linear-gradient(180deg, #fff6c2, #f5b942); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .pill-net {
+            display: inline-flex; align-items: center; gap: 4px; font-size: 0.6rem; font-weight: 800; color: var(--muted);
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(245,185,66,0.3); border-radius: 999px; padding: 2px 8px;
+        }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: #facc15; }
+        .dot.on { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+        .dot.off { background: #ef4444; }
+        .top-btns { display: flex; gap: 5px; }
+        .ic-btn {
+            width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(245,185,66,0.4);
+            background: rgba(255,255,255,0.06); color: var(--gold-bright); font-size: 0.85rem; cursor: pointer;
+        }
+        .ic-btn:active { transform: scale(0.92); }
+
+        .player-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--panel); border: 1.5px solid rgba(245,185,66,0.28); border-radius: 12px; padding: 6px 10px; flex-shrink: 0;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .player-bar.vez { border-color: #4ade80; box-shadow: 0 0 14px rgba(74, 222, 128, 0.35); }
+        .p-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .p-disc {
+            width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; border: 2px solid var(--gold);
+        }
+        .p-disc.w { background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1); }
+        .p-disc.b { background: radial-gradient(circle at 35% 30%, #ff3b6b, #7f0725); }
+        .p-name { font-size: 0.78rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+        .p-sub { font-size: 0.62rem; color: var(--muted); font-weight: 700; }
+        .p-right { text-align: right; flex-shrink: 0; }
+        .p-bet { font-size: 0.74rem; font-weight: 900; color: var(--gold-bright); }
+        .p-cap { font-size: 0.6rem; color: #fda4af; font-weight: 800; }
+
+        .board-wrap {
+            flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+        }
+        .board-frame {
+            width: min(94vw, 412px, 56dvh); aspect-ratio: 1 / 1;
+            padding: 6px; border-radius: 14px; border: 2.5px solid var(--gold);
+            background: linear-gradient(145deg, #4b1d12, #220b07);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+        }
+        .board {
+            width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+            border-radius: 8px; overflow: hidden; border: 1.5px solid rgba(0,0,0,0.5);
+        }
+        .sq {
+            position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .sq.light { background: var(--sq-light); }
+        .sq.dark { background: var(--sq-dark); }
+        .sq.last { box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.75); }
+        .sq.sel { background: #a85525; box-shadow: inset 0 0 0 3px #fde047; }
+        .sq.hint::after {
+            content: ''; width: 32%; height: 32%; border-radius: 50%;
+            background: rgba(74, 222, 128, 0.85); box-shadow: 0 0 10px #4ade80;
+        }
+        .sq.hint-cap::after {
+            content: ''; width: 72%; height: 72%; border-radius: 50%;
+            border: 3.5px solid #fde047; background: rgba(255, 37, 87, 0.35); box-shadow: 0 0 12px #ff2557;
+        }
+        .piece {
+            width: 78%; height: 78%; border-radius: 50%; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.14s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.55), inset 0 3px 5px rgba(255,255,255,0.45);
+        }
+        .piece.w { background: radial-gradient(circle at 32% 28%, #ffffff, #e2e8f0 62%, #94a3b8); border: 2.5px solid #f5b942; color: #b45309; }
+        .piece.b { background: radial-gradient(circle at 32% 28%, #ff4d79, #be123c 60%, #5c061d); border: 2.5px solid #fde047; color: #fef08a; }
+        .piece.must { animation: pulsePiece 0.8s ease-in-out infinite alternate; }
+        .piece .crown { font-size: clamp(0.85rem, 4vw, 1.25rem); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65)); }
+
+        .status-strip {
+            min-height: 32px; background: rgba(16, 4, 10, 0.88); border: 1px solid rgba(245,185,66,0.35); border-radius: 10px;
+            padding: 5px 10px; display: flex; align-items: center; justify-content: center; text-align: center;
+            font-size: 0.72rem; font-weight: 800; color: var(--gold-bright); flex-shrink: 0;
+        }
+        .status-strip.err { border-color: #ef4444; color: #fecaca; }
+
+        .footer-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: var(--panel); border: 1.5px solid rgba(245,185,66,0.4); border-radius: 13px; padding: 7px 10px; flex-shrink: 0;
+        }
+        .pot-box { font-size: 0.74rem; font-weight: 900; color: var(--gold-bright); }
+        .timer-box {
+            font-size: 0.76rem; font-weight: 900; font-variant-numeric: tabular-nums;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(245,185,66,0.35); border-radius: 8px; padding: 4px 10px;
+        }
+        .timer-box.low { border-color: #ef4444; color: #fca5a5; }
+        .btn-quit {
+            background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.6); color: #fecaca;
+            border-radius: 8px; padding: 5px 10px; font-size: 0.68rem; font-weight: 900; cursor: pointer;
+        }
+        .btn-quit:active { transform: scale(0.94); }
+
+        /* Overlays (Apostas, Cancelado/Saldo, Fim de Jogo, Confirmar Desistência) */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(9, 2, 6, 0.9);
+            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40;
+        }
+        .overlay.show { display: flex; }
+        .card {
+            width: 100%; max-width: 360px; background: linear-gradient(180deg, #33091a, #16040b);
+            border: 2px solid var(--gold); border-radius: 20px; padding: 16px; text-align: center;
+            box-shadow: 0 0 34px rgba(245, 185, 66, 0.25);
+        }
+        .badge {
+            display: inline-block; background: linear-gradient(135deg, #fde047, #d97706); color: #24060d;
+            font-size: 0.62rem; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; margin-bottom: 6px;
+        }
+        .card h2 { font-size: 1.15rem; font-weight: 900; color: var(--gold-bright); margin-bottom: 6px; }
+        .card p { font-size: 0.76rem; color: #fce7f3; line-height: 1.4; }
+        .vs-box {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px;
+            background: rgba(0,0,0,0.35); border: 1px solid rgba(245,185,66,0.28); border-radius: 12px; padding: 9px 8px; margin: 10px 0;
+        }
+        .vs-p strong { display: block; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vs-p span { display: block; font-size: 0.62rem; color: var(--muted); margin-top: 2px; }
+        .vs-p span.ok { color: #4ade80; font-weight: 800; }
+        .vs-mid { font-size: 0.78rem; font-weight: 900; color: var(--gold); }
+
+        .wallet-line {
+            background: rgba(245,185,66,0.12); border: 1px solid rgba(245,185,66,0.35); border-radius: 10px;
+            padding: 6px 10px; font-size: 0.76rem; font-weight: 900; color: var(--gold-bright); margin-bottom: 10px;
+        }
+        .rule-note { font-size: 0.68rem; color: #fde68a; margin-bottom: 8px; min-height: 18px; }
+        .bet-picker {
+            display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 12px;
+        }
+        .btn-step {
+            width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold);
+            background: linear-gradient(180deg, #521026, #280612); color: var(--gold-bright);
+            font-size: 1.6rem; font-weight: 900; cursor: pointer;
+        }
+        .btn-step:disabled { opacity: 0.35; }
+        .bet-val-big {
+            min-width: 120px; background: #100308; border: 1.5px solid var(--gold); border-radius: 12px;
+            padding: 8px 10px; font-size: 1.25rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums;
+        }
+        .btn-primary {
+            width: 100%; border: none; border-radius: 12px; padding: 11px; font-size: 0.86rem; font-weight: 900;
+            text-transform: uppercase; cursor: pointer;
+            background: linear-gradient(135deg, #f5b942, #d97706); color: #24060d;
+            box-shadow: 0 6px 18px rgba(245, 185, 66, 0.35);
+        }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost {
+            width: 100%; margin-top: 8px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2);
+            color: #fecaca; border-radius: 10px; padding: 9px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+        }
+        .bet-err { color: #fca5a5; font-size: 0.72rem; font-weight: 800; min-height: 18px; margin-bottom: 6px; }
+        .result-val { font-size: 1.6rem; font-weight: 900; margin: 10px 0; color: #86efac; }
+        .result-val.loss { color: #fca5a5; }
+
+        @keyframes pulsePiece { 0% { transform: scale(1); } 100% { transform: scale(1.09); box-shadow: 0 0 14px #fde047; } }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="topbar">
+            <div class="brand">
+                <h1>🔴 Lucy's Dama</h1>
+                <span class="pill-net"><span class="dot" id="dotNet"></span><span id="txtNet">Conectando...</span></span>
+            </div>
+            <div class="top-btns">
+                <button class="ic-btn" id="btnSom">🔊</button>
+            </div>
+        </div>
+
+        <!-- Adversário (Topo) -->
+        <div class="player-bar" id="barAdv">
+            <div class="p-info">
+                <span class="p-disc b" id="discAdv"></span>
+                <div>
+                    <div class="p-name" id="nameAdv">Aguardando...</div>
+                    <div class="p-sub" id="subAdv">Offline</div>
+                </div>
+            </div>
+            <div class="p-right">
+                <div class="p-bet" id="betAdv">🪙 0</div>
+                <div class="p-cap" id="capAdv">Capturas: 0</div>
+            </div>
+        </div>
+
+        <!-- Tabuleiro 8x8 -->
+        <div class="board-wrap">
+            <div class="board-frame">
+                <div class="board" id="board"></div>
+            </div>
+        </div>
+
+        <div class="status-strip" id="statusStrip">Conectando à mesa de Dama...</div>
+
+        <!-- Eu (Base) -->
+        <div class="player-bar" id="barMe">
+            <div class="p-info">
+                <span class="p-disc w" id="discMe"></span>
+                <div>
+                    <div class="p-name" id="nameMe">Você</div>
+                    <div class="p-sub" id="subMe">Saldo: ---</div>
+                </div>
+            </div>
+            <div class="p-right">
+                <div class="p-bet" id="betMe">🪙 0</div>
+                <div class="p-cap" id="capMe">Capturas: 0</div>
+            </div>
+        </div>
+
+        <div class="footer-bar">
+            <div class="pot-box" id="potBox">🏆 Pote: 0 🪙</div>
+            <div class="timer-box" id="timerBox">⏱️ --s</div>
+            <button class="btn-quit" id="btnQuit">🏳️ Desistir</button>
+        </div>
+    </div>
+
+    <!-- Overlay de Lobby / Apostas -->
+    <div class="overlay show" id="ovBet">
+        <div class="card">
+            <div class="badge" id="betBadge">DAMA 1V1 • APOSTA</div>
+            <h2 id="betTitle">Mesa de Dama</h2>
+
+            <div class="vs-box">
+                <div class="vs-p"><strong id="vsP0">Jogador 1</strong><span id="vsS0">Aguardando</span></div>
+                <div class="vs-mid">VS</div>
+                <div class="vs-p"><strong id="vsP1">Aguardando...</strong><span id="vsS1">Sem oponente</span></div>
+            </div>
+
+            <div class="wallet-line" id="betWallet">🪙 Seu Saldo: --- Moedas</div>
+            <div class="rule-note" id="betRule">Defina o valor da aposta usando - e +!</div>
+
+            <div class="bet-picker" id="betPicker">
+                <button class="btn-step" id="btnMenos">−</button>
+                <div class="bet-val-big" id="betValBig">10 🪙</div>
+                <button class="btn-step" id="btnMais">+</button>
+            </div>
+
+            <div class="bet-err" id="betErr"></div>
+            <button class="btn-primary" id="btnConfirmBet">💰 CONFIRMAR APOSTA</button>
+            <button class="btn-ghost" id="btnCancelBet">Cancelar / Sair da Mesa</button>
+        </div>
+    </div>
+
+    <!-- Overlay de Fim / Cancelado -->
+    <div class="overlay" id="ovEnd">
+        <div class="card">
+            <div class="badge" id="endBadge">FIM DE JOGO</div>
+            <h2 id="endTitle">Partida Encerrada</h2>
+            <div class="result-val" id="endVal"></div>
+            <p id="endDesc"></p>
+            <div class="wallet-line" style="margin-top:12px;" id="endWallet">🪙 Saldo Atual: ---</div>
+            <button class="btn-primary" id="btnCloseEnd">VER TABULEIRO</button>
+        </div>
+    </div>
+
+    <!-- Modal Confirmar Desistência -->
+    <div class="overlay" id="ovConfirmQuit">
+        <div class="card">
+            <div class="badge">CONFIRMAR</div>
+            <h2>Desistir da Partida?</h2>
+            <p>Se a partida já começou, desistir entrega o pote inteiro ao adversário.</p>
+            <button class="btn-primary" style="margin-top:12px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;" id="btnConfirmQuitYes">SIM, DESISTIR</button>
+            <button class="btn-ghost" style="color:#fff;" id="btnConfirmQuitNo">VOLTAR AO JOGO</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const TOKEN = (params.get('tk') || '').trim();
+        const SEGREDO = (params.get('sk') || '').trim();
+        const PLAYER_NAME = (params.get('player') || 'Jogador').trim().slice(0, 18);
+        const WS_BASE = (params.get('ws') || 'wss://lucys-multiplayer.rubenssousa158.workers.dev').replace(/\/+$/, '');
+        const WS_URL = `${WS_BASE}/?room=lucys_cassino_hub`;
+
+        let ws = null, pingTimer = null, reconnectTimer = null, reqSeq = 0;
+        const pendentes = new Map();
+        let somAtivo = true;
+        let estado = null;
+        let valoresAposta = [10, 20, 50, 100, 200, 500, 1000];
+        let idxAposta = 0;
+        let selPos = null;
+        let lastSyncMs = Date.now();
+        let fimJaMostrado = false;
+
+        const $ = (id) => document.getElementById(id);
+        const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
+
+        // WebAudio simples
+        let audioCtx = null;
+        function beep(f1, f2, dur, type = 'triangle', vol = 0.06, delay = 0) {
+            if (!somAtivo) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime + delay;
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = type; o.frequency.setValueAtTime(f1, now);
+                if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+                g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + dur + 0.02);
+            } catch {}
+        }
+        const SFX = {
+            click: () => beep(520, 660, 0.04, 'sine', 0.04),
+            move: () => beep(300, 220, 0.06, 'triangle', 0.06),
+            cap: () => { beep(420, 720, 0.08, 'square', 0.06); beep(680, 960, 0.08, 'triangle', 0.06, 0.06); },
+            win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, f, 0.12, 'triangle', 0.08, i * 0.08)),
+            err: () => beep(190, 110, 0.14, 'sawtooth', 0.06)
+        };
+
+        function setNet(ok, txt) {
+            $('dotNet').className = 'dot' + (ok === true ? ' on' : ok === false ? ' off' : '');
+            $('txtNet').textContent = txt;
+        }
+
+        function enviarReq(action, extra = {}) {
+            return new Promise((resolve) => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    return resolve({ ok: false, mensagem: 'Sem conexão com a bot. Reconectando...' });
+                }
+                const reqId = `dm_${Date.now()}_${++reqSeq}`;
+                const timer = setTimeout(() => {
+                    pendentes.delete(reqId);
+                    resolve({ ok: false, mensagem: 'Tempo esgotado. Tente novamente!' });
+                }, 8000);
+                pendentes.set(reqId, { resolve, timer });
+                try {
+                    ws.send(JSON.stringify({ type: 'casino_req', reqId, action, token: TOKEN, segredo: SEGREDO, ...extra }));
+                } catch {
+                    clearTimeout(timer); pendentes.delete(reqId);
+                    resolve({ ok: false, mensagem: 'Falha ao enviar comando.' });
+                }
+            });
+        }
+
+        function conectarWS() {
+            clearTimeout(reconnectTimer); clearInterval(pingTimer);
+            if (ws) { try { ws.close(); } catch {} }
+            if (!TOKEN || !SEGREDO) {
+                setNet(false, 'Card inválido');
+                $('betErr').textContent = 'Abra a mesa usando o card privado enviado pela Lucy!';
+                return;
+            }
+            setNet(null, 'Conectando...');
+            const sock = new WebSocket(WS_URL);
+            ws = sock;
+
+            sock.onopen = async () => {
+                if (ws !== sock) return;
+                setNet(true, 'Online');
+                pingTimer = setInterval(() => { if (ws?.readyState === WebSocket.OPEN) try { ws.send('ping'); } catch {} }, 18000);
+                const res = await enviarReq('pvp_entrar');
+                if (res?.pvp) aplicarEstado(res);
+                else if (res && !res.ok) {
+                    $('betErr').textContent = res.mensagem || 'Erro ao entrar na sala.';
+                    $('statusStrip').textContent = res.mensagem || 'Erro ao conectar.';
+                }
+            };
+
+            sock.onmessage = (ev) => {
+                if (ev.data === 'pong') return;
+                let msg;
+                try { msg = JSON.parse(ev.data); } catch { return; }
+                if (msg.type === 'casino_res') {
+                    if (msg.reqId === 'pvp_push' && msg.data) {
+                        aplicarEstado(msg.data);
+                        return;
+                    }
+                    if (msg.reqId && pendentes.has(msg.reqId)) {
+                        const item = pendentes.get(msg.reqId);
+                        clearTimeout(item.timer); pendentes.delete(msg.reqId);
+                        item.resolve(msg.data || { ok: false, mensagem: 'Resposta vazia.' });
+                    }
+                }
+            };
+
+            sock.onclose = () => {
+                if (ws !== sock) return;
+                clearInterval(pingTimer); setNet(false, 'Reconectando...');
+                reconnectTimer = setTimeout(() => { if (!ws || ws.readyState !== WebSocket.OPEN) conectarWS(); }, 2500);
+            };
+            sock.onerror = () => { try { sock.close(); } catch {} };
+        }
+
+        function atualizarPickerAposta() {
+            const val = valoresAposta[idxAposta] ?? valoresAposta[0] ?? 10;
+            $('betValBig').textContent = `${fmt(val)} 🪙`;
+            const travado = Boolean(estado?.eu?.apostaConfirmada);
+            $('btnMenos').disabled = travado || idxAposta <= 0;
+            $('btnMais').disabled = travado || idxAposta >= valoresAposta.length - 1;
+        }
+
+        function aplicarEstado(novo) {
+            if (!novo || !novo.pvp) return;
+            const prevTurno = estado?.jogoEstado?.turno;
+            const prevCaps = estado?.jogoEstado?.capturadas ? (estado.jogoEstado.capturadas[0] + estado.jogoEstado.capturadas[1]) : 0;
+
+            estado = novo;
+            lastSyncMs = Date.now();
+
+            // Atualiza lista de valores permitidos preservando escolha se possível
+            if (Array.isArray(novo.valoresAposta) && novo.valoresAposta.length > 0) {
+                const atualVal = valoresAposta[idxAposta];
+                valoresAposta = novo.valoresAposta;
+                const achou = valoresAposta.indexOf(atualVal);
+                idxAposta = achou >= 0 ? achou : 0;
+            }
+
+            const souBrancas = novo.meuSeat === 0;
+            $('discMe').className = 'p-disc ' + (souBrancas ? 'w' : 'b');
+            $('discAdv').className = 'p-disc ' + (souBrancas ? 'b' : 'w');
+
+            $('nameMe').textContent = `${novo.eu?.nome || PLAYER_NAME} (${souBrancas ? 'Brancas' : 'Pretas'})`;
+            $('subMe').textContent = `Saldo: ${fmt(novo.meuSaldo)} 🪙`;
+            $('betMe').textContent = `🪙 ${fmt(novo.eu?.aposta || 0)}`;
+
+            $('nameAdv').textContent = novo.adversario ? `${novo.adversario.nome} (${souBrancas ? 'Pretas' : 'Brancas'})` : 'Aguardando adversário...';
+            $('subAdv').textContent = novo.adversario ? (novo.adversario.conectado ? '🟢 Online' : '🟡 Aguardando abrir card') : 'Mesa aberta no grupo';
+            $('betAdv').textContent = `🪙 ${fmt(novo.adversario?.aposta || 0)}`;
+
+            $('potBox').textContent = `🏆 Pote: ${fmt(novo.pote || 0)} 🪙`;
+
+            if (novo.jogoEstado) {
+                const caps = novo.jogoEstado.capturadas || [0, 0];
+                $('capMe').textContent = `Capturas: ${caps[novo.meuSeat] || 0}`;
+                $('capAdv').textContent = `Capturas: ${caps[novo.meuSeat === 0 ? 1 : 0] || 0}`;
+                const totalCaps = caps[0] + caps[1];
+                if (prevTurno !== undefined && (prevTurno !== novo.jogoEstado.turno || totalCaps !== prevCaps)) {
+                    if (totalCaps > prevCaps) SFX.cap();
+                    else SFX.move();
+                    selPos = null;
+                }
+            }
+
+            // Controle de Overlays conforme status
+            if (novo.status === 'aguardando_oponente' || novo.status === 'apostas') {
+                $('ovBet').classList.add('show');
+                $('ovEnd').classList.remove('show');
+
+                const j0 = novo.meuSeat === 0 ? novo.eu : novo.adversario;
+                const j1 = novo.meuSeat === 1 ? novo.eu : novo.adversario;
+                $('vsP0').textContent = j0 ? j0.nome : 'Jogador 1';
+                $('vsS0').textContent = j0 ? (j0.apostaConfirmada ? `✅ Apostou ${fmt(j0.aposta)} 🪙` : (j0.conectado ? '🟢 Escolhendo...' : '🟡 Entrando')) : 'Aguardando';
+                $('vsS0').className = j0?.apostaConfirmada ? 'ok' : '';
+                $('vsP1').textContent = j1 ? j1.nome : 'Aguardando...';
+                $('vsS1').textContent = j1 ? (j1.apostaConfirmada ? `✅ Apostou ${fmt(j1.aposta)} 🪙` : (j1.conectado ? '🟢 Escolhendo...' : '🟡 Aguardando abrir')) : 'Digite &dama no grupo';
+                $('vsS1').className = j1?.apostaConfirmada ? 'ok' : '';
+
+                $('betWallet').textContent = `🪙 Seu Saldo: ${fmt(novo.meuSaldo)} Moedas Douradas`;
+
+                if (novo.eu?.apostaConfirmada) {
+                    $('betBadge').textContent = 'APOSTA CONFIRMADA';
+                    $('betTitle').textContent = `Você apostou ${fmt(novo.eu.aposta)} 🪙`;
+                    $('betRule').textContent = novo.adversario
+                        ? `Aguardando ${novo.adversario.nome} cobrir (mínimo ${fmt(novo.apostaMinOponente)} 🪙)...`
+                        : 'Aguardando alguém aceitar o desafio no grupo...';
+                    $('btnConfirmBet').disabled = true;
+                    $('btnConfirmBet').textContent = '⏳ AGUARDANDO ADVERSÁRIO...';
+                } else if (novo.apostaBase > 0 && novo.quemDefiniuBase !== novo.meuSeat) {
+                    $('betBadge').textContent = 'COBRIR APOSTA (MÍNIMO 50%)';
+                    $('betTitle').textContent = `Adversário apostou ${fmt(novo.apostaBase)} 🪙`;
+                    $('betRule').textContent = `Escolha entre ${fmt(novo.apostaMinOponente)} e ${fmt(novo.apostaBase)} Moedas para começar!`;
+                    $('btnConfirmBet').disabled = false;
+                    $('btnConfirmBet').textContent = '🔥 ACEITAR E INICIAR DAMA';
+                } else {
+                    $('betBadge').textContent = 'DAMA 1V1 • APOSTA';
+                    $('betTitle').textContent = 'Defina sua Aposta';
+                    $('betRule').textContent = 'Quem apostar primeiro define o valor base (o outro precisa cobrir no mínimo 50%).';
+                    $('btnConfirmBet').disabled = false;
+                    $('btnConfirmBet').textContent = '💰 CONFIRMAR APOSTA';
+                }
+                atualizarPickerAposta();
+            } else if (novo.status === 'jogando') {
+                $('ovBet').classList.remove('show');
+                $('ovEnd').classList.remove('show');
+                const minhaVez = novo.jogoEstado?.turno === novo.meuSeat;
+                $('barMe').classList.toggle('vez', minhaVez);
+                $('barAdv').classList.toggle('vez', !minhaVez);
+
+                const temCap = (novo.movimentosLegais || []).some((m) => Boolean(m.cap));
+                $('statusStrip').className = 'status-strip';
+                if (minhaVez) {
+                    $('statusStrip').textContent = novo.jogoEstado?.chainPos
+                        ? '🔥 CAPTURA MÚLTIPLA! Continue comendo com a mesma peça!'
+                        : (temCap ? '⚔️ SUA VEZ! Captura obrigatória disponível!' : '🟢 SUA VEZ! Toque em uma peça para mover.');
+                } else {
+                    $('statusStrip').textContent = `⏳ Vez de ${novo.adversario?.nome || 'adversário'}...`;
+                }
+                renderBoard();
+            } else if (novo.status === 'cancelada' || novo.status === 'finalizada') {
+                $('ovBet').classList.remove('show');
+                $('ovConfirmQuit').classList.remove('show');
+                $('barMe').classList.remove('vez');
+                $('barAdv').classList.remove('vez');
+                if (novo.jogoEstado) renderBoard();
+
+                if (!fimJaMostrado) {
+                    fimJaMostrado = true;
+                    mostrarTelaFim(novo);
+                }
+            }
+        }
+
+        function mostrarTelaFim(novo) {
+            $('endWallet').textContent = `🪙 Saldo Atual: ${fmt(novo.meuSaldo)} Moedas Douradas`;
+            $('btnCloseEnd').style.display = novo.jogoEstado ? 'block' : 'none';
+
+            if (novo.status === 'cancelada') {
+                SFX.err();
+                $('endBadge').textContent = novo.motivoFim === 'saldo_insuficiente' ? 'SALDO INSUFICIENTE' : 'MESA ENCERRADA';
+                $('endTitle').textContent = novo.motivoFim === 'saldo_insuficiente' ? 'Partida Não Iniciada' : 'Mesa Cancelada';
+                $('endVal').textContent = '0 🪙';
+                $('endVal').className = 'result-val loss';
+                $('endDesc').textContent = novo.mensagemPersonalizada || 'A mesa foi encerrada sem descontar moedas.';
+                $('statusStrip').textContent = $('endDesc').textContent;
+                $('ovEnd').classList.add('show');
+                return;
+            }
+
+            const empate = novo.vencedorSeat === -1;
+            const venci = novo.vencedorSeat === novo.meuSeat;
+            const motivos = {
+                sem_movimentos: 'Vitória no tabuleiro!',
+                desistencia: 'Vitória por desistência!',
+                tempo_esgotado_wo: 'Vitória por W.O. (tempo esgotado)!',
+                empate_40_lances: 'Empate técnico (40 lances sem captura).'
+            };
+
+            if (empate) {
+                $('endBadge').textContent = 'EMPATE';
+                $('endTitle').textContent = 'Empate na Dama!';
+                $('endVal').textContent = `↩️ +${fmt(novo.eu?.aposta || 0)} 🪙`;
+                $('endVal').className = 'result-val';
+                $('endDesc').textContent = `${motivos[novo.motivoFim] || 'Empate!'} Sua aposta foi devolvida.`;
+            } else if (venci) {
+                SFX.win();
+                $('endBadge').textContent = '🏆 VITÓRIA PVP';
+                $('endTitle').textContent = 'VOCÊ VENCEU!';
+                $('endVal').textContent = `+${fmt(novo.pote)} 🪙`;
+                $('endVal').className = 'result-val';
+                $('endDesc').textContent = `${motivos[novo.motivoFim] || 'Vitória!'} O pote inteiro foi creditado na sua carteira!`;
+            } else {
+                SFX.err();
+                $('endBadge').textContent = 'DERROTA';
+                $('endTitle').textContent = `${novo.adversario?.nome || 'Adversário'} venceu!`;
+                $('endVal').textContent = `-${fmt(novo.eu?.aposta || 0)} 🪙`;
+                $('endVal').className = 'result-val loss';
+                $('endDesc').textContent = motivos[novo.motivoFim] || 'Mais sorte na próxima!';
+            }
+            $('statusStrip').textContent = `${$('endTitle').textContent} — ${$('endDesc').textContent}`;
+            $('ovEnd').classList.add('show');
+        }
+
+        function renderBoard() {
+            const boardEl = $('board');
+            boardEl.innerHTML = '';
+            const st = estado?.jogoEstado;
+            if (!st || !st.board) return;
+
+            const flip = estado.meuSeat === 1;
+            const minhaVez = estado.status === 'jogando' && st.turno === estado.meuSeat;
+            const legais = minhaVez ? (estado.movimentosLegais || []) : [];
+
+            const pecasComCap = new Set(legais.filter((m) => m.cap).map((m) => `${m.from[0]},${m.from[1]}`));
+            const destinosSel = new Map();
+            if (selPos) {
+                legais.filter((m) => m.from[0] === selPos[0] && m.from[1] === selPos[1])
+                      .forEach((m) => destinosSel.set(`${m.to[0]},${m.to[1]}`, Boolean(m.cap)));
+            }
+
+            const lm = st.ultimoMovimento;
+
+            for (let vr = 0; vr < 8; vr++) {
+                for (let vc = 0; vc < 8; vc++) {
+                    const r = flip ? 7 - vr : vr;
+                    const c = flip ? 7 - vc : vc;
+                    const chave = `${r},${c}`;
+                    const sq = document.createElement('div');
+                    sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+
+                    if (lm && ((lm.from[0] === r && lm.from[1] === c) || (lm.to[0] === r && lm.to[1] === c))) {
+                        sq.classList.add('last');
+                    }
+                    if (selPos && selPos[0] === r && selPos[1] === c) sq.classList.add('sel');
+                    if (destinosSel.has(chave)) {
+                        sq.classList.add(destinosSel.get(chave) ? 'hint-cap' : 'hint');
+                    }
+
+                    const p = st.board[r][c];
+                    if (p) {
+                        const pe = document.createElement('div');
+                        const ehW = p === 'w' || p === 'W';
+                        pe.className = 'piece ' + (ehW ? 'w' : 'b') + (pecasComCap.has(chave) ? ' must' : '');
+                        if (p === 'W' || p === 'B') {
+                            pe.innerHTML = '<span class="crown">👑</span>';
+                        }
+                        sq.appendChild(pe);
+                    }
+
+                    sq.addEventListener('click', () => aoClicarCasa(r, c));
+                    boardEl.appendChild(sq);
+                }
+            }
+        }
+
+        async function aoClicarCasa(r, c) {
+            if (!estado || estado.status !== 'jogando' || estado.jogoEstado?.turno !== estado.meuSeat) return;
+            const legais = estado.movimentosLegais || [];
+
+            // Se já tem peça selecionada e clicou em um destino válido -> envia lance pra bot!
+            if (selPos) {
+                const lance = legais.find((m) => m.from[0] === selPos[0] && m.from[1] === selPos[1] && m.to[0] === r && m.to[1] === c);
+                if (lance) {
+                    const orig = selPos;
+                    selPos = null;
+                    const res = await enviarReq('pvp_mover', { opcao: { from: orig, to: [r, c] } });
+                    if (res?.pvp) aplicarEstado(res);
+                    else if (res && !res.ok) {
+                        SFX.err();
+                        $('statusStrip').className = 'status-strip err';
+                        $('statusStrip').textContent = res.mensagem || 'Movimento inválido!';
+                    }
+                    return;
+                }
+            }
+
+            // Senão, tenta selecionar uma peça que tenha movimentos legais
+            const temMov = legais.some((m) => m.from[0] === r && m.from[1] === c);
+            if (temMov) {
+                selPos = [r, c];
+                SFX.click();
+                renderBoard();
+            } else {
+                const temCap = legais.some((m) => m.cap);
+                if (temCap && estado.jogoEstado.board[r][c]) {
+                    SFX.err();
+                    $('statusStrip').className = 'status-strip err';
+                    $('statusStrip').textContent = '⚔️ Captura obrigatória! Selecione uma peça brilhando.';
+                }
+                selPos = null;
+                renderBoard();
+            }
+        }
+
+        // Botões da tela de apostas e ações
+        $('btnMenos').addEventListener('click', () => { if (idxAposta > 0) { idxAposta--; SFX.click(); atualizarPickerAposta(); } });
+        $('btnMais').addEventListener('click', () => { if (idxAposta < valoresAposta.length - 1) { idxAposta++; SFX.click(); atualizarPickerAposta(); } });
+
+        $('btnConfirmBet').addEventListener('click', async () => {
+            $('betErr').textContent = '';
+            const valor = valoresAposta[idxAposta] ?? 10;
+            $('btnConfirmBet').disabled = true;
+            SFX.click();
+            const res = await enviarReq('pvp_apostar', { aposta: valor });
+            if (res?.pvp) {
+                aplicarEstado(res);
+            } else {
+                SFX.err();
+                $('betErr').textContent = res?.mensagem || 'Não foi possível confirmar aposta.';
+                $('btnConfirmBet').disabled = false;
+            }
+        });
+
+        $('btnCancelBet').addEventListener('click', async () => {
+            const res = await enviarReq('pvp_desistir');
+            if (res?.pvp) aplicarEstado(res);
+        });
+
+        $('btnQuit').addEventListener('click', () => {
+            if (!estado || ['finalizada', 'cancelada'].includes(estado.status)) return;
+            $('ovConfirmQuit').classList.add('show');
+        });
+        $('btnConfirmQuitNo').addEventListener('click', () => $('ovConfirmQuit').classList.remove('show'));
+        $('btnConfirmQuitYes').addEventListener('click', async () => {
+            $('ovConfirmQuit').classList.remove('show');
+            const res = await enviarReq('pvp_desistir');
+            if (res?.pvp) aplicarEstado(res);
+        });
+
+        $('btnCloseEnd').addEventListener('click', () => $('ovEnd').classList.remove('show'));
+        $('btnSom').addEventListener('click', () => { somAtivo = !somAtivo; $('btnSom').textContent = somAtivo ? '🔊' : '🔇'; });
+
+        // Atualização suave do cronômetro
+        setInterval(() => {
+            if (!estado) return;
+            const dec = Date.now() - lastSyncMs;
+            if (estado.status === 'jogando') {
+                const seg = Math.max(0, Math.ceil((estado.turnoRestanteMs - dec) / 1000));
+                $('timerBox').textContent = `⏱️ ${seg}s`;
+                $('timerBox').classList.toggle('low', seg <= 10);
+            } else if (estado.status === 'apostas') {
+                const seg = Math.max(0, Math.ceil((estado.apostasRestanteMs - dec) / 1000));
+                $('timerBox').textContent = `⏳ ${seg}s`;
+                $('timerBox').classList.toggle('low', seg <= 15);
+            } else {
+                $('timerBox').textContent = '⏱️ --';
+                $('timerBox').classList.remove('low');
+            }
+        }, 300);
+
+        atualizarPickerAposta();
+        conectarWS();
+    </script>
+</body>
+</html>
