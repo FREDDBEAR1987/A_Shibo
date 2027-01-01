@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Lucy's UNO • Clássico & Caos</title>
+    <title>Lucy's UNO • Clássico & Caos (Até 10P)</title>
     <style>
         :root {
             --bg-deep: #0b0612;
@@ -722,34 +722,34 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 10px;
+            padding: 8px;
             z-index: 35;
         }
         .overlay.show { display: flex; }
 
         .lobby-card {
             width: 100%;
-            max-width: 700px;
-            max-height: 96%;
+            max-width: 720px;
+            max-height: 97%;
             overflow-y: auto;
             background: linear-gradient(180deg, #23113b, #0e0619);
             border: 2px solid var(--gold);
             border-radius: 16px;
-            padding: 11px 13px;
+            padding: 10px 12px;
             box-shadow: 0 0 36px rgba(168, 85, 247, 0.3);
             display: grid;
-            grid-template-columns: 1.18fr 1fr;
-            gap: 11px;
+            grid-template-columns: 1.24fr 1fr;
+            gap: 10px;
             align-items: start;
         }
 
-        .lb-col { display: flex; flex-direction: column; gap: 6px; }
+        .lb-col { display: flex; flex-direction: column; gap: 5px; }
         .badge {
             display: inline-block;
             align-self: flex-start;
             background: linear-gradient(135deg, #fde047, #d97706);
             color: #1f0a06;
-            font-size: 0.56rem;
+            font-size: 0.55rem;
             font-weight: 900;
             padding: 2px 8px;
             border-radius: 999px;
@@ -757,9 +757,9 @@
         }
 
         .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-        .lb-head h2 { font-size: 0.92rem; font-weight: 900; color: var(--gold-bright); }
+        .lb-head h2 { font-size: 0.88rem; font-weight: 900; color: var(--gold-bright); }
         .lb-timer {
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             font-weight: 900;
             color: #fde047;
             background: rgba(0, 0, 0, 0.45);
@@ -774,21 +774,21 @@
             background: rgba(0, 0, 0, 0.34);
             border: 1px solid rgba(168, 85, 247, 0.4);
             border-radius: 10px;
-            padding: 6px 8px;
+            padding: 5px 7px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
         }
-        .rules-title { font-size: 0.58rem; font-weight: 900; color: #d8b4fe; text-transform: uppercase; letter-spacing: 0.5px; }
-        .rules-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .rules-title { font-size: 0.56rem; font-weight: 900; color: #d8b4fe; text-transform: uppercase; letter-spacing: 0.5px; }
+        .rules-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
         .rules-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
         .r-btn {
             background: rgba(255, 255, 255, 0.06);
             border: 1.5px solid rgba(255, 255, 255, 0.16);
             color: #d4c4e8;
             border-radius: 8px;
-            padding: 5px 4px;
-            font-size: 0.58rem;
+            padding: 4px 4px;
+            font-size: 0.57rem;
             font-weight: 900;
             cursor: pointer;
             text-align: center;
@@ -798,12 +798,13 @@
         .r-btn.on-green { background: rgba(16, 185, 129, 0.26); border-color: #4ade80; color: #bbf7d0; }
         .r-btn:disabled { opacity: 0.72; cursor: default; }
 
-        .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+        /* Grade compacta para até 10 vagas (5 linhas x 2 colunas) */
+        .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3.5px; }
         .slot-item {
             background: rgba(0, 0, 0, 0.32);
             border: 1px solid rgba(245, 185, 66, 0.24);
-            border-radius: 8px;
-            padding: 4px 6px;
+            border-radius: 7px;
+            padding: 3px 6px;
             display: flex;
             flex-direction: column;
             min-width: 0;
@@ -811,8 +812,8 @@
         .slot-item.vazio { opacity: 0.36; border-style: dashed; }
         .slot-item.ok { border-color: #4ade80; background: rgba(16, 185, 129, 0.14); }
         .slot-item.spec { border-color: #94a3b8; opacity: 0.68; }
-        .slot-item strong { font-size: 0.64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .slot-item span { font-size: 0.54rem; color: var(--muted); font-weight: 700; }
+        .slot-item strong { font-size: 0.62rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slot-item span { font-size: 0.52rem; line-height: 1.15; color: var(--muted); font-weight: 700; }
         .slot-item.ok span { color: #86efac; }
 
         .bet-panel {
@@ -835,7 +836,7 @@
             font-weight: 900;
             color: var(--gold-bright);
         }
-        .rule-txt { font-size: 0.62rem; color: #e9d5ff; line-height: 1.3; min-height: 26px; }
+        .rule-txt { font-size: 0.61rem; color: #e9d5ff; line-height: 1.28; min-height: 26px; }
         .bet-err { font-size: 0.64rem; font-weight: 800; color: #fca5a5; min-height: 14px; }
 
         .bet-picker { display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -975,7 +976,7 @@
                     <span id="corTxt">Vermelho</span>
                 </div>
                 <div class="info-badge" id="dirBadge">↻ Horário</div>
-                <div class="rules-mini" id="rulesMini">⚡ Corte • 💥 Acúmulo • ✋ 6</div>
+                <div class="rules-mini" id="rulesMini">⚡ ON • 💥 ON • ✋6 ON</div>
             </div>
 
             <div class="center-piles">
@@ -1014,13 +1015,13 @@
             </div>
         </div>
 
-        <!-- Overlay Lobby & Regras -->
+        <!-- Overlay Lobby & Regras (Até 10 Jogadores) -->
         <div class="overlay show" id="ovLobby">
             <div class="lobby-card">
                 <div class="lb-col">
                     <div class="lb-head">
                         <div>
-                            <span class="badge" id="lbBadge">UNO ONLINE • ATÉ 8P</span>
+                            <span class="badge" id="lbBadge">UNO ONLINE • ATÉ 10P</span>
                             <h2 id="lbTitle">Sala de UNO</h2>
                         </div>
                         <div class="lb-timer" id="lbTimer">⏳ 1:30</div>
@@ -1593,7 +1594,7 @@
 
             const grid = $('slotsGrid');
             grid.innerHTML = '';
-            const max = estado.maxJogadores || 8;
+            const max = estado.maxJogadores || 10;
             const lista = estado.jogadores || [];
 
             for (let i = 0; i < max; i++) {
@@ -1943,7 +1944,7 @@
                 $('hudTimer').textContent = '⏱️ --';
                 $('hudTimer').classList.remove('low');
             }
-        }, 200);
+        }, 250);
 
         atualizarOrientacao();
         atualizarPickerAposta();
