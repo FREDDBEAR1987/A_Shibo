@@ -214,8 +214,9 @@
         .p-chip.spec { opacity: 0.48; border-style: dashed; }
         .p-chip.vuln {
             border-color: #ef4444;
-            background: rgba(220, 38, 38, 0.32);
-            animation: alertPulse 0.65s ease-in-out infinite alternate;
+            background: rgba(220, 38, 38, 0.36);
+            cursor: pointer;
+            animation: alertPulse 0.6s ease-in-out infinite alternate;
         }
         .p-chip .cnt {
             background: rgba(0, 0, 0, 0.45);
@@ -305,7 +306,7 @@
         .fx-banner.pegar { background: linear-gradient(135deg, #ef4444, #991b1b); border: 2px solid #fca5a5; color: #fff; }
         .fx-banner.batemao { background: linear-gradient(135deg, #f59e0b, #dc2626); border: 2px solid #fef08a; color: #fff; }
 
-        /* Overlay Pulsante do Bate-Mão (Carta 6) sobre a mesa */
+        /* Overlay Pulsante do Bate-Mão (Carta 6) */
         .slap-overlay {
             position: absolute;
             inset: 0;
@@ -390,13 +391,13 @@
         .cor-bolinha.Y { background: var(--c-Y); box-shadow: 0 0 8px var(--c-Y); }
 
         .rules-mini {
-            font-size: 0.54rem;
+            font-size: 0.52rem;
             color: var(--muted);
             font-weight: 800;
             background: rgba(12, 6, 22, 0.65);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
-            padding: 4px 8px;
+            padding: 4px 7px;
         }
 
         .center-piles {
@@ -440,6 +441,7 @@
         }
         .stack-badge.show { display: block; }
 
+        /* Ações Direita (z-index acima do Bate-Mão para nunca sumir o Pegar UNO!) */
         .table-right-actions {
             position: absolute;
             right: 14px;
@@ -448,12 +450,12 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            z-index: 12;
+            z-index: 28;
         }
 
         .btn-uno-shout {
             display: none;
-            min-width: 96px;
+            min-width: 98px;
             padding: 10px 12px;
             border-radius: 14px;
             border: 2.5px solid #fff;
@@ -472,20 +474,21 @@
 
         .btn-pegar-uno {
             display: none;
-            min-width: 108px;
-            padding: 8px 10px;
-            border-radius: 12px;
-            border: 2px solid #fde047;
+            min-width: 114px;
+            padding: 9px 11px;
+            border-radius: 14px;
+            border: 2.5px solid #fde047;
             background: linear-gradient(135deg, #dc2626, #7f1d1d);
             color: #fef08a;
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             font-weight: 900;
             text-align: center;
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.9);
-            animation: unoBtnPulse 0.55s ease-in-out infinite alternate;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.95);
+            animation: unoBtnPulse 0.5s ease-in-out infinite alternate;
         }
         .btn-pegar-uno.show { display: block; }
+        .btn-pegar-uno:active { transform: scale(0.92); }
 
         .uno-card {
             position: relative;
@@ -591,7 +594,7 @@
         .card-sub {
             position: relative;
             z-index: 3;
-            font-size: 0.45rem;
+            font-size: 0.44rem;
             font-weight: 900;
             color: #fef08a;
             text-transform: uppercase;
@@ -735,7 +738,7 @@
             background: linear-gradient(180deg, #23113b, #0e0619);
             border: 2px solid var(--gold);
             border-radius: 16px;
-            padding: 10px 12px;
+            padding: 9px 12px;
             box-shadow: 0 0 36px rgba(168, 85, 247, 0.3);
             display: grid;
             grid-template-columns: 1.24fr 1fr;
@@ -779,9 +782,8 @@
             flex-direction: column;
             gap: 4px;
         }
-        .rules-title { font-size: 0.56rem; font-weight: 900; color: #d8b4fe; text-transform: uppercase; letter-spacing: 0.5px; }
+        .rules-title { font-size: 0.55rem; font-weight: 900; color: #d8b4fe; text-transform: uppercase; letter-spacing: 0.5px; }
         .rules-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-        .rules-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
         .r-btn {
             background: rgba(255, 255, 255, 0.06);
             border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -798,7 +800,6 @@
         .r-btn.on-green { background: rgba(16, 185, 129, 0.26); border-color: #4ade80; color: #bbf7d0; }
         .r-btn:disabled { opacity: 0.72; cursor: default; }
 
-        /* Grade compacta para até 10 vagas (5 linhas x 2 colunas) */
         .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3.5px; }
         .slot-item {
             background: rgba(0, 0, 0, 0.32);
@@ -812,8 +813,8 @@
         .slot-item.vazio { opacity: 0.36; border-style: dashed; }
         .slot-item.ok { border-color: #4ade80; background: rgba(16, 185, 129, 0.14); }
         .slot-item.spec { border-color: #94a3b8; opacity: 0.68; }
-        .slot-item strong { font-size: 0.62rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .slot-item span { font-size: 0.52rem; line-height: 1.15; color: var(--muted); font-weight: 700; }
+        .slot-item strong { font-size: 0.61rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .slot-item span { font-size: 0.51rem; line-height: 1.15; color: var(--muted); font-weight: 700; }
         .slot-item.ok span { color: #86efac; }
 
         .bet-panel {
@@ -865,20 +866,20 @@
 
         .modal-card {
             width: 100%;
-            max-width: 420px;
+            max-width: 460px;
             max-height: 92%;
             overflow-y: auto;
             background: linear-gradient(180deg, #23113b, #0e0619);
             border: 2px solid var(--gold);
             border-radius: 18px;
-            padding: 14px 16px;
+            padding: 13px 15px;
             text-align: center;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-        .modal-card h2 { font-size: 1.05rem; font-weight: 900; color: var(--gold-bright); }
-        .modal-card p { font-size: 0.74rem; color: #e9d5ff; line-height: 1.38; }
+        .modal-card h2 { font-size: 1.02rem; font-weight: 900; color: var(--gold-bright); }
+        .modal-card p { font-size: 0.73rem; color: #e9d5ff; line-height: 1.36; }
 
         .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
         .btn-color {
@@ -897,7 +898,7 @@
         .btn-color.B { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
         .btn-color.Y { background: linear-gradient(135deg, #facc15, #a16207); color: #1c1917; text-shadow: none; }
 
-        .swap-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0; }
+        .swap-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0; }
         .btn-swap-target {
             background: rgba(255, 255, 255, 0.08);
             border: 1.5px solid rgba(255, 255, 255, 0.22);
@@ -913,6 +914,49 @@
             border-color: #fde047;
             color: #fef08a;
         }
+
+        .zero-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .btn-zero-act {
+            padding: 11px 8px;
+            border-radius: 12px;
+            border: 2px solid #fde047;
+            color: #fff;
+            font-size: 0.74rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .btn-zero-act.swap { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .btn-zero-act.peek { background: linear-gradient(135deg, #0284c7, #1d4ed8); border-color: #a5f3fc; }
+        .btn-zero-act:active { transform: scale(0.95); }
+
+        /* Cartas espiadas (Carta 0 - Ver Baralho) */
+        .peek-cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            max-height: 155px;
+            overflow-y: auto;
+            padding: 6px 4px;
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 12px;
+        }
+        .peek-cards .uno-card {
+            width: 48px;
+            height: 70px;
+            border-radius: 8px;
+            border-width: 2px;
+        }
+        .peek-cards .card-center { font-size: 1.05rem; }
+        .peek-cards .card-center.small-txt { font-size: 0.8rem; }
+        .peek-cards .card-corner { font-size: 0.54rem; }
 
         .res-val { font-size: 1.45rem; font-weight: 900; color: #86efac; }
         .res-val.loss { color: #fca5a5; }
@@ -976,7 +1020,7 @@
                     <span id="corTxt">Vermelho</span>
                 </div>
                 <div class="info-badge" id="dirBadge">↻ Horário</div>
-                <div class="rules-mini" id="rulesMini">⚡ ON • 💥 ON • ✋6 ON</div>
+                <div class="rules-mini" id="rulesMini">⚡ ON • 💥 ON • ✋6 ON • 0️⃣ ON</div>
             </div>
 
             <div class="center-piles">
@@ -1033,10 +1077,13 @@
                             <button class="r-btn on" id="btnModoClassico">🃏 Clássico</button>
                             <button class="r-btn" id="btnModoCaos">🔥 Caos (+20/+50/+99)</button>
                         </div>
-                        <div class="rules-row-3">
+                        <div class="rules-row">
                             <button class="r-btn on-green" id="btnToggleCorte">⚡ Corte: ON</button>
                             <button class="r-btn on-green" id="btnToggleAcumulo">💥 Empilha: ON</button>
+                        </div>
+                        <div class="rules-row">
                             <button class="r-btn on-green" id="btnToggleBateMao">✋ Mão (6): ON</button>
+                            <button class="r-btn on-green" id="btnToggleZero">0️⃣ Zero (Troca/Ver): ON</button>
                         </div>
                     </div>
 
@@ -1061,7 +1108,32 @@
             </div>
         </div>
 
-        <!-- Modal Escolha de Cor (e Jogador no Troca-Mão) -->
+        <!-- Modal Carta 0 Especial (Trocar de Mão OU Ver Baralho) -->
+        <div class="overlay" id="ovZero">
+            <div class="modal-card">
+                <span class="badge" style="align-self:center;">0️⃣ CARTA ZERO ESPECIAL</span>
+                <h2>Escolha o Alvo e o Poder</h2>
+                <p>Selecione um oponente para trocar de mão ou espiar as cartas dele:</p>
+                <div class="swap-list" id="zeroTargetList"></div>
+                <div class="zero-actions">
+                    <button class="btn-zero-act swap" id="btnZeroSwap">🔀 Trocar de Mão</button>
+                    <button class="btn-zero-act peek" id="btnZeroPeek">👁️ Ver Baralho</button>
+                </div>
+                <button class="btn-ghost" id="btnCancelZero" style="color:#fff;">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- Modal Espiar Baralho do Oponente (Privado!) -->
+        <div class="overlay" id="ovPeek">
+            <div class="modal-card">
+                <span class="badge" style="align-self:center;background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;">👁️ BARALHO ESPIADO (SÓ VOCÊ VÊ)</span>
+                <h2 id="peekTitle">Cartas do Oponente</h2>
+                <div class="peek-cards" id="peekCards"></div>
+                <button class="btn-primary" id="btnClosePeek">✅ FECHAR</button>
+            </div>
+        </div>
+
+        <!-- Modal Escolha de Cor (e Jogador no Troca-Mão Caos) -->
         <div class="overlay" id="ovWild">
             <div class="modal-card">
                 <span class="badge" style="align-self:center;" id="wildBadge">CURINGA</span>
@@ -1130,11 +1202,15 @@
         let ultimoSeqAnimado = 0;
         let ultimoBannerSeq = 0;
         let ultimoBateMaoSeq = 0;
+        let ultimoPeekSeq = 0;
+        let ultimoAlvoPegarSeat = null;
         let bannerTimer = null;
         let acaoEmAndamento = false;
 
         let cartaWildPendente = null;
         let swapAlvoSeat = null;
+        let cartaZeroPendente = null;
+        let zeroAlvoSeat = null;
 
         const $ = (id) => document.getElementById(id);
         const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
@@ -1190,7 +1266,7 @@
             b.className = `fx-banner ${tipo || 'caos'} show`;
             b.textContent = texto;
             clearTimeout(bannerTimer);
-            bannerTimer = setTimeout(() => b.classList.remove('show'), 2400);
+            bannerTimer = setTimeout(() => b.classList.remove('show'), 2500);
         }
 
         function enviarReq(action, extra = {}) {
@@ -1276,8 +1352,9 @@
                 wild99:        { corner: '+99', center: '+99', sub: '💀 FIM', small: true,  caos: true }
             };
             if (mapa[v]) return mapa[v];
-            const subSeis = (v === '6' && estado?.regras?.bateMao) ? '✋ MÃO' : '';
-            return { corner: v, center: v, sub: subSeis, small: false, caos: false };
+            if (v === '6' && estado?.regras?.bateMao) return { corner: '6', center: '6', sub: '✋ MÃO', small: false, caos: false };
+            if (v === '0' && estado?.regras?.zeroEspecial) return { corner: '0', center: '0', sub: '🔀/👁️', small: false, caos: false };
+            return { corner: v, center: v, sub: '', small: false, caos: false };
         }
 
         function htmlCarta(carta, extraClass = '') {
@@ -1295,6 +1372,13 @@
             `;
         }
 
+        async function tentarPegarUno(alvoSeat) {
+            SFX.uno();
+            const res = await enviarReq('uno_pegar', { opcao: { alvoSeat } });
+            if (res?.uno) aplicarEstado(res);
+            else if (res && !res.ok) setToast(res.mensagem || 'Ninguém vulnerável agora!', true);
+        }
+
         function renderJogadoresStrip() {
             const strip = $('playersStrip');
             strip.innerHTML = '';
@@ -1305,6 +1389,7 @@
             for (const j of lista) {
                 const chip = document.createElement('div');
                 const ehVez = estado.status === 'jogando' && !bmAtivo && turnoSeat === j.seat && !j.espectador && j.ativoNoJogo;
+                const podePegarEste = Boolean(j.unoVulneravel && j.seat !== estado.meuSeat && !estado.espectador);
                 chip.className = 'p-chip'
                     + (j.seat === estado.meuSeat ? ' me' : '')
                     + (ehVez ? ' turn' : '')
@@ -1319,10 +1404,13 @@
                     ? 'Spec'
                     : (estado.status === 'jogando' ? `${j.qtdCartas}🃏` : (j.apostaConfirmada ? `${fmt(j.aposta)}🪙` : '...'));
                 const unoBadge = j.unoVulneravel
-                    ? `<span class="uno-tag">🚨</span>`
+                    ? `<span class="uno-tag">🚨 PEGAR</span>`
                     : (j.unoProtegido ? `<span class="uno-tag">UNO</span>` : '');
 
                 chip.innerHTML = `<span>${ico} ${j.nome.replace(/[<>&]/g, '')}</span>${unoBadge}<span class="cnt">${extra}</span>`;
+                if (podePegarEste) {
+                    chip.addEventListener('click', () => tentarPegarUno(j.seat));
+                }
                 strip.appendChild(chip);
             }
         }
@@ -1362,6 +1450,19 @@
             $('slapSub').textContent = `${bm.bateramCount}/${bm.totalAtivos} bateram • Último leva +2 cartas!`;
         }
 
+        function abrirModalPeek(peek) {
+            if (!peek || !Array.isArray(peek.cartas)) return;
+            $('peekTitle').textContent = `Baralho de ${peek.alvoNome} (${peek.cartas.length} carta${peek.cartas.length === 1 ? '' : 's'})`;
+            const box = $('peekCards');
+            const ordenadas = peek.cartas.slice().sort((a, b) => {
+                const dc = (COR_ORDEM[a.c] ?? 9) - (COR_ORDEM[b.c] ?? 9);
+                if (dc !== 0) return dc;
+                return String(a.v).localeCompare(String(b.v));
+            });
+            box.innerHTML = ordenadas.map((c) => htmlCarta(c)).join('');
+            $('ovPeek').classList.add('show');
+        }
+
         function renderMesa(animarTopo = false) {
             const jg = estado?.jogo;
             const stage = $('tableStage');
@@ -1374,7 +1475,7 @@
             $('dirBadge').textContent = jg.direcao === 1 ? '↻ Horário' : '↺ Anti-Horário';
 
             const r = estado.regras || {};
-            $('rulesMini').textContent = `⚡ ${r.corte ? 'ON' : 'OFF'} • 💥 ${r.acumular ? 'ON' : 'OFF'} • ✋6 ${r.bateMao ? 'ON' : 'OFF'}`;
+            $('rulesMini').textContent = `⚡ ${r.corte ? 'ON' : 'OFF'} • 💥 ${r.acumular ? 'ON' : 'OFF'} • ✋6 ${r.bateMao ? 'ON' : 'OFF'} • 0️⃣ ${r.zeroEspecial ? 'ON' : 'OFF'}`;
 
             $('monteLabel').textContent = `Monte: ${jg.qtdMonte}`;
             $('discardSlot').innerHTML = htmlCarta(jg.topo, 'big' + (animarTopo ? ' pop' : ''));
@@ -1391,10 +1492,17 @@
             $('drawPile').classList.toggle('can-draw', podeDrawPile);
 
             $('btnUnoShout').classList.toggle('show', Boolean(estado.podeGritarUno));
+
             if (estado.alvoPegarUno) {
-                $('pegarNome').textContent = estado.alvoPegarUno.nome;
+                $('pegarNome').textContent = `${estado.alvoPegarUno.nome} (+2)`;
                 $('btnPegarUno').classList.add('show');
+                if (ultimoAlvoPegarSeat !== estado.alvoPegarUno.seat) {
+                    ultimoAlvoPegarSeat = estado.alvoPegarUno.seat;
+                    SFX.uno();
+                    navigator.vibrate?.(35);
+                }
             } else {
+                ultimoAlvoPegarSeat = null;
                 $('btnPegarUno').classList.remove('show');
             }
 
@@ -1481,6 +1589,36 @@
             }
         }
 
+        function abrirModalZero(carta) {
+            const ativosOutros = (estado?.jogadores || []).filter(
+                (j) => j.seat !== estado.meuSeat && !j.espectador && j.ativoNoJogo
+            );
+            if (ativosOutros.length === 0) {
+                enviarJogada(carta.u);
+                return;
+            }
+
+            cartaZeroPendente = carta;
+            zeroAlvoSeat = ativosOutros[0].seat;
+
+            const list = $('zeroTargetList');
+            list.innerHTML = '';
+            for (const j of ativosOutros) {
+                const b = document.createElement('button');
+                b.className = 'btn-swap-target' + (j.seat === zeroAlvoSeat ? ' sel' : '');
+                b.textContent = `${j.nome} (${j.qtdCartas}🃏)`;
+                b.addEventListener('click', () => {
+                    zeroAlvoSeat = j.seat;
+                    list.querySelectorAll('.btn-swap-target').forEach((x) => x.classList.remove('sel'));
+                    b.classList.add('sel');
+                    SFX.click();
+                });
+                list.appendChild(b);
+            }
+
+            $('ovZero').classList.add('show');
+        }
+
         function abrirModalWild(carta) {
             cartaWildPendente = carta;
             swapAlvoSeat = null;
@@ -1521,12 +1659,12 @@
             $('ovWild').classList.add('show');
         }
 
-        async function enviarJogada(cardUid, corEscolhida = null, alvoSeat = null) {
+        async function enviarJogada(cardUid, corEscolhida = null, alvoSeat = null, zeroAcao = null) {
             if (acaoEmAndamento) return;
             acaoEmAndamento = true;
             try {
                 const res = await enviarReq('uno_jogar', {
-                    opcao: { cardUid, corEscolhida, alvoSeat }
+                    opcao: { cardUid, corEscolhida, alvoSeat, zeroAcao }
                 });
                 if (res?.uno) aplicarEstado(res);
                 else if (res && !res.ok) {
@@ -1560,6 +1698,13 @@
                 return;
             }
 
+            // Carta 0 Especial (se não for a última carta da mão para bater!)
+            if (carta.v === '0' && estado.regras?.zeroEspecial && (estado.minhaMao?.length || 0) > 1) {
+                SFX.click();
+                abrirModalZero(carta);
+                return;
+            }
+
             await enviarJogada(carta.u);
         }
 
@@ -1573,7 +1718,7 @@
         }
 
         function renderLobbyOverlay() {
-            const r = estado.regras || { modo: 'classico', corte: true, acumular: true, bateMao: true };
+            const r = estado.regras || { modo: 'classico', corte: true, acumular: true, bateMao: true, zeroEspecial: true };
             const ehHost = Boolean(estado.souHost);
 
             $('rulesTitle').textContent = ehHost ? '⚙️ Regras da Mesa (Toque para mudar)' : '⚙️ Regras escolhidas pelo Host';
@@ -1585,12 +1730,15 @@
             $('btnToggleAcumulo').textContent = `💥 Empilha: ${r.acumular ? 'ON' : 'OFF'}`;
             $('btnToggleBateMao').className = 'r-btn' + (r.bateMao ? ' on-green' : '');
             $('btnToggleBateMao').textContent = `✋ Mão (6): ${r.bateMao ? 'ON' : 'OFF'}`;
+            $('btnToggleZero').className = 'r-btn' + (r.zeroEspecial ? ' on-green' : '');
+            $('btnToggleZero').textContent = `0️⃣ Zero (Troca/Ver): ${r.zeroEspecial ? 'ON' : 'OFF'}`;
 
             $('btnModoClassico').disabled = !ehHost;
             $('btnModoCaos').disabled = !ehHost;
             $('btnToggleCorte').disabled = !ehHost;
             $('btnToggleAcumulo').disabled = !ehHost;
             $('btnToggleBateMao').disabled = !ehHost;
+            $('btnToggleZero').disabled = !ehHost;
 
             const grid = $('slotsGrid');
             grid.innerHTML = '';
@@ -1733,6 +1881,12 @@
             $('tagModo').className = 'tag-modo' + (ehCaos ? ' caos' : '');
             $('hudPote').textContent = `🏆 Pote: ${fmt(novo.pote || 0)}`;
 
+            // Se você acabou de espiar o baralho de alguém com a carta 0 -> abre o modal privado!
+            if (novo.peekInfo && novo.peekInfo.seq > ultimoPeekSeq) {
+                ultimoPeekSeq = novo.peekInfo.seq;
+                abrirModalPeek(novo.peekInfo);
+            }
+
             const ban = novo.jogo?.efeitoBanner;
             if (ban && ban.seq > ultimoBannerSeq) {
                 ultimoBannerSeq = ban.seq;
@@ -1754,6 +1908,8 @@
                 $('ovLobby').classList.add('show');
                 $('ovEnd').classList.remove('show');
                 $('ovWild').classList.remove('show');
+                $('ovZero').classList.remove('show');
+                $('ovPeek').classList.remove('show');
                 $('slapOverlay').classList.remove('show');
                 renderLobbyOverlay();
                 renderMao();
@@ -1766,6 +1922,8 @@
             } else if (novo.status === 'finalizada' || novo.status === 'cancelada') {
                 $('ovLobby').classList.remove('show');
                 $('ovWild').classList.remove('show');
+                $('ovZero').classList.remove('show');
+                $('ovPeek').classList.remove('show');
                 $('ovQuit').classList.remove('show');
                 $('slapOverlay').classList.remove('show');
                 if (novo.jogo) renderMesa(false);
@@ -1790,6 +1948,7 @@
         $('btnToggleCorte').addEventListener('click', () => atualizarRegraHost({ corte: !estado?.regras?.corte }));
         $('btnToggleAcumulo').addEventListener('click', () => atualizarRegraHost({ acumular: !estado?.regras?.acumular }));
         $('btnToggleBateMao').addEventListener('click', () => atualizarRegraHost({ bateMao: !estado?.regras?.bateMao }));
+        $('btnToggleZero').addEventListener('click', () => atualizarRegraHost({ zeroEspecial: !estado?.regras?.zeroEspecial }));
 
         $('btnSlapHand').addEventListener('click', async () => {
             if (!estado?.jogo?.bateMao?.possoBater) return;
@@ -1802,6 +1961,29 @@
             const res = await enviarReq('uno_bater_mao');
             if (res?.uno) aplicarEstado(res);
         });
+
+        $('btnZeroSwap').addEventListener('click', async () => {
+            const c = cartaZeroPendente;
+            const alvo = zeroAlvoSeat;
+            cartaZeroPendente = null;
+            $('ovZero').classList.remove('show');
+            if (c) await enviarJogada(c.u, null, alvo, 'swap');
+        });
+
+        $('btnZeroPeek').addEventListener('click', async () => {
+            const c = cartaZeroPendente;
+            const alvo = zeroAlvoSeat;
+            cartaZeroPendente = null;
+            $('ovZero').classList.remove('show');
+            if (c) await enviarJogada(c.u, null, alvo, 'peek');
+        });
+
+        $('btnCancelZero').addEventListener('click', () => {
+            cartaZeroPendente = null;
+            $('ovZero').classList.remove('show');
+        });
+
+        $('btnClosePeek').addEventListener('click', () => $('ovPeek').classList.remove('show'));
 
         $('btnMenos').addEventListener('click', () => { if (idxAposta > 0) { idxAposta--; SFX.click(); atualizarPickerAposta(); } });
         $('btnMais').addEventListener('click', () => { if (idxAposta < valoresAposta.length - 1) { idxAposta++; SFX.click(); atualizarPickerAposta(); } });
@@ -1865,10 +2047,7 @@
 
         $('btnPegarUno').addEventListener('click', async () => {
             if (!estado?.alvoPegarUno) return;
-            SFX.uno();
-            const res = await enviarReq('uno_pegar', { opcao: { alvoSeat: estado.alvoPegarUno.seat } });
-            if (res?.uno) aplicarEstado(res);
-            else if (res && !res.ok) setToast(res.mensagem || 'Ninguém vulnerável agora!', true);
+            await tentarPegarUno(estado.alvoPegarUno.seat);
         });
 
         document.querySelectorAll('#ovWild .btn-color').forEach((btn) => {
