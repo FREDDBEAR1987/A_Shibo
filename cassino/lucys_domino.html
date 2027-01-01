@@ -39,7 +39,6 @@
             touch-action: manipulation;
         }
 
-        /* Palco Deitado Automático (mesmo esquema do Tank Battle) */
         #stageRoot {
             position: fixed;
             top: 0;
@@ -62,7 +61,6 @@
             transform-origin: center center;
         }
 
-        /* Barra Superior */
         .topo-bar {
             width: 100%;
             height: 34px;
@@ -77,12 +75,7 @@
             z-index: 15;
         }
 
-        .marca-esq {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 0;
-        }
+        .marca-esq { display: flex; align-items: center; gap: 6px; min-width: 0; }
 
         .titulo {
             font-size: 0.76rem;
@@ -133,12 +126,7 @@
         .hud-pill.gold { color: var(--gold-bright); }
         .hud-pill.low { border-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
 
-        .acoes-topo {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex-shrink: 0;
-        }
+        .acoes-topo { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
         .btn-ic {
             height: 26px;
@@ -159,7 +147,6 @@
         .btn-ic.ativo { background: rgba(245, 185, 66, 0.2); border-color: #fde047; }
         .btn-ic.quit { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; font-size: 0.64rem; }
 
-        /* Faixa de Jogadores (até 8 players) */
         .players-strip {
             width: 100%;
             height: 32px;
@@ -206,7 +193,6 @@
             color: var(--gold-bright);
         }
 
-        /* Mesa Verde Expansível */
         .table-viewport {
             position: relative;
             flex: 1;
@@ -283,7 +269,6 @@
         }
         .z-btn.ativo { background: rgba(245, 185, 66, 0.28); border-color: #fde047; }
 
-        /* Prompt Flutuante de Escolha de Lado (quando peça encaixa nas duas pontas) */
         .side-chooser {
             position: absolute;
             bottom: 8px;
@@ -313,7 +298,6 @@
         }
         .btn-side:active { transform: scale(0.94); }
 
-        /* Peças de Dominó (Mesa e Mão) */
         .dom-tile {
             position: absolute;
             background: linear-gradient(155deg, #fffdf6 0%, #f3ebd8 62%, #ded2b7 100%);
@@ -336,10 +320,7 @@
             animation: tilePlacePop 0.36s cubic-bezier(0.22, 1.5, 0.36, 1);
         }
 
-        .dom-divider {
-            background: #5b4931;
-            flex-shrink: 0;
-        }
+        .dom-divider { background: #5b4931; flex-shrink: 0; }
         .dom-tile.horiz .dom-divider { width: 1.6px; height: 74%; align-self: center; }
         .dom-tile.vert .dom-divider { height: 1.6px; width: 74%; align-self: center; }
 
@@ -367,7 +348,6 @@
         .v5 .pip.on { background: #7e22ce; }
         .v6 .pip.on { background: #111827; }
 
-        /* Pontas Clicáveis na Mesa */
         .drop-target {
             position: absolute;
             transform: translate(-50%, -50%);
@@ -388,13 +368,8 @@
             animation: dropPulse 0.85s ease-in-out infinite alternate;
             z-index: 10;
         }
-        .drop-target.center-six {
-            min-width: 132px;
-            height: 52px;
-            font-size: 0.8rem;
-        }
+        .drop-target.center-six { min-width: 132px; height: 52px; font-size: 0.8rem; }
 
-        /* Dock Inferior (Sua Mão de Peças) */
         .hand-dock {
             width: 100%;
             height: 82px;
@@ -450,12 +425,7 @@
         }
         .hand-tile.dim { opacity: 0.42; }
 
-        .hand-empty-msg {
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: var(--muted);
-            padding: 0 8px;
-        }
+        .hand-empty-msg { font-size: 0.72rem; font-weight: 800; color: var(--muted); padding: 0 8px; }
 
         .hand-actions {
             display: flex;
@@ -466,21 +436,22 @@
             flex-shrink: 0;
         }
 
-        .wallet-mini {
-            font-size: 0.64rem;
-            font-weight: 900;
-            color: var(--gold-bright);
-            white-space: nowrap;
+        .hand-btns-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
+
+        .wallet-mini { font-size: 0.64rem; font-weight: 900; color: var(--gold-bright); white-space: nowrap; }
 
         .btn-act {
             height: 36px;
-            padding: 0 12px;
+            padding: 0 11px;
             border-radius: 10px;
             border: 1.5px solid #fde047;
             background: linear-gradient(135deg, #10b981, #047857);
             color: #fff;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 900;
             text-transform: uppercase;
             cursor: pointer;
@@ -490,7 +461,6 @@
         .btn-act:disabled { opacity: 0.35; cursor: not-allowed; }
         .btn-act:active:not(:disabled) { transform: scale(0.94); }
 
-        /* Overlays (Lobby Deitado, Fim e Desistir) */
         .overlay {
             position: absolute;
             inset: 0;
@@ -546,11 +516,7 @@
             white-space: nowrap;
         }
 
-        .slots-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 5px;
-        }
+        .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
         .slot-item {
             background: rgba(0, 0, 0, 0.32);
             border: 1px solid rgba(245, 185, 66, 0.24);
@@ -564,12 +530,7 @@
         .slot-item.vazio { opacity: 0.38; border-style: dashed; }
         .slot-item.ok { border-color: #4ade80; background: rgba(16, 185, 129, 0.14); }
         .slot-item.spec { border-color: #94a3b8; opacity: 0.7; }
-        .slot-item strong {
-            font-size: 0.68rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+        .slot-item strong { font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .slot-item span { font-size: 0.56rem; color: var(--muted); font-weight: 700; }
         .slot-item.ok span { color: #86efac; }
 
@@ -597,12 +558,7 @@
         .rule-txt { font-size: 0.64rem; color: #d1fae5; line-height: 1.3; min-height: 28px; }
         .bet-err { font-size: 0.65rem; font-weight: 800; color: #fca5a5; min-height: 14px; }
 
-        .bet-picker {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
+        .bet-picker { display: flex; align-items: center; justify-content: center; gap: 10px; }
         .btn-step {
             width: 38px;
             height: 38px;
@@ -639,10 +595,7 @@
             color: #fff;
             cursor: pointer;
         }
-        .btn-primary.gold-btn {
-            background: linear-gradient(135deg, #fde047, #d97706);
-            color: #1f0a06;
-        }
+        .btn-primary.gold-btn { background: linear-gradient(135deg, #fde047, #d97706); color: #1f0a06; }
         .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
         .btn-ghost {
             width: 100%;
@@ -656,7 +609,6 @@
             cursor: pointer;
         }
 
-        /* Card Fim de Jogo / Confirmar */
         .modal-card {
             width: 100%;
             max-width: 440px;
@@ -749,7 +701,10 @@
             </div>
             <div class="hand-actions">
                 <div class="wallet-mini" id="walletMini">🪙 ---</div>
-                <button class="btn-act" id="btnAcaoMao" disabled>AGUARDE</button>
+                <div class="hand-btns-row">
+                    <button class="btn-act" id="btnComprar" disabled>AGUARDE</button>
+                    <button class="btn-act pass" id="btnPassar" style="display:none;">⏭️ Passar</button>
+                </div>
             </div>
         </div>
 
@@ -840,14 +795,14 @@
         let lastSyncMs = Date.now();
         let fimJaMostrado = false;
         let ultimoSeqAnimado = 0;
+        let acaoEmAndamento = false;
 
-        let zoomManual = null; // null = Auto-fit expansível
+        let zoomManual = null;
         let ultimoBounds = null;
 
         const $ = (id) => document.getElementById(id);
         const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('pt-BR');
 
-        // ===== Orientação Deitada Automática =====
         function atualizarOrientacao() {
             const emPe = window.innerHeight > window.innerWidth;
             document.body.classList.toggle('rot-90', Boolean(autoRot && emPe));
@@ -857,7 +812,6 @@
         window.addEventListener('resize', atualizarOrientacao);
         window.addEventListener('orientationchange', () => setTimeout(atualizarOrientacao, 140));
 
-        // ===== WebAudio =====
         let audioCtx = null;
         function beep(f1, f2, dur, type = 'triangle', vol = 0.06, delay = 0) {
             if (!somAtivo) return;
@@ -960,7 +914,6 @@
             sock.onerror = () => { try { sock.close(); } catch {} };
         }
 
-        // ===== Renderização de Pips =====
         function htmlHalf(val) {
             const ativos = PIP_MAP[val] || [];
             let s = `<div class="dom-half v${val}">`;
@@ -970,11 +923,10 @@
             return s + '</div>';
         }
 
-        // ===== Layout Serpentine Expansível (ZERO Sobreposição até 80+ Peças!) =====
         function calcularLayoutMesa(chain, anchorUid) {
-            const S = 36; // 1 unidade de grade = 36px
-            const DOUBLE_H = 1.86; // ligeiramente menor que 2.0 para garantir folga limpa entre linhas
-            const LIMIT_X = 8.8;   // largura por fileira antes de curvar suavemente
+            const S = 36;
+            const DOUBLE_H = 1.86;
+            const LIMIT_X = 8.8;
 
             const colocadas = [];
             if (!Array.isArray(chain) || chain.length === 0) {
@@ -991,7 +943,6 @@
             if (anchorIdx === -1) anchorIdx = Math.floor(chain.length / 2);
             const anchor = chain[anchorIdx];
 
-            // Peça âncora 6|6 no centro (0, 0) na vertical
             colocadas.push({
                 uid: anchor.uid,
                 x: 0,
@@ -1005,9 +956,9 @@
             });
 
             function tracarRamo(listaTiles, isRightBranch) {
-                let dir = isRightBranch ? 1 : -1;    // +1 direita, -1 esquerda
-                const vDir = isRightBranch ? 1 : -1; // ramo direito curva pra BAIXO (+y), esquerdo pra CIMA (-y)
-                let cx = dir * 0.5;                  // borda inicial tocando o 6|6
+                let dir = isRightBranch ? 1 : -1;
+                const vDir = isRightBranch ? 1 : -1;
+                let cx = dir * 0.5;
                 let cy = 0;
                 let prevHalfH = DOUBLE_H / 2;
                 let justTurned = false;
@@ -1016,7 +967,6 @@
                     const inVal = isRightBranch ? t.left : t.right;
                     const outVal = isRightBranch ? t.right : t.left;
 
-                    // Verifica se chegou na borda da fileira -> faz curva perpendicular limpa
                     const precisaCurvar = !justTurned && (dir === 1 ? cx >= LIMIT_X : cx <= -LIMIT_X);
 
                     if (precisaCurvar) {
@@ -1044,7 +994,6 @@
                         continue;
                     }
 
-                    // Bucha (dupla) fica perpendicular, exceto logo após uma curva
                     if (t.isDouble && !justTurned) {
                         const px = cx + dir * 0.5;
                         colocadas.push({
@@ -1079,7 +1028,6 @@
                     }
                 }
 
-                // Posição do marcador de encaixe na ponta aberta desse ramo
                 const dropX = (cx + dir * 0.95) * S;
                 const dropY = cy * S;
                 return { x: dropX, y: dropY };
@@ -1120,7 +1068,6 @@
             const world = $('boardWorld');
             if (!vp || !world || !ultimoBounds) return;
 
-            // clientWidth/clientHeight sempre usam o espaço interno já deitado do palco!
             const vpW = vp.clientWidth || 640;
             const vpH = vp.clientHeight || 220;
 
@@ -1160,7 +1107,6 @@
                 world.appendChild(el);
             }
 
-            // Pontas clicáveis quando é minha vez
             if (estado.status === 'jogando' && estado.ehMinhaVez) {
                 const ladosSel = tileSelecionadaUid ? (estado.jogaveisMap?.[tileSelecionadaUid] || []) : [];
 
@@ -1224,19 +1170,24 @@
             if (!estado) return;
             $('walletMini').textContent = `🪙 ${fmt(estado.meuSaldo)}`;
 
+            const btnComp = $('btnComprar');
+            const btnPass = $('btnPassar');
+
             if (estado.espectador) {
                 tray.innerHTML = `<span class="hand-empty-msg">👀 Modo Espectador — ${estado.avisoPessoal || 'Assistindo à rodada!'}</span>`;
-                $('btnAcaoMao').disabled = true;
-                $('btnAcaoMao').textContent = 'ESPECTADOR';
-                $('btnAcaoMao').className = 'btn-act';
+                btnComp.style.display = 'inline-block';
+                btnComp.disabled = true;
+                btnComp.textContent = 'ESPECTADOR';
+                btnPass.style.display = 'none';
                 return;
             }
 
             if (estado.status !== 'jogando') {
                 tray.innerHTML = `<span class="hand-empty-msg">🎲 10 peças serão distribuídas ao iniciar!</span>`;
-                $('btnAcaoMao').disabled = true;
-                $('btnAcaoMao').textContent = 'AGUARDE';
-                $('btnAcaoMao').className = 'btn-act';
+                btnComp.style.display = 'inline-block';
+                btnComp.disabled = true;
+                btnComp.textContent = 'AGUARDE';
+                btnPass.style.display = 'none';
                 return;
             }
 
@@ -1259,30 +1210,38 @@
                 }
             }
 
-            const btn = $('btnAcaoMao');
-            if (estado.podeComprar) {
-                btn.disabled = false;
-                btn.className = 'btn-act';
-                btn.textContent = `📥 Comprar (${estado.jogo?.qtdMonte || 0})`;
+            if (estado.podeComprar && estado.podePassar) {
+                // Sem peça jogável e ainda tem monte -> mostra Comprar + Passar lado a lado!
+                btnComp.style.display = 'inline-block';
+                btnComp.disabled = acaoEmAndamento;
+                btnComp.textContent = `📥 Comprar (${estado.jogo?.qtdMonte || 0})`;
+
+                btnPass.style.display = 'inline-block';
+                btnPass.disabled = acaoEmAndamento;
+                btnPass.textContent = '⏭️ Passar';
             } else if (estado.podePassar) {
-                btn.disabled = false;
-                btn.className = 'btn-act pass';
-                btn.textContent = '⏭️ Passar Vez';
+                // Sem peça jogável e monte zerado -> mostra apenas Passar Vez
+                btnComp.style.display = 'none';
+                btnPass.style.display = 'inline-block';
+                btnPass.disabled = acaoEmAndamento;
+                btnPass.textContent = '⏭️ Passar Vez';
             } else if (estado.ehMinhaVez) {
-                btn.disabled = true;
-                btn.className = 'btn-act';
-                btn.textContent = '🟢 SUA VEZ';
+                btnComp.style.display = 'inline-block';
+                btnComp.disabled = true;
+                btnComp.textContent = '🟢 SUA VEZ';
+                btnPass.style.display = 'none';
             } else {
-                btn.disabled = true;
-                btn.className = 'btn-act';
-                btn.textContent = '⏳ AGUARDE';
+                btnComp.style.display = 'inline-block';
+                btnComp.disabled = true;
+                btnComp.textContent = '⏳ AGUARDE';
+                btnPass.style.display = 'none';
             }
 
             atualizarSideChooser();
         }
 
         async function aoClicarPecaMao(peca) {
-            if (!estado || estado.status !== 'jogando' || !estado.ehMinhaVez) return;
+            if (!estado || estado.status !== 'jogando' || !estado.ehMinhaVez || acaoEmAndamento) return;
             const lados = estado.jogaveisMap?.[peca.uid] || [];
             if (lados.length === 0) {
                 SFX.err();
@@ -1290,14 +1249,12 @@
                 return;
             }
 
-            // Se só encaixa em 1 lado (ou é o 6|6 inicial) -> joga direto com 1 toque!
             if (lados.length === 1) {
                 tileSelecionadaUid = null;
                 await jogarPeca(peca.uid, lados[0]);
                 return;
             }
 
-            // Se encaixa nos 2 lados -> seleciona e mostra os botões Esquerda / Direita
             tileSelecionadaUid = (tileSelecionadaUid === peca.uid) ? null : peca.uid;
             SFX.click();
             renderMao();
@@ -1305,13 +1262,20 @@
         }
 
         async function jogarPeca(tileUid, side) {
+            if (acaoEmAndamento) return;
+            acaoEmAndamento = true;
             tileSelecionadaUid = null;
             atualizarSideChooser();
-            const res = await enviarReq('domino_jogar', { opcao: { tileUid, side } });
-            if (res?.domino) aplicarEstado(res);
-            else if (res && !res.ok) {
-                SFX.err();
-                setToast(res.mensagem || 'Jogada inválida!', true);
+            try {
+                const res = await enviarReq('domino_jogar', { opcao: { tileUid, side } });
+                if (res?.domino) aplicarEstado(res);
+                else if (res && !res.ok) {
+                    SFX.err();
+                    setToast(res.mensagem || 'Jogada inválida!', true);
+                }
+            } finally {
+                acaoEmAndamento = false;
+                renderMao();
             }
         }
 
@@ -1554,18 +1518,33 @@
             if (res?.domino) aplicarEstado(res);
         });
 
-        $('btnAcaoMao').addEventListener('click', async () => {
-            if (!estado || estado.status !== 'jogando') return;
-            if (estado.podeComprar) {
-                SFX.draw();
+        $('btnComprar').addEventListener('click', async () => {
+            if (!estado || estado.status !== 'jogando' || !estado.podeComprar || acaoEmAndamento) return;
+            acaoEmAndamento = true;
+            renderMao();
+            SFX.draw();
+            try {
                 const res = await enviarReq('domino_comprar');
                 if (res?.domino) aplicarEstado(res);
                 else if (res && !res.ok) setToast(res.mensagem || 'Erro ao comprar.', true);
-            } else if (estado.podePassar) {
-                SFX.click();
+            } finally {
+                acaoEmAndamento = false;
+                renderMao();
+            }
+        });
+
+        $('btnPassar').addEventListener('click', async () => {
+            if (!estado || estado.status !== 'jogando' || !estado.podePassar || acaoEmAndamento) return;
+            acaoEmAndamento = true;
+            renderMao();
+            SFX.click();
+            try {
                 const res = await enviarReq('domino_passar');
                 if (res?.domino) aplicarEstado(res);
-                else if (res && !res.ok) setToast(res.mensagem || 'Erro ao passar.', true);
+                else if (res && !res.ok) setToast(res.mensagem || 'Erro ao passar a vez.', true);
+            } finally {
+                acaoEmAndamento = false;
+                renderMao();
             }
         });
 
@@ -1611,7 +1590,6 @@
 
         $('btnCloseEnd').addEventListener('click', () => $('ovEnd').classList.remove('show'));
 
-        // Cronômetros (Lobby 1m30s, Apostas e Turno)
         setInterval(() => {
             if (!estado) return;
             const dec = Date.now() - lastSyncMs;
